@@ -134,19 +134,19 @@ PROJECTS = [
   'title': ['把复杂规则，变成可参与的体验。', 'Turn creator rules into fan experiences.'],
   'summary': ['创作者在 Studio 里编辑规则，粉丝在 App 里参与、收集与合成。我让同一条规则在两端都能被理解。', 'Creators build rules in Studio; fans take part, collect and craft in the App. I made the same rule understandable on both sides.'],
   'chips': [['Studio UX/UI', 'App UX', '交互原型', '竞品分析'], ['Studio UX/UI', 'App UX', 'Prototyping', 'Competitive analysis']],
-  'label': ['PlayBook · Studio 活动页 + App 首页与任务页', 'PlayBook · Studio campaign page + App home and missions'], 'prov': 'original'},
+  'label': ['PlayBook · Studio 活动页 + App 任务页、首页与物品库', 'PlayBook · Studio campaign page + App missions, home and inventory'], 'prov': 'original'},
  {'slug': 'smt', 'project': 'smt', 'name': 'Industrial Securities · 兴业 SMT', 'year': '2022–23',
   'type': ['在职项目 · 证券桌面软件', 'In-house · securities software'],
   'title': ['从业务单元，建立界面秩序。', 'Let business meaning set component boundaries.'],
   'summary': ['与同事一起拆分业务单元，我负责组件、状态与使用规范，让高密度的金融界面可以复用。', 'With colleagues I broke the product into business units; I designed and maintained the components, states and usage rules that let a dense financial interface be reused.'],
   'chips': [['业务拆分', '组件设计', '规范维护', '需求对接'], ['Business decomposition', 'Components', 'Specifications', 'Requirements liaison']],
-  'label': ['SMT-MAX · 资产与持仓', 'SMT-MAX · assets & positions'], 'prov': 'original'},
+  'label': ['SMT-MAX · 资产与持仓、快速挂单、篮子下单、网格策略', 'SMT-MAX · assets & positions, quick order, basket order, grid strategy'], 'prov': 'original'},
  {'slug': 'commons-fridge', 'project': 'fridge', 'name': 'The Commons Fridge', 'year': '2026',
   'type': ['硕士毕业设计', 'MA final project'],
   'title': ['共享一台冰箱，也共享清晰的边界。', 'Make shared care easier to negotiate.'],
   'summary': ['五场习惯访谈，把“全量库存”转向更轻的共享协调：看见物品，了解归属，再决定能做什么。附可运行的原型。', 'Five habit interviews turned a full-inventory idea into lighter coordination: see the item, understand ownership, then decide what you may do. Comes with a working prototype.'],
   'chips': [['质性研究', 'NFC 入口', '功能原型'], ['Qualitative research', 'NFC touchpoints', 'Working prototype']],
-  'label': ['The Commons Fridge · 冰箱前的研究者演示', 'The Commons Fridge · researcher demo at the fridge'], 'prov': 'photo'},
+  'label': ['The Commons Fridge · 冰箱前的研究者演示 + 原型四屏', 'The Commons Fridge · researcher demo at the fridge + four prototype screens'], 'prov': 'photo'},
 ]
 
 # 首页「精选作品」和案例页底部「下一个项目」的先后顺序。改顺序只改这一行。
@@ -155,38 +155,57 @@ PROJECTS = [
 PROJECT_ORDER = ['playbook', 'smt', 'commons-fridge', 'qingju']
 PROJECTS.sort(key=lambda p: PROJECT_ORDER.index(p['slug']))
 
+# 封面（2026-11-17，本人定，卡 20261117-020 选 A）：四张封面同一种摆法。深色舞台，这个案例的几屏真实界面
+# 斜着往后排开，最前面一屏最大；鼠标移上去散开一点，滚到时从叠着慢慢排开（样式见 styles.css 的 .collage--stage）。
+# 界面只斜放，不改颜色和内容。i 是从前往后第几屏（0 最前），写在前面的先画、被后面的盖住，所以要从后往前写。
+PHONE = 'aspect-ratio:390/844;object-fit:cover;object-position:top'
+
+def stage_piece(name, alt, i, style, cls=''):
+    return img(name, alt, ('stage__item ' + cls).strip()).replace('<img', f'<img style="--i:{i};{style}"')
+
+def stage(bg, glow, word, pieces, under='', over='', more=''):
+    """under：垫在界面下面的东西（照片）；over：不斜放、摆在最上面的东西（宝箱）；more：这张封面自己的样式变量（窄屏放大多少）。"""
+    word = f'<span class="stage__word" aria-hidden="true">{word}</span>' if word else ''
+    return (f'<div class="collage collage--stage" style="--bg:{bg};--glow:{glow}{";" + more if more else ""}">{under}{word}'
+            f'<div class="stage__stack">{"".join(pieces)}</div>{over}</div>')
+
 def collage(slug, lang):
     """Compositions made only of original screens and photos."""
-    if slug == 'qingju':
-        # 2026-11-16（本人定）：封面用团队高保真，不用低保真线框。三块都裁自 2021 年的方案展示页，底色和原稿一致。
-        plain = 'border-radius:0;box-shadow:none'
-        return (f'<div class="collage" style="--bg:#404040">'
-                + img('qingju/hifi-map', t('高保真：寻宝地图，地图上散落着不同等级的宝箱', 'High fidelity: the treasure map, with chests of different tiers on the map', lang)).replace('<img', f'<img style="left:4%;top:5%;width:42%;{plain}"')
-                + img('qingju/hifi-route', t('高保真：路线讨论圈与路线详情', 'High fidelity: route discussion and route detail', lang)).replace('<img', f'<img style="left:51%;top:6%;width:42%;{plain}"')
-                + img('qingju/hifi-chests', t('三个等级的宝箱：铜、银、金', 'Three chest tiers: bronze, silver and gold', lang)).replace('<img', f'<img style="left:62%;top:84%;width:30%;{plain}"')
-                + '</div>')
     if slug == 'playbook':
-        # 2026-11-17（本人定，卡 20261117-020 选 A）：深色舞台，一叠真实界面斜着往后排开，鼠标移上去散开一点。
-        # 界面只斜放，不改颜色和内容。Studio 活动页是本人做的，三屏 App 是团队的成品。
-        phone = 'aspect-ratio:390/844;object-fit:cover;object-position:top'
-        def piece(name, alt, i, style, cls=''):
-            return img(name, alt, ('stage__item ' + cls).strip()).replace('<img', f'<img style="--i:{i};{style}"')
-        return ('<div class="collage collage--stage" style="--bg:#15100F;--glow:249,87,87">'
-                '<span class="stage__word" aria-hidden="true">PlayBook</span><div class="stage__stack">'
-                + piece('playbook/team-inventory', t('PlayBook App 物品库（成品界面）', 'PlayBook App inventory (finished UI)', lang), 3, f'left:83%;top:15%;width:17.5%;{phone}', 'collage__phone')
-                + piece('playbook/team-home', t('PlayBook App 首页（成品界面）', 'PlayBook App home (finished UI)', lang), 2, f'left:69%;top:19%;width:18.5%;{phone}', 'collage__phone')
-                + piece('playbook/team-mission', t('PlayBook App 任务页（成品界面）', 'PlayBook App mission page (finished UI)', lang), 1, f'left:54%;top:24%;width:19.5%;{phone}', 'collage__phone')
-                + piece('playbook/studio-campaign', t('PlayBook Studio 活动页', 'PlayBook Studio campaign page', lang), 0, 'left:4%;top:32%;width:60%')
-                + '</div></div>')
+        # Studio 活动页是本人做的，三屏 App 是团队的成品。
+        return stage('#15100F', '249,87,87', 'PlayBook', [
+            stage_piece('playbook/team-inventory', t('PlayBook App 物品库（成品界面）', 'PlayBook App inventory (finished UI)', lang), 3, f'left:83%;top:15%;width:17.5%;{PHONE}', 'collage__phone'),
+            stage_piece('playbook/team-home', t('PlayBook App 首页（成品界面）', 'PlayBook App home (finished UI)', lang), 2, f'left:69%;top:19%;width:18.5%;{PHONE}', 'collage__phone'),
+            stage_piece('playbook/team-mission', t('PlayBook App 任务页（成品界面）', 'PlayBook App mission page (finished UI)', lang), 1, f'left:54%;top:24%;width:19.5%;{PHONE}', 'collage__phone'),
+            stage_piece('playbook/studio-campaign', t('PlayBook Studio 活动页', 'PlayBook Studio campaign page', lang), 0, 'left:4%;top:32%;width:60%'),
+        ])
     if slug == 'smt':
-        return (f'<div class="collage" style="--bg:#F2F2F3;aspect-ratio:16/9">'
-                + img('smt/overview', t('SMT-MAX 资产与持仓界面', 'SMT-MAX assets and positions screen', lang)).replace('<img', '<img style="left:0;top:0;width:100%;border-radius:0;box-shadow:none"')
-                + '</div>')
+        # 最前是资产与持仓（浅色），后面三屏是同一套系统的快速挂单、篮子下单、网格策略。
+        return stage('#0C111C', '78,113,255', 'SMT', [
+            stage_piece('smt/screen-grid-strategy', t('SMT-MAX 网格策略界面', 'SMT-MAX grid strategy screen', lang), 3, 'left:49%;top:9%;width:47%'),
+            stage_piece('smt/screen-basket-order', t('SMT-MAX 篮子下单界面', 'SMT-MAX basket order screen', lang), 2, 'left:35%;top:16%;width:51%'),
+            stage_piece('smt/screen-quick-order', t('SMT-MAX 快速挂单界面', 'SMT-MAX quick order screen', lang), 1, 'left:20%;top:24%;width:55%'),
+            stage_piece('smt/overview', t('SMT-MAX 资产与持仓界面', 'SMT-MAX assets and positions screen', lang), 0, 'left:3%;top:34%;width:60%'),
+        ])
     if slug == 'commons-fridge':
-        return (f'<div class="collage" style="--bg:#1F2B28">'
-                + img('fridge/photo-fridge', t('我在共享冰箱前演示手机原型', 'Me demonstrating the phone prototype at a shared fridge', lang)).replace('<img', '<img style="left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;border-radius:0;box-shadow:none"')
-                + img('fridge/cf-home', t('Commons Fridge 原型首页', 'Commons Fridge prototype home', lang), 'collage__phone').replace('<img', '<img style="right:5%;top:9%;width:21%"')
-                + '</div>')
+        # 照片做底（本人在共享冰箱前演示原型），前面排开原型的四屏。照片右半边压暗一点，让界面跳出来。
+        fphone = 'aspect-ratio:480/1040;object-fit:cover;object-position:top'
+        photo = (img('fridge/photo-fridge', t('我在共享冰箱前演示手机原型', 'Me demonstrating the phone prototype at a shared fridge', lang), 'stage__photo')
+                 + '<span class="stage__scrim" aria-hidden="true"></span>')
+        return stage('#1F2B28', '38,72,70', '', [
+            stage_piece('fridge/cf-shop', t('Commons Fridge 原型：买菜之前', 'Commons Fridge prototype: before you shop', lang), 3, f'left:89%;top:13%;width:15.5%;{fphone}', 'collage__phone'),
+            stage_piece('fridge/cf-found', t('Commons Fridge 原型：发现了东西', 'Commons Fridge prototype: found something', lang), 2, f'left:78.5%;top:16%;width:16.5%;{fphone}', 'collage__phone'),
+            stage_piece('fridge/cf-add', t('Commons Fridge 原型：放进去', 'Commons Fridge prototype: put in', lang), 1, f'left:67.5%;top:19%;width:17.5%;{fphone}', 'collage__phone'),
+            stage_piece('fridge/cf-home', t('Commons Fridge 原型首页', 'Commons Fridge prototype home', lang), 0, f'left:55%;top:23%;width:19%;{fphone}', 'collage__phone'),
+        ], under=photo, more='--m-scale:.94;--m-origin:100% 44%')
+    if slug == 'qingju':
+        # 团队 2021 年的高保真（2026-11-16 起封面用它）。三台手机裁自原来那两块图，宝箱去掉了展示页的灰底。
+        chests = img('qingju/hifi-chests-cut', t('三个等级的宝箱：铜、银、金', 'Three chest tiers: bronze, silver and gold', lang), 'stage__flat').replace('<img', '<img style="left:4.5%;top:75%;width:24%"')
+        return stage('#0F1A18', '16,208,176', t('青桔', 'Qingju', lang), [
+            stage_piece('qingju/hifi-phone-food', t('高保真：寻宝地图，美食主题', 'High fidelity: the treasure map, food theme', lang), 2, 'left:69%;top:21%;width:15.5%', 'collage__phone stage__item--cut'),
+            stage_piece('qingju/hifi-phone-discussion', t('高保真：路线讨论圈', 'High fidelity: route discussion', lang), 1, 'left:52.5%;top:14%;width:21%', 'collage__phone'),
+            stage_piece('qingju/hifi-phone-map', t('高保真：寻宝地图，地图上散落着不同等级的宝箱', 'High fidelity: the treasure map, with chests of different tiers on the map', lang), 0, 'left:31.5%;top:17%;width:23%', 'collage__phone'),
+        ], over=chests, more='--m-scale:1.08;--m-origin:100% 50%')
     return ''
 
 # 自画像上的五个物件，顺序和 METHOD 一致：(x%, y%, 半径%, 说明纸条贴在物件的哪一侧)
@@ -299,9 +318,9 @@ def home(lang):
 # ------------------------------------------------------------------ case
 CASE_HERO = {
     'qingju': ('original', ['青桔 · 寻宝地图与路线讨论圈 · 2021', 'Qingju · treasure map and route discussion · 2021']),
-    'playbook': ('original', ['PlayBook · Studio 活动页 + App 首页与任务页', 'PlayBook · Studio campaign page + App home and missions']),
-    'smt': ('original', ['SMT-MAX · 资产与持仓工作区', 'SMT-MAX · assets & positions workspace']),
-    'commons-fridge': ('photo', ['The Commons Fridge · 研究者演示', 'The Commons Fridge · researcher demonstration']),
+    'playbook': ('original', ['PlayBook · Studio 活动页 + App 任务页、首页与物品库', 'PlayBook · Studio campaign page + App missions, home and inventory']),
+    'smt': ('original', ['SMT-MAX · 资产与持仓、快速挂单、篮子下单、网格策略', 'SMT-MAX · assets & positions, quick order, basket order, grid strategy']),
+    'commons-fridge': ('photo', ['The Commons Fridge · 研究者演示 + 原型四屏', 'The Commons Fridge · researcher demonstration + four prototype screens']),
 }
 
 BRIEF_LABELS = [['问题', 'Problem'], ['我的关键决定', 'Key decisions'], ['结果', 'Outcome']]   # 案例开头三行摘要（2026-11-16）

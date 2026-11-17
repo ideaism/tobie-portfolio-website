@@ -150,6 +150,12 @@ PlayBook
 - 第 06 节标题从「一条能运行的路径，一组明确的证据边界。」改成「从碰一下冰箱门，到确认一个计划。」
 
 封面换成成品界面（2026-11-16，本人定：封面可以用团队的资料，不一定用线框图）
+- **2026-11-17 起四张封面改成同一种摆法**（本人定，卡 20261117-020 选 A：深色舞台，一叠真实界面斜着排开）。界面只斜放，颜色和内容不动。各张用的图：
+  - PlayBook：`playbook/studio-campaign`（本人做的）在最前，后面 `playbook/team-mission`、`playbook/team-home`、`playbook/team-inventory`（App 成品界面，团队做的），三屏 App 各只显示第一屏。
+  - 兴业 SMT：`smt/overview`（资产与持仓）在最前，后面 `smt/screen-quick-order`、`smt/screen-basket-order`、`smt/screen-grid-strategy`。都是已在案例正文里用着的原图，没有新导图。
+  - 冰箱：`fridge/photo-fridge` 做底，前面 `fridge/cf-home`、`cf-add`、`cf-found`、`cf-shop` 四屏原型，各只显示第一屏。照片右半边在页面上盖了一层半透明的深色，文件没改。
+  - 青桔：三台手机是从下面那两块图里单独裁出来的，出自同一张原图：`qingju/hifi-phone-map` = `map.png` 的 (33,47)–(433,912)；`qingju/hifi-phone-food` = `map.png` 的 (433,101)–(750,857)，这台手机在原稿里左边被前一台挡住，所以只有右边一截，封面上也让它的左边藏在前一屏后面；`qingju/hifi-phone-discussion` = `route.png` 的 (9,42)–(409,905)。三个宝箱 `qingju/hifi-chests-cut` 是 `chests.png` 去掉展示页灰底（#404040）以后的图：只去掉和图片四边连着的那一片灰底，宝箱里面的像素不动，紧贴灰底的一圈像素按半透明反算（`tools/cut_qingju_chests.py`，结果存 `sources/work/qingju-hifi/chests-cut.png`）。
+  - 下面三条记的是 2026-11-16 那一版封面；`qingju/hifi-map`、`qingju/hifi-route`、`qingju/hifi-chests` 三张图现在封面不用了，文件还在。
 - 青桔封面三块：`qingju/hifi-map`、`qingju/hifi-route`、`qingju/hifi-chests`，都裁自旧作品集文件 `lfqzkEzhH33yq5kvIkNEqW` 节点 `2206:20841`（2021 年方案展示页，原尺寸 1920 × 4980）的导出图。裁切范围：地图 (100,1270)–(900,2230)，路线讨论圈 (130,3860)–(925,4800)，宝箱 (930,1960)–(1820,2200)。封面底色 #404040 取自原稿。界面是团队高保真。原图 `sources/work/qingju-hifi/`，私有备份 `04-shared/网站原图/work/qingju-hifi/`。
 - PlayBook 封面：`playbook/studio-campaign`（Studio 活动页，本人做的）+ `playbook/team-mission`、`playbook/team-home`（App 成品界面，团队做的），封面里两屏 App 各只显示第一屏（按 390:844 从顶部裁）。原来的 `playbook/studio-editor` 和 `playbook/app-craft-ready` 不再用作封面，正文里照旧。
 - 封面标签：青桔「青桔 · 寻宝地图与路线讨论圈 · 2021」，PlayBook「PlayBook · Studio 活动页 + App 首页与任务页」。

@@ -248,10 +248,15 @@ p,li{text-wrap:pretty}
 .stage__stack{position:absolute;inset:0;perspective:150cqw;perspective-origin:42% 46%}
 .collage .stage__item{border-radius:.9cqw;box-shadow:0 3cqw 5cqw -2cqw rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.10);transform:translateX(calc(var(--i)*var(--spread,0cqw))) rotateY(24deg) rotateX(2deg);transform-origin:50% 50%;transition:transform var(--t-reveal) var(--ease);backface-visibility:hidden}
 .collage .stage__item.collage__phone{border-radius:1.9cqw}
+.collage .stage__item--cut{border-radius:0 1.9cqw 1.9cqw 0}
+@media (max-width:640px){.stage__stack{transform:scale(var(--m-scale,1.22));transform-origin:var(--m-origin,80% 54%)}}
+.collage .stage__photo{left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;border-radius:0;box-shadow:none}
+.stage__scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,22,20,0) 34%,rgba(13,22,20,.66) 78%,rgba(13,22,20,.74))}
+.collage .stage__flat{border-radius:0;box-shadow:none;filter:drop-shadow(0 1.2cqw 1.6cqw rgba(0,0,0,.45))}
 .work-item__visual>a:hover .collage--stage,.case-hero .collage--stage:hover{--spread:1.7cqw}
 .js .reveal:not(.is-in) .collage--stage{--spread:-3.2cqw}
 @media (prefers-reduced-motion:reduce){.collage .stage__item{transition:none}.js .reveal:not(.is-in) .collage--stage{--spread:0cqw}}
-@media (max-width:640px){.collage--stage{aspect-ratio:4/3.1}.stage__stack{transform:scale(1.22);transform-origin:80% 54%}}
+@media (max-width:640px){.collage--stage{aspect-ratio:4/3.1}}
 
 .explore-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gutter)}
 .explore h3{font-size:var(--fs-h3);margin:var(--s-4) 0 var(--s-2)}

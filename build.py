@@ -239,6 +239,112 @@ METHOD = [
     (['做出原型，再请人检验', 'Prototype, then test'], ['AI · 快速原型', 'AI · fast prototyping']),
 ]
 
+# ------------------------------------------------------------------ home shelf
+# 首页第一屏的架子（2026-11-17，本人定，卡 20261117-025 选 A）：五个案例和三个课程实验像一排盒子立在架子上，
+# 只露侧脊；选中的那一盒转过来露出封面，架子下面是它的标题、摘要和入口。样式和切换脚本见 styles.css、site.js 里的 shelf。
+# 封面上的图都是案例里已有的原图，只裁切，不改颜色和内容。
+EXPLORATIONS = [
+    ('cctv', ['CDU · 批判性设计', 'CDU · critical design'], ['让看不见的监控被看见', 'Making the invisible visible'],
+     ['用伦敦与温彻斯特的交互地图，探索“被看见”与“看回去”的权力关系。', 'An interactive map of London and Winchester exploring the power of being watched — and of looking back.'], 'https://project2-yuchengfeng.vercel.app/', ['可访问网页', 'Live site']),
+    ('quantified', ['CDU · 数据与身份', 'CDU · data & identity'], ['情绪，也有自己的地理', 'The geography of a feeling'],
+     ['把个人状态、城市与时间连起来，用 28 种状态的虚拟形象重新阅读一年的情绪记录。', 'Linking personal states, cities and time, with a 28-state avatar as a way to reread a year of mood records.'], 'https://macd-yuchengfeng-kmiz.vercel.app/', ['可访问网页', 'Live site']),
+    ('wuhan', ['EAI · 城市研究', 'EAI · urban research'], ['重新阅读江汉路', 'Reading Jianghan Road'],
+     ['从建筑、城市记忆与人的行为出发，绘制一条街道在不同时代留下的痕迹。', 'A counter-map of one Wuhan street: its architecture, its memory and the everyday behaviour it holds.'], '/assets/Jianghan-Road-Study.pdf', ['PDF', 'PDF']),
+]
+
+# 每一盒的样子：key -> (侧脊上的名字 [zh, en], 盒子颜色, 盒子上的字色)
+SHELF_LOOK = {
+    'agent-matrix': (['Agent Matrix', 'Agent Matrix'], '#086D70', '#FFFFFF'),
+    'playbook': (['PlayBook', 'PlayBook'], '#F95757', '#210E0C'),
+    'smt': (['兴业 SMT', 'SMT-MAX'], '#1B2A52', '#FFFFFF'),
+    'commons-fridge': (['Commons Fridge', 'Commons Fridge'], '#264846', '#F4EFE4'),
+    'qingju': (['青桔', 'Qingju'], '#10D0B0', '#0E2A27'),
+    'cctv': (['监控地图', 'CCTV map'], '#D8D2C4', '#0E2A27'),
+    'quantified': (['情绪地理', 'Mood map'], '#C7D6D8', '#0E2A27'),
+    'wuhan': (['江汉路', 'Jianghan Rd'], '#E7E1D3', '#0E2A27'),
+}
+
+def tape_art(key, lang):
+    # 一盒封面上半部分的图：返回 (底色, 图)
+    def a(name, alt, style, cls=''):
+        return img(name, alt, cls, lazy=False).replace('<img', f'<img style="{style}"')
+    if key == 'agent-matrix':
+        sfx = 'zh' if lang == 'zh' else 'en'
+        return '#ECF0ED', a(f'agent-matrix/fig-who-waits-{sfx}', t('Agent Matrix：谁在等我', 'Agent Matrix: who is waiting on me', lang), 'left:7%;top:9%;width:205%;border-radius:4px')
+    if key == 'playbook':
+        return 'radial-gradient(90% 70% at 50% 40%,rgba(249,87,87,.34),rgba(249,87,87,0) 70%),#15100F', a('playbook/team-home', t('PlayBook App 首页（成品界面）', 'PlayBook App home (finished UI)', lang), 'left:17%;top:9%;width:66%;aspect-ratio:390/844;object-fit:cover;object-position:top;border-radius:16px;box-shadow:0 18px 30px -14px rgba(0,0,0,.7)')
+    if key == 'smt':
+        return '#0C111C', a('smt/screen-quick-order', t('SMT-MAX 快速挂单界面', 'SMT-MAX quick order screen', lang), 'left:8%;top:10%;width:235%;border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.12)')
+    if key == 'commons-fridge':
+        return '#1F2B28', a('fridge/photo-fridge', t('我在共享冰箱前演示手机原型', 'Me demonstrating the phone prototype at a shared fridge', lang), 'left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:43% 40%')
+    if key == 'qingju':
+        return '#404040', a('qingju/hifi-map', t('高保真：寻宝地图，地图上散落着不同等级的宝箱', 'High fidelity: the treasure map, with chests of different tiers on the map', lang), 'left:-3%;top:3%;width:122%')
+    w, hh = LEGACY[key]
+    alt = next(T(title, lang) for k, _, title, *_ in EXPLORATIONS if k == key)
+    return '#DDE3DF', f'<img src="/assets/{key}.webp" width="{w}" height="{hh}" alt="{escape(alt)}" style="left:0;top:0;width:100%;height:100%;object-fit:cover">'
+
+def shelf_hero(lang):
+    items = []      # (key, kind, 名字, 年份或类别, 小字, 标题, 摘要, chips, [(文字, 链接, 是否外链)], 封面点开去哪)
+    for p in PROJECTS:
+        links = [(t('阅读案例', 'Read the case', lang), url(p['slug'], lang), False)]
+        if has_try(p['slug']):
+            links.append((t('亲手试原型', 'Try the prototype', lang), url(p['slug'], lang) + '#try', False))
+        items.append((p['slug'], 'case', p['name'], p['year'], f"{p['year']} · {T(p['type'], lang)}", T(p['title'], lang), T(p['summary'], lang),
+                      T(p['chips'], lang), links, url(p['slug'], lang), f"var(--p-{p['project']})"))
+    for key, label, title, desc, link, kind in EXPLORATIONS:
+        items.append((key, 'explore', T(label, lang), 'MA', T(label, lang), T(title, lang), T(desc, lang), [T(kind, lang)],
+                      [(t('打开', 'Open', lang), link, True)], link, 'var(--p-explore)'))
+
+    tapes, details = '', ''
+    for n, (key, kind, name, year, meta, title, summary, chips, links, href, dot) in enumerate(items):
+        spine_name, colour, on = SHELF_LOOK[key]
+        spine_name = T(spine_name, lang)
+        bg, art = tape_art(key, lang)
+        on_open = n == 0
+        ext = ' target="_blank" rel="noopener"' if kind == 'explore' else ''
+        tapes += f'''
+   <li class="tape{' tape--s' if kind == 'explore' else ''}{' is-open' if on_open else ''}" data-kind="{kind}" style="--c:{colour};--on:{on}">
+    <div class="tape__box">
+     <button type="button" class="tape__spine" aria-expanded="{'true' if on_open else 'false'}" aria-controls="shelf-d{n}" aria-label="{escape(spine_name)} · {escape(title)}"{' tabindex="-1"' if on_open else ''}><span class="tape__no">{n + 1:02d}</span><span class="tape__name">{spine_name}</span><span class="tape__year">{year}</span></button>
+     <a class="tape__cover" href="{href}"{ext} aria-label="{t('打开：', 'Open: ', lang)}{escape(name)}"{'' if on_open else ' tabindex="-1"'}><span class="tape__art" style="background:{bg}">{art}</span><span class="tape__band"><b>{spine_name}</b><small>{meta}</small></span></a>
+    </div>
+   </li>'''
+        chip_html = ''.join(f'<li class="chip">{c}</li>' for c in chips)
+        link_html = ''.join(
+            f'<a class="{"link-arrow" if i == 0 else "link"}" href="{h_}"{" target=\"_blank\" rel=\"noopener\"" if out else ""}>{text}{(" <span aria-hidden=\"true\">" + ("↗" if out else "→") + "</span>") if i == 0 else ""}</a>'
+            for i, (text, h_, out) in enumerate(links))
+        details += f'''
+   <article id="shelf-d{n}" class="shelf__d"{'' if on_open else ' hidden'}>
+    <div><p class="work-item__name" style="--project:{dot}">{name}</p><p class="label">{meta}</p><h2 class="shelf__d-title"><a href="{href}"{ext}>{title}</a></h2></div>
+    <p class="shelf__d-sum">{summary}</p>
+    <div class="shelf__d-side"><ul class="chips">{chip_html}</ul><div class="work-item__actions">{link_html}</div></div>
+   </article>'''
+
+    return f'''<section class="shelfhero" id="work"><div class="wrap">
+ <div class="shelfhero__intro">
+  <div>
+   <p class="label path"><span>{t('产品与体验设计', 'Product & experience design', lang)}</span><span>{t('英国南安普顿', 'Southampton, UK', lang)}</span></p>
+   <h1 class="shelfhero__title">{t('把复杂的系统，<br>设计得<em>让人看得懂。</em>', 'I make complex systems <em>understandable.</em>', lang)}</h1>
+  </div>
+  <div class="shelfhero__side">
+   <p>{t('我把产品背后的结构，和人们在其中做出的决定连接起来——从创作者工具、证券软件，到走廊尽头那台共享冰箱。', 'I connect the structure behind a product to the decisions people make inside it — in creator tools, securities software and the shared fridge down the hall.', lang)}</p>
+   <div class="hero__ctas"><a class="btn btn--ghost" href="/assets/Yucheng-Feng-Portfolio.pdf" target="_blank" rel="noopener">{t('PDF 作品集', 'Portfolio PDF', lang)}</a><a class="link" href="#about">{t('关于我', 'About me', lang)}</a></div>
+  </div>
+ </div>
+ <div class="shelf" data-component="Shelf"><span id="explorations"></span>
+  <div class="shelf__bar">
+   <div class="shelf__tabs" role="group" aria-label="{t('筛选', 'Filter', lang)}"><button type="button" class="shelf__tab" data-kind="all" aria-pressed="true">{t('全部', 'All', lang)} <i>{len(items)}</i></button><button type="button" class="shelf__tab" data-kind="case" aria-pressed="false">{t('案例', 'Case studies', lang)} <i>{len(PROJECTS)}</i></button><button type="button" class="shelf__tab" data-kind="explore" aria-pressed="false">{t('课程与实验', 'Explorations', lang)} <i>{len(EXPLORATIONS)}</i></button></div>
+   <div class="shelf__navs"><button type="button" class="shelf__nav shelf__nav--prev" aria-label="{t('上一盒', 'Previous', lang)}">←</button><button type="button" class="shelf__nav shelf__nav--next" aria-label="{t('下一盒', 'Next', lang)}">→</button></div>
+  </div>
+  <ol class="shelf__row">{tapes}
+  </ol>
+  <div class="shelf__plank" aria-hidden="true"></div>
+  <div class="shelf__detail" aria-live="polite">{details}
+  </div>
+ </div>
+</div></section>
+'''
+
 def home(lang):
     path = url('', lang)
     h = head(t('Tobie 冯渝程 — 产品与体验设计', 'Tobie (Yucheng Feng) — Product & experience design', lang),
@@ -250,64 +356,15 @@ def home(lang):
     spots += ''.join(f'<button type="button" class="hot__spot hot__spot--extra" data-key="{key}" data-x="{x}" data-y="{y}" data-r="{r}" data-side="{side}" data-title="{escape(title)}" data-sub="{escape(T(sub, lang))}" style="left:{x}%;top:{y}%;--r:{r}%" aria-label="MBTI: {escape(title)}"><i></i></button>'
                      for key, x, y, r, side, title, sub in PORTRAIT_MBTI)
     method = ''.join(f'<button type="button" class="method__step" data-key="{n+1}"><span class="thumb" style="--x:{PORTRAIT_SPOTS[n][0]};--y:{PORTRAIT_SPOTS[n][1]};--r:{PORTRAIT_SPOTS[n][2]}" aria-hidden="true"></span><span><b>{T(a, lang)}</b><small>{T(b, lang)}</small></span></button>' for n, (a, b) in enumerate(METHOD))
-    h += f'''<main id="main">
-<section class="hero"><div class="wrap">
- <div class="hero__grid">
-  <div class="reveal">
-   <p class="label path"><span>{t('产品与体验设计', 'Product & experience design', lang)}</span><span>{t('英国南安普顿', 'Southampton, UK', lang)}</span></p>
-   <h1 class="hero__title">{t('把复杂的系统，<br>设计得<em>让人看得懂。</em>', 'I make complex systems <em>understandable.</em>', lang)}</h1>
-   <p class="lead hero__lead">{t('我把产品背后的结构，和人们在其中做出的决定连接起来——从创作者工具、证券软件，到走廊尽头那台共享冰箱。', 'I connect the structure behind a product to the decisions people make inside it — in creator tools, securities software and the shared fridge down the hall.', lang)}</p>
-   <div class="hero__ctas"><a class="btn" href="#work">{t('看作品', 'See the work', lang)} <span aria-hidden="true">↓</span></a><a class="btn btn--ghost" href="/assets/Yucheng-Feng-Portfolio.pdf" target="_blank" rel="noopener">{t('PDF 作品集', 'Portfolio PDF', lang)}</a></div>
-  </div>
-  <figure class="portrait frame-block reveal" data-component="Annotated figure">
+    portrait = f'''  <figure class="portrait frame-block reveal" data-component="Annotated figure">
    <div class="frame hot">{img('tobie/avatar', t('Tobie 的插画自画像：戴眼镜、穿牛仔外套，周围是指南针、问号、灯泡、Figma 与 ChatGPT 图标', 'Tobie’s illustrated self-portrait: glasses and a denim jacket, surrounded by a compass, a question mark, a light bulb and the Figma and ChatGPT logos', lang), lazy=False)}<div class="hot__dim" aria-hidden="true"></div>{spots}<div class="hot__note" aria-live="polite"><b></b><span></span></div></div>
    <figcaption class="hot__hint">{t('图上的小物件可以碰一碰：五件是我工作的五步，两个小人是我的 MBTI。', 'Hover or tap the objects in the picture — five are steps in how I work, and the two little figures are my MBTI types.', lang)}</figcaption>
-  </figure>
- </div>
- <div class="method" data-component="Method strip"><p class="method__title label">{t('我怎么工作', 'How I work', lang)}</p>{method}</div>
-</div></section>
-
-<section class="section" id="work"><div class="wrap">
- <div class="section-head"><h2>{t('精选作品', 'Selected work', lang)}</h2><p>{t('2021–2026 年的五个项目。每张图都是原始设计；每个可操作原型都运行在原始界面上，不做重新“美化”。', 'Five projects, 2021–2026. Every image is the original design, and every prototype runs on the original screens — nothing is re-skinned.', lang)}</p></div>
- <div class="work">'''
-    for p in PROJECTS:
-        prov_text, prov_cls = PROV[p['prov']]
-        chips = ''.join(f'<li class="chip">{c}</li>' for c in T(p['chips'], lang))
-        try_link = f'<a class="link" href="{url(p["slug"], lang)}#try">{t("亲手试原型", "Try the prototype", lang)}</a>' if has_try(p['slug']) else ''
-        h += f'''
-  <article class="work-item reveal" data-component="Work item">
-   <div class="work-item__visual frame-block">{frame_label(T(p['label'], lang), T(prov_text, lang), prov_cls, p['project'])}<a href="{url(p['slug'], lang)}" aria-label="{t('阅读案例：', 'Read the case: ', lang)}{p['name']}"><div class="frame">{cover(p['slug'], lang)}</div></a></div>
-   <div class="work-item__copy">
-    <p class="work-item__name" style="--project:var(--p-{p['project']})">{p['name']}</p>
-    <p class="label work-item__meta">{p['year']} · {T(p['type'], lang)}</p>
-    <h3><a href="{url(p['slug'], lang)}">{T(p['title'], lang)}</a></h3>
-    <p class="work-item__summary">{T(p['summary'], lang)}</p>
-    <ul class="chips">{chips}</ul>
-    <div class="work-item__actions"><a class="link-arrow" href="{url(p['slug'], lang)}">{t('阅读案例', 'Read the case', lang)} <span aria-hidden="true">→</span></a>{try_link}</div>
-   </div>
-  </article>'''
-    h += '\n </div>\n</div></section>'
-
-    explorations = [
-        ('cctv', ['CDU · 批判性设计', 'CDU · critical design'], ['让看不见的监控被看见', 'Making the invisible visible'],
-         ['用伦敦与温彻斯特的交互地图，探索“被看见”与“看回去”的权力关系。', 'An interactive map of London and Winchester exploring the power of being watched — and of looking back.'], 'https://project2-yuchengfeng.vercel.app/', ['可访问网页', 'Live site']),
-        ('quantified', ['CDU · 数据与身份', 'CDU · data & identity'], ['情绪，也有自己的地理', 'The geography of a feeling'],
-         ['把个人状态、城市与时间连起来，用 28 种状态的虚拟形象重新阅读一年的情绪记录。', 'Linking personal states, cities and time, with a 28-state avatar as a way to reread a year of mood records.'], 'https://macd-yuchengfeng-kmiz.vercel.app/', ['可访问网页', 'Live site']),
-        ('wuhan', ['EAI · 城市研究', 'EAI · urban research'], ['重新阅读江汉路', 'Reading Jianghan Road'],
-         ['从建筑、城市记忆与人的行为出发，绘制一条街道在不同时代留下的痕迹。', 'A counter-map of one Wuhan street: its architecture, its memory and the everyday behaviour it holds.'], '/assets/Jianghan-Road-Study.pdf', ['PDF', 'PDF']),
-    ]
-    h += f'''
-<section class="section section--tight" id="explorations"><div class="wrap">
- <div class="section-head"><h2>{t('课程与实验', 'Explorations', lang)}</h2><p>{t('硕士课程里的交互与数据实验。三个都和“地图”有关——我习惯把系统画成可以走进去的地方。', 'Interaction and data experiments from my MA. All three are maps — I tend to draw a system as a place you can walk into.', lang)}</p></div>
- <div class="explore-grid">'''
-    for image, label, title, desc, link, kind in explorations:
-        h += f'''
-  <article class="explore reveal"><a href="{link}" target="_blank" rel="noopener" class="frame-block">{frame_label(T(label, lang), T(kind, lang), '', 'explore')}<div class="frame">{legacy_img(image, T(title, lang))}</div></a>
-   <h3>{T(title, lang)}</h3><p>{T(desc, lang)}</p><a class="link-arrow" href="{link}" target="_blank" rel="noopener">{t('打开', 'Open', lang)} <span aria-hidden="true">↗</span></a></article>'''
-    h += '\n </div>\n</div></section>'
+  </figure>'''
+    method_strip = f'''<div class="method" data-component="Method strip"><p class="method__title label">{t('我怎么工作', 'How I work', lang)}</p>{method}</div>'''
+    h += '<main id="main">\n' + shelf_hero(lang)
 
     h += f'''
-<section class="section" id="about"><div class="wrap about">
+<section class="section" id="about"><div class="wrap about__figure">{portrait}{method_strip}</div><div class="wrap about">
  <div class="about__intro reveal">
   <span class="label">{t('关于我', 'About', lang)}</span>
   <h2>{t('好奇，<br>也在意细节。', 'Curious by nature.<br>Careful by design.', lang)}</h2>

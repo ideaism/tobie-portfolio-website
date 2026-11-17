@@ -119,3 +119,42 @@ if (structure) {
     document.body.classList.toggle('show-structure', on);
   });
 }
+
+/* home shelf: one box is turned to show its cover; the others show their spines.
+   Click a spine, use the arrows (buttons or keys), or filter by kind. Works without JS as a row of links. */
+const shelf = document.querySelector('.shelf');
+if (shelf) {
+  const tapes = [...shelf.querySelectorAll('.tape')], details = [...shelf.querySelectorAll('.shelf__d')], tabs = [...shelf.querySelectorAll('.shelf__tab')];
+  let current = Math.max(0, tapes.findIndex(el => el.classList.contains('is-open')));
+  const shown = () => tapes.filter(el => !el.classList.contains('is-away'));
+  const open = (i, focus) => {
+    current = i;
+    tapes.forEach((el, n) => {
+      const on = n === i, spine = el.querySelector('.tape__spine'), cover = el.querySelector('.tape__cover');
+      el.classList.toggle('is-open', on);
+      spine.setAttribute('aria-expanded', on); spine.tabIndex = on ? -1 : 0; cover.tabIndex = on ? 0 : -1;
+    });
+    details.forEach((d, n) => { d.hidden = n !== i; });
+    if (focus) tapes[i].querySelector('.tape__cover').focus({ preventScroll: true });
+    const row = shelf.querySelector('.shelf__row');
+    if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: Math.max(0, tapes[i].offsetLeft - row.offsetLeft - 24), behavior: 'smooth' });
+  };
+  const step = d => { const v = shown(), at = v.indexOf(tapes[current]); open(tapes.indexOf(v[(at + d + v.length) % v.length]), false); };
+  const filter = kind => {
+    tabs.forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === kind));
+    tapes.forEach(el => el.classList.toggle('is-away', kind !== 'all' && el.dataset.kind !== kind));
+    if (tapes[current].classList.contains('is-away')) open(tapes.indexOf(shown()[0]), false);
+  };
+  tapes.forEach((el, i) => el.querySelector('.tape__spine').addEventListener('click', () => open(i, true)));
+  shelf.querySelector('.shelf__nav--prev').addEventListener('click', () => step(-1));
+  shelf.querySelector('.shelf__nav--next').addEventListener('click', () => step(1));
+  shelf.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { step(1); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); }
+  });
+  tabs.forEach(b => b.addEventListener('click', () => filter(b.dataset.kind)));
+  const fromHash = () => { if (location.hash === '#explorations') filter('explore'); };
+  addEventListener('hashchange', fromHash); fromHash();
+  const pick = new URLSearchParams(location.search).get('box');   // ?box=3 opens the third box (used for screenshots and sharing)
+  if (pick && tapes[pick - 1]) open(pick - 1, false);
+}

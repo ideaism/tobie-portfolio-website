@@ -34,94 +34,122 @@
  <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false">菜单</button>
 </div></header>
 <main id="main">
-<section class="hero"><div class="wrap">
- <div class="hero__grid">
-  <div class="reveal">
+<section class="shelfhero" id="work"><div class="wrap">
+ <div class="shelfhero__intro">
+  <div>
    <p class="label path"><span>产品与体验设计</span><span>英国南安普顿</span></p>
-   <h1 class="hero__title">把复杂的系统，<br>设计得<em>让人看得懂。</em></h1>
-   <p class="lead hero__lead">我把产品背后的结构，和人们在其中做出的决定连接起来——从创作者工具、证券软件，到走廊尽头那台共享冰箱。</p>
-   <div class="hero__ctas"><a class="btn" href="#work">看作品 <span aria-hidden="true">↓</span></a><a class="btn btn--ghost" href="/assets/Yucheng-Feng-Portfolio.pdf" target="_blank" rel="noopener">PDF 作品集</a></div>
+   <h1 class="shelfhero__title">把复杂的系统，<br>设计得<em>让人看得懂。</em></h1>
   </div>
-  <figure class="portrait frame-block reveal" data-component="Annotated figure">
-   <div class="frame hot"><img src="/assets/work/tobie/avatar.webp" width="500" height="500" alt="Tobie 的插画自画像：戴眼镜、穿牛仔外套，周围是指南针、问号、灯泡、Figma 与 ChatGPT 图标"><div class="hot__dim" aria-hidden="true"></div><button type="button" class="hot__spot" data-key="1" data-x="12.2" data-y="63.5" data-r="9" data-side="right" style="left:12.2%;top:63.5%;--r:9%" aria-label="指南针 · 研究: 看清情境"><i></i></button><button type="button" class="hot__spot" data-key="2" data-x="88.2" data-y="44.5" data-r="6.5" data-side="left" style="left:88.2%;top:44.5%;--r:6.5%" aria-label="问号 · 问题定义: 问清卡在哪"><i></i></button><button type="button" class="hot__spot" data-key="3" data-x="70.2" data-y="10.5" data-r="8" data-side="below" style="left:70.2%;top:10.5%;--r:8%" aria-label="灯泡 · 判断: 选定关键决定"><i></i></button><button type="button" class="hot__spot" data-key="4" data-x="74.5" data-y="32.5" data-r="9" data-side="left" style="left:74.5%;top:32.5%;--r:9%" aria-label="Figma · 结构与界面: 把规则画出来"><i></i></button><button type="button" class="hot__spot" data-key="5" data-x="11.5" data-y="29.0" data-r="10" data-side="right" style="left:11.5%;top:29.0%;--r:10%" aria-label="AI · 快速原型: 做出原型，再请人检验"><i></i></button><button type="button" class="hot__spot hot__spot--extra" data-key="mbti-intp" data-x="28.5" data-y="55.0" data-r="12.5" data-side="right" data-title="INTP" data-sub="MBTI · 更偏这一型" style="left:28.5%;top:55.0%;--r:12.5%" aria-label="MBTI: INTP"><i></i></button><button type="button" class="hot__spot hot__spot--extra" data-key="mbti-entp" data-x="78.0" data-y="56.5" data-r="12.0" data-side="left" data-title="ENTP" data-sub="MBTI · 有时是这一型" style="left:78.0%;top:56.5%;--r:12.0%" aria-label="MBTI: ENTP"><i></i></button><div class="hot__note" aria-live="polite"><b></b><span></span></div></div>
-   <figcaption class="hot__hint">图上的小物件可以碰一碰：五件是我工作的五步，两个小人是我的 MBTI。</figcaption>
-  </figure>
+  <div class="shelfhero__side">
+   <p>我把产品背后的结构，和人们在其中做出的决定连接起来——从创作者工具、证券软件，到走廊尽头那台共享冰箱。</p>
+   <div class="hero__ctas"><a class="btn btn--ghost" href="/assets/Yucheng-Feng-Portfolio.pdf" target="_blank" rel="noopener">PDF 作品集</a><a class="link" href="#about">关于我</a></div>
+  </div>
  </div>
- <div class="method" data-component="Method strip"><p class="method__title label">我怎么工作</p><button type="button" class="method__step" data-key="1"><span class="thumb" style="--x:12.2;--y:63.5;--r:9" aria-hidden="true"></span><span><b>看清情境</b><small>指南针 · 研究</small></span></button><button type="button" class="method__step" data-key="2"><span class="thumb" style="--x:88.2;--y:44.5;--r:6.5" aria-hidden="true"></span><span><b>问清卡在哪</b><small>问号 · 问题定义</small></span></button><button type="button" class="method__step" data-key="3"><span class="thumb" style="--x:70.2;--y:10.5;--r:8" aria-hidden="true"></span><span><b>选定关键决定</b><small>灯泡 · 判断</small></span></button><button type="button" class="method__step" data-key="4"><span class="thumb" style="--x:74.5;--y:32.5;--r:9" aria-hidden="true"></span><span><b>把规则画出来</b><small>Figma · 结构与界面</small></span></button><button type="button" class="method__step" data-key="5"><span class="thumb" style="--x:11.5;--y:29.0;--r:10" aria-hidden="true"></span><span><b>做出原型，再请人检验</b><small>AI · 快速原型</small></span></button></div>
+ <div class="shelf" data-component="Shelf"><span id="explorations"></span>
+  <div class="shelf__bar">
+   <div class="shelf__tabs" role="group" aria-label="筛选"><button type="button" class="shelf__tab" data-kind="all" aria-pressed="true">全部 <i>8</i></button><button type="button" class="shelf__tab" data-kind="case" aria-pressed="false">案例 <i>5</i></button><button type="button" class="shelf__tab" data-kind="explore" aria-pressed="false">课程与实验 <i>3</i></button></div>
+   <div class="shelf__navs"><button type="button" class="shelf__nav shelf__nav--prev" aria-label="上一盒">←</button><button type="button" class="shelf__nav shelf__nav--next" aria-label="下一盒">→</button></div>
+  </div>
+  <ol class="shelf__row">
+   <li class="tape is-open" data-kind="case" style="--c:#086D70;--on:#FFFFFF">
+    <div class="tape__box">
+     <button type="button" class="tape__spine" aria-expanded="true" aria-controls="shelf-d0" aria-label="Agent Matrix · 十四个 agent 都在等我，所以我先设计它们怎么问我。" tabindex="-1"><span class="tape__no">01</span><span class="tape__name">Agent Matrix</span><span class="tape__year">2026</span></button>
+     <a class="tape__cover" href="/work/agent-matrix/" aria-label="打开：Agent Matrix"><span class="tape__art" style="background:#ECF0ED"><img style="left:7%;top:9%;width:205%;border-radius:4px" src="/assets/work/agent-matrix/fig-who-waits-zh.webp" width="1800" height="948" alt="Agent Matrix：谁在等我"></span><span class="tape__band"><b>Agent Matrix</b><small>2026 · 个人项目 · 多 agent 协作</small></span></a>
+    </div>
+   </li>
+   <li class="tape" data-kind="case" style="--c:#F95757;--on:#210E0C">
+    <div class="tape__box">
+     <button type="button" class="tape__spine" aria-expanded="false" aria-controls="shelf-d1" aria-label="PlayBook · 把复杂规则，变成可参与的体验。"><span class="tape__no">02</span><span class="tape__name">PlayBook</span><span class="tape__year">2023–24</span></button>
+     <a class="tape__cover" href="/work/playbook/" aria-label="打开：PlayBook" tabindex="-1"><span class="tape__art" style="background:radial-gradient(90% 70% at 50% 40%,rgba(249,87,87,.34),rgba(249,87,87,0) 70%),#15100F"><img style="left:17%;top:9%;width:66%;aspect-ratio:390/844;object-fit:cover;object-position:top;border-radius:16px;box-shadow:0 18px 30px -14px rgba(0,0,0,.7)" src="/assets/work/playbook/team-home.webp" width="390" height="2205" alt="PlayBook App 首页（成品界面）"></span><span class="tape__band"><b>PlayBook</b><small>2023–24 · 创业团队 · 创作者平台</small></span></a>
+    </div>
+   </li>
+   <li class="tape" data-kind="case" style="--c:#1B2A52;--on:#FFFFFF">
+    <div class="tape__box">
+     <button type="button" class="tape__spine" aria-expanded="false" aria-controls="shelf-d2" aria-label="兴业 SMT · 从业务单元，建立界面秩序。"><span class="tape__no">03</span><span class="tape__name">兴业 SMT</span><span class="tape__year">2022–23</span></button>
+     <a class="tape__cover" href="/work/smt/" aria-label="打开：Industrial Securities · 兴业 SMT" tabindex="-1"><span class="tape__art" style="background:#0C111C"><img style="left:8%;top:10%;width:235%;border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.12)" src="/assets/work/smt/screen-quick-order.webp" width="1920" height="1080" alt="SMT-MAX 快速挂单界面"></span><span class="tape__band"><b>兴业 SMT</b><small>2022–23 · 在职项目 · 证券桌面软件</small></span></a>
+    </div>
+   </li>
+   <li class="tape" data-kind="case" style="--c:#264846;--on:#F4EFE4">
+    <div class="tape__box">
+     <button type="button" class="tape__spine" aria-expanded="false" aria-controls="shelf-d3" aria-label="Commons Fridge · 共享一台冰箱，也共享清晰的边界。"><span class="tape__no">04</span><span class="tape__name">Commons Fridge</span><span class="tape__year">2026</span></button>
+     <a class="tape__cover" href="/work/commons-fridge/" aria-label="打开：The Commons Fridge" tabindex="-1"><span class="tape__art" style="background:#1F2B28"><img style="left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:43% 40%" src="/assets/work/fridge/photo-fridge.webp" width="2000" height="1500" alt="我在共享冰箱前演示手机原型"></span><span class="tape__band"><b>Commons Fridge</b><small>2026 · 硕士毕业设计</small></span></a>
+    </div>
+   </li>
+   <li class="tape" data-kind="case" style="--c:#10D0B0;--on:#0E2A27">
+    <div class="tape__box">
+     <button type="button" class="tape__spine" aria-expanded="false" aria-controls="shelf-d4" aria-label="青桔 · 让成长体系，回到骑行本身。"><span class="tape__no">05</span><span class="tape__name">青桔</span><span class="tape__year">2021</span></button>
+     <a class="tape__cover" href="/work/qingju/" aria-label="打开：Qingju · 青桔" tabindex="-1"><span class="tape__art" style="background:#404040"><img style="left:-3%;top:3%;width:122%" src="/assets/work/qingju/hifi-map.webp" width="800" height="960" alt="高保真：寻宝地图，地图上散落着不同等级的宝箱"></span><span class="tape__band"><b>青桔</b><small>2021 · 青桔（滴滴）商业委托 · 训练营结项</small></span></a>
+    </div>
+   </li>
+   <li class="tape tape--s" data-kind="explore" style="--c:#D8D2C4;--on:#0E2A27">
+    <div class="tape__box">
+     <button type="button" class="tape__spine" aria-expanded="false" aria-controls="shelf-d5" aria-label="监控地图 · 让看不见的监控被看见"><span class="tape__no">06</span><span class="tape__name">监控地图</span><span class="tape__year">MA</span></button>
+     <a class="tape__cover" href="https://project2-yuchengfeng.vercel.app/" target="_blank" rel="noopener" aria-label="打开：CDU · 批判性设计" tabindex="-1"><span class="tape__art" style="background:#DDE3DF"><img src="/assets/cctv.webp" width="1400" height="788" alt="让看不见的监控被看见" style="left:0;top:0;width:100%;height:100%;object-fit:cover"></span><span class="tape__band"><b>监控地图</b><small>CDU · 批判性设计</small></span></a>
+    </div>
+   </li>
+   <li class="tape tape--s" data-kind="explore" style="--c:#C7D6D8;--on:#0E2A27">
+    <div class="tape__box">
+     <button type="button" class="tape__spine" aria-expanded="false" aria-controls="shelf-d6" aria-label="情绪地理 · 情绪，也有自己的地理"><span class="tape__no">07</span><span class="tape__name">情绪地理</span><span class="tape__year">MA</span></button>
+     <a class="tape__cover" href="https://macd-yuchengfeng-kmiz.vercel.app/" target="_blank" rel="noopener" aria-label="打开：CDU · 数据与身份" tabindex="-1"><span class="tape__art" style="background:#DDE3DF"><img src="/assets/quantified.webp" width="1600" height="900" alt="情绪，也有自己的地理" style="left:0;top:0;width:100%;height:100%;object-fit:cover"></span><span class="tape__band"><b>情绪地理</b><small>CDU · 数据与身份</small></span></a>
+    </div>
+   </li>
+   <li class="tape tape--s" data-kind="explore" style="--c:#E7E1D3;--on:#0E2A27">
+    <div class="tape__box">
+     <button type="button" class="tape__spine" aria-expanded="false" aria-controls="shelf-d7" aria-label="江汉路 · 重新阅读江汉路"><span class="tape__no">08</span><span class="tape__name">江汉路</span><span class="tape__year">MA</span></button>
+     <a class="tape__cover" href="/assets/Jianghan-Road-Study.pdf" target="_blank" rel="noopener" aria-label="打开：EAI · 城市研究" tabindex="-1"><span class="tape__art" style="background:#DDE3DF"><img src="/assets/wuhan.webp" width="1400" height="781" alt="重新阅读江汉路" style="left:0;top:0;width:100%;height:100%;object-fit:cover"></span><span class="tape__band"><b>江汉路</b><small>EAI · 城市研究</small></span></a>
+    </div>
+   </li>
+  </ol>
+  <div class="shelf__plank" aria-hidden="true"></div>
+  <div class="shelf__detail" aria-live="polite">
+   <article id="shelf-d0" class="shelf__d">
+    <div><p class="work-item__name" style="--project:var(--p-matrix)">Agent Matrix</p><p class="label">2026 · 个人项目 · 多 agent 协作</p><h2 class="shelf__d-title"><a href="/work/agent-matrix/">十四个 agent 都在等我，所以我先设计它们怎么问我。</a></h2></div>
+    <p class="shelf__d-sum">我一个人带 14 个 AI agent 做一个游戏。它们做得很快，我看不过来。这个案例讲我怎么设计「agent 怎么问我、我怎么答、答案怎么回去」，以及我不在线的时候，哪些地方还离不开我、我怎么补。</p>
+    <div class="shelf__d-side"><ul class="chips"><li class="chip">问题定义</li><li class="chip">协作流程</li><li class="chip">复盘</li></ul><div class="work-item__actions"><a class="link-arrow" href="/work/agent-matrix/">阅读案例 <span aria-hidden="true">→</span></a></div></div>
+   </article>
+   <article id="shelf-d1" class="shelf__d" hidden>
+    <div><p class="work-item__name" style="--project:var(--p-playbook)">PlayBook</p><p class="label">2023–24 · 创业团队 · 创作者平台</p><h2 class="shelf__d-title"><a href="/work/playbook/">把复杂规则，变成可参与的体验。</a></h2></div>
+    <p class="shelf__d-sum">创作者在 Studio 里编辑规则，粉丝在 App 里参与、收集与合成。我让同一条规则在两端都能被理解。</p>
+    <div class="shelf__d-side"><ul class="chips"><li class="chip">Studio UX/UI</li><li class="chip">App UX</li><li class="chip">交互原型</li><li class="chip">竞品分析</li></ul><div class="work-item__actions"><a class="link-arrow" href="/work/playbook/">阅读案例 <span aria-hidden="true">→</span></a><a class="link" href="/work/playbook/#try">亲手试原型</a></div></div>
+   </article>
+   <article id="shelf-d2" class="shelf__d" hidden>
+    <div><p class="work-item__name" style="--project:var(--p-smt)">Industrial Securities · 兴业 SMT</p><p class="label">2022–23 · 在职项目 · 证券桌面软件</p><h2 class="shelf__d-title"><a href="/work/smt/">从业务单元，建立界面秩序。</a></h2></div>
+    <p class="shelf__d-sum">与同事一起拆分业务单元，我负责组件、状态与使用规范，让高密度的金融界面可以复用。</p>
+    <div class="shelf__d-side"><ul class="chips"><li class="chip">业务拆分</li><li class="chip">组件设计</li><li class="chip">规范维护</li><li class="chip">需求对接</li></ul><div class="work-item__actions"><a class="link-arrow" href="/work/smt/">阅读案例 <span aria-hidden="true">→</span></a><a class="link" href="/work/smt/#try">亲手试原型</a></div></div>
+   </article>
+   <article id="shelf-d3" class="shelf__d" hidden>
+    <div><p class="work-item__name" style="--project:var(--p-fridge)">The Commons Fridge</p><p class="label">2026 · 硕士毕业设计</p><h2 class="shelf__d-title"><a href="/work/commons-fridge/">共享一台冰箱，也共享清晰的边界。</a></h2></div>
+    <p class="shelf__d-sum">五场习惯访谈，把“全量库存”转向更轻的共享协调：看见物品，了解归属，再决定能做什么。附可运行的原型。</p>
+    <div class="shelf__d-side"><ul class="chips"><li class="chip">质性研究</li><li class="chip">NFC 入口</li><li class="chip">功能原型</li></ul><div class="work-item__actions"><a class="link-arrow" href="/work/commons-fridge/">阅读案例 <span aria-hidden="true">→</span></a><a class="link" href="/work/commons-fridge/#try">亲手试原型</a></div></div>
+   </article>
+   <article id="shelf-d4" class="shelf__d" hidden>
+    <div><p class="work-item__name" style="--project:var(--p-qingju)">Qingju · 青桔</p><p class="label">2021 · 青桔（滴滴）商业委托 · 训练营结项</p><h2 class="shelf__d-title"><a href="/work/qingju/">让成长体系，回到骑行本身。</a></h2></div>
+    <p class="shelf__d-sum">把“提高活跃度”的业务目标，变成围绕休闲骑行的发现、记录与奖励。我们从研究一路做到高保真方案，获大赛最佳方案奖。</p>
+    <div class="shelf__d-side"><ul class="chips"><li class="chip">用户研究</li><li class="chip">旅程图</li><li class="chip">原型</li><li class="chip">最佳方案奖</li></ul><div class="work-item__actions"><a class="link-arrow" href="/work/qingju/">阅读案例 <span aria-hidden="true">→</span></a><a class="link" href="/work/qingju/#try">亲手试原型</a></div></div>
+   </article>
+   <article id="shelf-d5" class="shelf__d" hidden>
+    <div><p class="work-item__name" style="--project:var(--p-explore)">CDU · 批判性设计</p><p class="label">CDU · 批判性设计</p><h2 class="shelf__d-title"><a href="https://project2-yuchengfeng.vercel.app/" target="_blank" rel="noopener">让看不见的监控被看见</a></h2></div>
+    <p class="shelf__d-sum">用伦敦与温彻斯特的交互地图，探索“被看见”与“看回去”的权力关系。</p>
+    <div class="shelf__d-side"><ul class="chips"><li class="chip">可访问网页</li></ul><div class="work-item__actions"><a class="link-arrow" href="https://project2-yuchengfeng.vercel.app/" target="_blank" rel="noopener">打开 <span aria-hidden="true">↗</span></a></div></div>
+   </article>
+   <article id="shelf-d6" class="shelf__d" hidden>
+    <div><p class="work-item__name" style="--project:var(--p-explore)">CDU · 数据与身份</p><p class="label">CDU · 数据与身份</p><h2 class="shelf__d-title"><a href="https://macd-yuchengfeng-kmiz.vercel.app/" target="_blank" rel="noopener">情绪，也有自己的地理</a></h2></div>
+    <p class="shelf__d-sum">把个人状态、城市与时间连起来，用 28 种状态的虚拟形象重新阅读一年的情绪记录。</p>
+    <div class="shelf__d-side"><ul class="chips"><li class="chip">可访问网页</li></ul><div class="work-item__actions"><a class="link-arrow" href="https://macd-yuchengfeng-kmiz.vercel.app/" target="_blank" rel="noopener">打开 <span aria-hidden="true">↗</span></a></div></div>
+   </article>
+   <article id="shelf-d7" class="shelf__d" hidden>
+    <div><p class="work-item__name" style="--project:var(--p-explore)">EAI · 城市研究</p><p class="label">EAI · 城市研究</p><h2 class="shelf__d-title"><a href="/assets/Jianghan-Road-Study.pdf" target="_blank" rel="noopener">重新阅读江汉路</a></h2></div>
+    <p class="shelf__d-sum">从建筑、城市记忆与人的行为出发，绘制一条街道在不同时代留下的痕迹。</p>
+    <div class="shelf__d-side"><ul class="chips"><li class="chip">PDF</li></ul><div class="work-item__actions"><a class="link-arrow" href="/assets/Jianghan-Road-Study.pdf" target="_blank" rel="noopener">打开 <span aria-hidden="true">↗</span></a></div></div>
+   </article>
+  </div>
+ </div>
 </div></section>
 
-<section class="section" id="work"><div class="wrap">
- <div class="section-head"><h2>精选作品</h2><p>2021–2026 年的五个项目。每张图都是原始设计；每个可操作原型都运行在原始界面上，不做重新“美化”。</p></div>
- <div class="work">
-  <article class="work-item reveal" data-component="Work item">
-   <div class="work-item__visual frame-block"><div class="frame-label" style="--project:var(--p-matrix)"><span class="frame-label__name"><span>Agent Matrix · 谁在等我、九个问题、分工、信任等级</span></span><span class="prov ">按项目记录绘制</span></div><a href="/work/agent-matrix/" aria-label="阅读案例：Agent Matrix"><div class="frame"><div class="collage collage--stage collage--matrix" style="--bg:#0B1716;--glow:8,109,112"><span class="stage__word" aria-hidden="true" style="font-size:11cqw">Agent Matrix</span><div class="stage__stack"><img style="--i:3;left:57%;top:11%;width:42%;aspect-ratio:16/10;object-fit:cover;object-position:top" src="/assets/work/agent-matrix/fig-trust-zh.webp" width="1800" height="1398" alt="图：四级信任等级和台账" class="stage__item" loading="lazy" decoding="async"><img style="--i:2;left:41%;top:17%;width:47%;aspect-ratio:16/10;object-fit:cover;object-position:top" src="/assets/work/agent-matrix/fig-agents-zh.webp" width="1800" height="1570" alt="图：十四个 agent 的分工和流水线" class="stage__item" loading="lazy" decoding="async"><img style="--i:1;left:24%;top:24%;width:52%;aspect-ratio:16/10;object-fit:cover;object-position:top" src="/assets/work/agent-matrix/fig-sequence-zh.webp" width="1800" height="1666" alt="图：九个问题，各引出一个机制" class="stage__item" loading="lazy" decoding="async"><img style="--i:0;left:3%;top:40%;width:64%" src="/assets/work/agent-matrix/fig-who-waits-zh.webp" width="1800" height="948" alt="图：当时在等的六张卡，三张可以先走，三张仍然要我" class="stage__item" loading="lazy" decoding="async"></div></div></div></a></div>
-   <div class="work-item__copy">
-    <p class="work-item__name" style="--project:var(--p-matrix)">Agent Matrix</p>
-    <p class="label work-item__meta">2026 · 个人项目 · 多 agent 协作</p>
-    <h3><a href="/work/agent-matrix/">十四个 agent 都在等我，所以我先设计它们怎么问我。</a></h3>
-    <p class="work-item__summary">我一个人带 14 个 AI agent 做一个游戏。它们做得很快，我看不过来。这个案例讲我怎么设计「agent 怎么问我、我怎么答、答案怎么回去」，以及我不在线的时候，哪些地方还离不开我、我怎么补。</p>
-    <ul class="chips"><li class="chip">问题定义</li><li class="chip">协作流程</li><li class="chip">复盘</li></ul>
-    <div class="work-item__actions"><a class="link-arrow" href="/work/agent-matrix/">阅读案例 <span aria-hidden="true">→</span></a></div>
-   </div>
-  </article>
-  <article class="work-item reveal" data-component="Work item">
-   <div class="work-item__visual frame-block"><div class="frame-label" style="--project:var(--p-playbook)"><span class="frame-label__name"><span>PlayBook · Studio 活动页 + App 首页与任务页</span></span><span class="prov ">原始界面</span></div><a href="/work/playbook/" aria-label="阅读案例：PlayBook"><div class="frame"><div class="collage collage--stage" style="--bg:#15100F;--glow:249,87,87"><span class="stage__word" aria-hidden="true">PlayBook</span><div class="stage__stack"><img style="--i:3;left:83%;top:15%;width:17.5%;aspect-ratio:390/844;object-fit:cover;object-position:top" src="/assets/work/playbook/team-inventory.webp" width="390" height="1226" alt="PlayBook App 物品库（成品界面）" class="stage__item collage__phone" loading="lazy" decoding="async"><img style="--i:2;left:69%;top:19%;width:18.5%;aspect-ratio:390/844;object-fit:cover;object-position:top" src="/assets/work/playbook/team-home.webp" width="390" height="2205" alt="PlayBook App 首页（成品界面）" class="stage__item collage__phone" loading="lazy" decoding="async"><img style="--i:1;left:54%;top:24%;width:19.5%;aspect-ratio:390/844;object-fit:cover;object-position:top" src="/assets/work/playbook/team-mission.webp" width="390" height="1356" alt="PlayBook App 任务页（成品界面）" class="stage__item collage__phone" loading="lazy" decoding="async"><img style="--i:0;left:4%;top:32%;width:60%" src="/assets/work/playbook/studio-campaign.webp" width="1440" height="810" alt="PlayBook Studio 活动页" class="stage__item" loading="lazy" decoding="async"></div></div></div></a></div>
-   <div class="work-item__copy">
-    <p class="work-item__name" style="--project:var(--p-playbook)">PlayBook</p>
-    <p class="label work-item__meta">2023–24 · 创业团队 · 创作者平台</p>
-    <h3><a href="/work/playbook/">把复杂规则，变成可参与的体验。</a></h3>
-    <p class="work-item__summary">创作者在 Studio 里编辑规则，粉丝在 App 里参与、收集与合成。我让同一条规则在两端都能被理解。</p>
-    <ul class="chips"><li class="chip">Studio UX/UI</li><li class="chip">App UX</li><li class="chip">交互原型</li><li class="chip">竞品分析</li></ul>
-    <div class="work-item__actions"><a class="link-arrow" href="/work/playbook/">阅读案例 <span aria-hidden="true">→</span></a><a class="link" href="/work/playbook/#try">亲手试原型</a></div>
-   </div>
-  </article>
-  <article class="work-item reveal" data-component="Work item">
-   <div class="work-item__visual frame-block"><div class="frame-label" style="--project:var(--p-smt)"><span class="frame-label__name"><span>SMT-MAX · 资产与持仓</span></span><span class="prov ">原始界面</span></div><a href="/work/smt/" aria-label="阅读案例：Industrial Securities · 兴业 SMT"><div class="frame"><div class="collage" style="--bg:#F2F2F3;aspect-ratio:16/9"><img style="left:0;top:0;width:100%;border-radius:0;box-shadow:none" src="/assets/work/smt/overview.webp" width="1920" height="1080" alt="SMT-MAX 资产与持仓界面" loading="lazy" decoding="async"></div></div></a></div>
-   <div class="work-item__copy">
-    <p class="work-item__name" style="--project:var(--p-smt)">Industrial Securities · 兴业 SMT</p>
-    <p class="label work-item__meta">2022–23 · 在职项目 · 证券桌面软件</p>
-    <h3><a href="/work/smt/">从业务单元，建立界面秩序。</a></h3>
-    <p class="work-item__summary">与同事一起拆分业务单元，我负责组件、状态与使用规范，让高密度的金融界面可以复用。</p>
-    <ul class="chips"><li class="chip">业务拆分</li><li class="chip">组件设计</li><li class="chip">规范维护</li><li class="chip">需求对接</li></ul>
-    <div class="work-item__actions"><a class="link-arrow" href="/work/smt/">阅读案例 <span aria-hidden="true">→</span></a><a class="link" href="/work/smt/#try">亲手试原型</a></div>
-   </div>
-  </article>
-  <article class="work-item reveal" data-component="Work item">
-   <div class="work-item__visual frame-block"><div class="frame-label" style="--project:var(--p-fridge)"><span class="frame-label__name"><span>The Commons Fridge · 冰箱前的研究者演示</span></span><span class="prov ">实拍</span></div><a href="/work/commons-fridge/" aria-label="阅读案例：The Commons Fridge"><div class="frame"><div class="collage" style="--bg:#1F2B28"><img style="left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;border-radius:0;box-shadow:none" src="/assets/work/fridge/photo-fridge.webp" width="2000" height="1500" alt="我在共享冰箱前演示手机原型" loading="lazy" decoding="async"><img style="right:5%;top:9%;width:21%" src="/assets/work/fridge/cf-home.webp" width="480" height="1062" alt="Commons Fridge 原型首页" class="collage__phone" loading="lazy" decoding="async"></div></div></a></div>
-   <div class="work-item__copy">
-    <p class="work-item__name" style="--project:var(--p-fridge)">The Commons Fridge</p>
-    <p class="label work-item__meta">2026 · 硕士毕业设计</p>
-    <h3><a href="/work/commons-fridge/">共享一台冰箱，也共享清晰的边界。</a></h3>
-    <p class="work-item__summary">五场习惯访谈，把“全量库存”转向更轻的共享协调：看见物品，了解归属，再决定能做什么。附可运行的原型。</p>
-    <ul class="chips"><li class="chip">质性研究</li><li class="chip">NFC 入口</li><li class="chip">功能原型</li></ul>
-    <div class="work-item__actions"><a class="link-arrow" href="/work/commons-fridge/">阅读案例 <span aria-hidden="true">→</span></a><a class="link" href="/work/commons-fridge/#try">亲手试原型</a></div>
-   </div>
-  </article>
-  <article class="work-item reveal" data-component="Work item">
-   <div class="work-item__visual frame-block"><div class="frame-label" style="--project:var(--p-qingju)"><span class="frame-label__name"><span>青桔 · 寻宝地图与路线讨论圈，2021</span></span><span class="prov ">原始界面</span></div><a href="/work/qingju/" aria-label="阅读案例：Qingju · 青桔"><div class="frame"><div class="collage" style="--bg:#404040"><img style="left:4%;top:5%;width:42%;border-radius:0;box-shadow:none" src="/assets/work/qingju/hifi-map.webp" width="800" height="960" alt="高保真：寻宝地图，地图上散落着不同等级的宝箱" loading="lazy" decoding="async"><img style="left:51%;top:6%;width:42%;border-radius:0;box-shadow:none" src="/assets/work/qingju/hifi-route.webp" width="795" height="940" alt="高保真：路线讨论圈与路线详情" loading="lazy" decoding="async"><img style="left:62%;top:84%;width:30%;border-radius:0;box-shadow:none" src="/assets/work/qingju/hifi-chests.webp" width="890" height="240" alt="三个等级的宝箱：铜、银、金" loading="lazy" decoding="async"></div></div></a></div>
-   <div class="work-item__copy">
-    <p class="work-item__name" style="--project:var(--p-qingju)">Qingju · 青桔</p>
-    <p class="label work-item__meta">2021 · 青桔（滴滴）商业委托 · 训练营结项</p>
-    <h3><a href="/work/qingju/">让成长体系，回到骑行本身。</a></h3>
-    <p class="work-item__summary">把“提高活跃度”的业务目标，变成围绕休闲骑行的发现、记录与奖励。我们从研究一路做到高保真方案，获大赛最佳方案奖。</p>
-    <ul class="chips"><li class="chip">用户研究</li><li class="chip">旅程图</li><li class="chip">原型</li><li class="chip">最佳方案奖</li></ul>
-    <div class="work-item__actions"><a class="link-arrow" href="/work/qingju/">阅读案例 <span aria-hidden="true">→</span></a><a class="link" href="/work/qingju/#try">亲手试原型</a></div>
-   </div>
-  </article>
- </div>
-</div></section>
-<section class="section section--tight" id="explorations"><div class="wrap">
- <div class="section-head"><h2>课程与实验</h2><p>硕士课程里的交互与数据实验。三个都和“地图”有关——我习惯把系统画成可以走进去的地方。</p></div>
- <div class="explore-grid">
-  <article class="explore reveal"><a href="https://project2-yuchengfeng.vercel.app/" target="_blank" rel="noopener" class="frame-block"><div class="frame-label" style="--project:var(--p-explore)"><span class="frame-label__name"><span>CDU · 批判性设计</span></span><span class="prov ">可访问网页</span></div><div class="frame"><img src="/assets/cctv.webp" width="1400" height="788" alt="让看不见的监控被看见" loading="lazy" decoding="async"></div></a>
-   <h3>让看不见的监控被看见</h3><p>用伦敦与温彻斯特的交互地图，探索“被看见”与“看回去”的权力关系。</p><a class="link-arrow" href="https://project2-yuchengfeng.vercel.app/" target="_blank" rel="noopener">打开 <span aria-hidden="true">↗</span></a></article>
-  <article class="explore reveal"><a href="https://macd-yuchengfeng-kmiz.vercel.app/" target="_blank" rel="noopener" class="frame-block"><div class="frame-label" style="--project:var(--p-explore)"><span class="frame-label__name"><span>CDU · 数据与身份</span></span><span class="prov ">可访问网页</span></div><div class="frame"><img src="/assets/quantified.webp" width="1600" height="900" alt="情绪，也有自己的地理" loading="lazy" decoding="async"></div></a>
-   <h3>情绪，也有自己的地理</h3><p>把个人状态、城市与时间连起来，用 28 种状态的虚拟形象重新阅读一年的情绪记录。</p><a class="link-arrow" href="https://macd-yuchengfeng-kmiz.vercel.app/" target="_blank" rel="noopener">打开 <span aria-hidden="true">↗</span></a></article>
-  <article class="explore reveal"><a href="/assets/Jianghan-Road-Study.pdf" target="_blank" rel="noopener" class="frame-block"><div class="frame-label" style="--project:var(--p-explore)"><span class="frame-label__name"><span>EAI · 城市研究</span></span><span class="prov ">PDF</span></div><div class="frame"><img src="/assets/wuhan.webp" width="1400" height="781" alt="重新阅读江汉路" loading="lazy" decoding="async"></div></a>
-   <h3>重新阅读江汉路</h3><p>从建筑、城市记忆与人的行为出发，绘制一条街道在不同时代留下的痕迹。</p><a class="link-arrow" href="/assets/Jianghan-Road-Study.pdf" target="_blank" rel="noopener">打开 <span aria-hidden="true">↗</span></a></article>
- </div>
-</div></section>
-<section class="section" id="about"><div class="wrap about">
+<section class="section" id="about"><div class="wrap about__figure">  <figure class="portrait frame-block reveal" data-component="Annotated figure">
+   <div class="frame hot"><img src="/assets/work/tobie/avatar.webp" width="500" height="500" alt="Tobie 的插画自画像：戴眼镜、穿牛仔外套，周围是指南针、问号、灯泡、Figma 与 ChatGPT 图标"><div class="hot__dim" aria-hidden="true"></div><button type="button" class="hot__spot" data-key="1" data-x="12.2" data-y="63.5" data-r="9" data-side="right" style="left:12.2%;top:63.5%;--r:9%" aria-label="指南针 · 研究: 看清情境"><i></i></button><button type="button" class="hot__spot" data-key="2" data-x="88.2" data-y="44.5" data-r="6.5" data-side="left" style="left:88.2%;top:44.5%;--r:6.5%" aria-label="问号 · 问题定义: 问清卡在哪"><i></i></button><button type="button" class="hot__spot" data-key="3" data-x="70.2" data-y="10.5" data-r="8" data-side="below" style="left:70.2%;top:10.5%;--r:8%" aria-label="灯泡 · 判断: 选定关键决定"><i></i></button><button type="button" class="hot__spot" data-key="4" data-x="74.5" data-y="32.5" data-r="9" data-side="left" style="left:74.5%;top:32.5%;--r:9%" aria-label="Figma · 结构与界面: 把规则画出来"><i></i></button><button type="button" class="hot__spot" data-key="5" data-x="11.5" data-y="29.0" data-r="10" data-side="right" style="left:11.5%;top:29.0%;--r:10%" aria-label="AI · 快速原型: 做出原型，再请人检验"><i></i></button><button type="button" class="hot__spot hot__spot--extra" data-key="mbti-intp" data-x="28.5" data-y="55.0" data-r="12.5" data-side="right" data-title="INTP" data-sub="MBTI · 更偏这一型" style="left:28.5%;top:55.0%;--r:12.5%" aria-label="MBTI: INTP"><i></i></button><button type="button" class="hot__spot hot__spot--extra" data-key="mbti-entp" data-x="78.0" data-y="56.5" data-r="12.0" data-side="left" data-title="ENTP" data-sub="MBTI · 有时是这一型" style="left:78.0%;top:56.5%;--r:12.0%" aria-label="MBTI: ENTP"><i></i></button><div class="hot__note" aria-live="polite"><b></b><span></span></div></div>
+   <figcaption class="hot__hint">图上的小物件可以碰一碰：五件是我工作的五步，两个小人是我的 MBTI。</figcaption>
+  </figure><div class="method" data-component="Method strip"><p class="method__title label">我怎么工作</p><button type="button" class="method__step" data-key="1"><span class="thumb" style="--x:12.2;--y:63.5;--r:9" aria-hidden="true"></span><span><b>看清情境</b><small>指南针 · 研究</small></span></button><button type="button" class="method__step" data-key="2"><span class="thumb" style="--x:88.2;--y:44.5;--r:6.5" aria-hidden="true"></span><span><b>问清卡在哪</b><small>问号 · 问题定义</small></span></button><button type="button" class="method__step" data-key="3"><span class="thumb" style="--x:70.2;--y:10.5;--r:8" aria-hidden="true"></span><span><b>选定关键决定</b><small>灯泡 · 判断</small></span></button><button type="button" class="method__step" data-key="4"><span class="thumb" style="--x:74.5;--y:32.5;--r:9" aria-hidden="true"></span><span><b>把规则画出来</b><small>Figma · 结构与界面</small></span></button><button type="button" class="method__step" data-key="5"><span class="thumb" style="--x:11.5;--y:29.0;--r:10" aria-hidden="true"></span><span><b>做出原型，再请人检验</b><small>AI · 快速原型</small></span></button></div></div><div class="wrap about">
  <div class="about__intro reveal">
   <span class="label">关于我</span>
   <h2>好奇，<br>也在意细节。</h2>

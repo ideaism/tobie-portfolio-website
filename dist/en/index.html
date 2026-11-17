@@ -34,94 +34,122 @@
  <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
 </div></header>
 <main id="main">
-<section class="hero"><div class="wrap">
- <div class="hero__grid">
-  <div class="reveal">
+<section class="shelfhero" id="work"><div class="wrap">
+ <div class="shelfhero__intro">
+  <div>
    <p class="label path"><span>Product & experience design</span><span>Southampton, UK</span></p>
-   <h1 class="hero__title">I make complex systems <em>understandable.</em></h1>
-   <p class="lead hero__lead">I connect the structure behind a product to the decisions people make inside it — in creator tools, securities software and the shared fridge down the hall.</p>
-   <div class="hero__ctas"><a class="btn" href="#work">See the work <span aria-hidden="true">↓</span></a><a class="btn btn--ghost" href="/assets/Yucheng-Feng-Portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a></div>
+   <h1 class="shelfhero__title">I make complex systems <em>understandable.</em></h1>
   </div>
-  <figure class="portrait frame-block reveal" data-component="Annotated figure">
-   <div class="frame hot"><img src="/assets/work/tobie/avatar.webp" width="500" height="500" alt="Tobie’s illustrated self-portrait: glasses and a denim jacket, surrounded by a compass, a question mark, a light bulb and the Figma and ChatGPT logos"><div class="hot__dim" aria-hidden="true"></div><button type="button" class="hot__spot" data-key="1" data-x="12.2" data-y="63.5" data-r="9" data-side="right" style="left:12.2%;top:63.5%;--r:9%" aria-label="compass · research: Read the context"><i></i></button><button type="button" class="hot__spot" data-key="2" data-x="88.2" data-y="44.5" data-r="6.5" data-side="left" style="left:88.2%;top:44.5%;--r:6.5%" aria-label="question mark · framing: Ask why it hurts"><i></i></button><button type="button" class="hot__spot" data-key="3" data-x="70.2" data-y="10.5" data-r="8" data-side="below" style="left:70.2%;top:10.5%;--r:8%" aria-label="light bulb · judgement: Pick the decision"><i></i></button><button type="button" class="hot__spot" data-key="4" data-x="74.5" data-y="32.5" data-r="9" data-side="left" style="left:74.5%;top:32.5%;--r:9%" aria-label="Figma · structure: Draw the rule"><i></i></button><button type="button" class="hot__spot" data-key="5" data-x="11.5" data-y="29.0" data-r="10" data-side="right" style="left:11.5%;top:29.0%;--r:10%" aria-label="AI · fast prototyping: Prototype, then test"><i></i></button><button type="button" class="hot__spot hot__spot--extra" data-key="mbti-intp" data-x="28.5" data-y="55.0" data-r="12.5" data-side="right" data-title="INTP" data-sub="MBTI · I lean this way" style="left:28.5%;top:55.0%;--r:12.5%" aria-label="MBTI: INTP"><i></i></button><button type="button" class="hot__spot hot__spot--extra" data-key="mbti-entp" data-x="78.0" data-y="56.5" data-r="12.0" data-side="left" data-title="ENTP" data-sub="MBTI · sometimes this one" style="left:78.0%;top:56.5%;--r:12.0%" aria-label="MBTI: ENTP"><i></i></button><div class="hot__note" aria-live="polite"><b></b><span></span></div></div>
-   <figcaption class="hot__hint">Hover or tap the objects in the picture — five are steps in how I work, and the two little figures are my MBTI types.</figcaption>
-  </figure>
+  <div class="shelfhero__side">
+   <p>I connect the structure behind a product to the decisions people make inside it — in creator tools, securities software and the shared fridge down the hall.</p>
+   <div class="hero__ctas"><a class="btn btn--ghost" href="/assets/Yucheng-Feng-Portfolio.pdf" target="_blank" rel="noopener">Portfolio PDF</a><a class="link" href="#about">About me</a></div>
+  </div>
  </div>
- <div class="method" data-component="Method strip"><p class="method__title label">How I work</p><button type="button" class="method__step" data-key="1"><span class="thumb" style="--x:12.2;--y:63.5;--r:9" aria-hidden="true"></span><span><b>Read the context</b><small>compass · research</small></span></button><button type="button" class="method__step" data-key="2"><span class="thumb" style="--x:88.2;--y:44.5;--r:6.5" aria-hidden="true"></span><span><b>Ask why it hurts</b><small>question mark · framing</small></span></button><button type="button" class="method__step" data-key="3"><span class="thumb" style="--x:70.2;--y:10.5;--r:8" aria-hidden="true"></span><span><b>Pick the decision</b><small>light bulb · judgement</small></span></button><button type="button" class="method__step" data-key="4"><span class="thumb" style="--x:74.5;--y:32.5;--r:9" aria-hidden="true"></span><span><b>Draw the rule</b><small>Figma · structure</small></span></button><button type="button" class="method__step" data-key="5"><span class="thumb" style="--x:11.5;--y:29.0;--r:10" aria-hidden="true"></span><span><b>Prototype, then test</b><small>AI · fast prototyping</small></span></button></div>
+ <div class="shelf" data-component="Shelf"><span id="explorations"></span>
+  <div class="shelf__bar">
+   <div class="shelf__tabs" role="group" aria-label="Filter"><button type="button" class="shelf__tab" data-kind="all" aria-pressed="true">All <i>8</i></button><button type="button" class="shelf__tab" data-kind="case" aria-pressed="false">Case studies <i>5</i></button><button type="button" class="shelf__tab" data-kind="explore" aria-pressed="false">Explorations <i>3</i></button></div>
+   <div class="shelf__navs"><button type="button" class="shelf__nav shelf__nav--prev" aria-label="Previous">←</button><button type="button" class="shelf__nav shelf__nav--next" aria-label="Next">→</button></div>
+  </div>
+  <ol class="shelf__row">
+   <li class="tape is-open" data-kind="case" style="--c:#086D70;--on:#FFFFFF">
+    <div class="tape__box">
+     <button type="button" class="tape__spine" aria-expanded="true" aria-controls="shelf-d0" aria-label="Agent Matrix · Fourteen agents were waiting on me, so I designed how they ask." tabindex="-1"><span class="tape__no">01</span><span class="tape__name">Agent Matrix</span><span class="tape__year">2026</span></button>
+     <a class="tape__cover" href="/en/work/agent-matrix/" aria-label="Open: Agent Matrix"><span class="tape__art" style="background:#ECF0ED"><img style="left:7%;top:9%;width:205%;border-radius:4px" src="/assets/work/agent-matrix/fig-who-waits-en.webp" width="1800" height="948" alt="Agent Matrix: who is waiting on me"></span><span class="tape__band"><b>Agent Matrix</b><small>2026 · Personal project · Multi-agent workflow</small></span></a>
+    </div>
+   </li>
+   <li class="tape" data-kind="case" style="--c:#F95757;--on:#210E0C">
+    <div class="tape__box">
+     <button type="button" class="tape__spine" aria-expanded="false" aria-controls="shelf-d1" aria-label="PlayBook · Turn creator rules into fan experiences."><span class="tape__no">02</span><span class="tape__name">PlayBook</span><span class="tape__year">2023–24</span></button>
+     <a class="tape__cover" href="/en/work/playbook/" aria-label="Open: PlayBook" tabindex="-1"><span class="tape__art" style="background:radial-gradient(90% 70% at 50% 40%,rgba(249,87,87,.34),rgba(249,87,87,0) 70%),#15100F"><img style="left:17%;top:9%;width:66%;aspect-ratio:390/844;object-fit:cover;object-position:top;border-radius:16px;box-shadow:0 18px 30px -14px rgba(0,0,0,.7)" src="/assets/work/playbook/team-home.webp" width="390" height="2205" alt="PlayBook App home (finished UI)"></span><span class="tape__band"><b>PlayBook</b><small>2023–24 · Startup · creator platform</small></span></a>
+    </div>
+   </li>
+   <li class="tape" data-kind="case" style="--c:#1B2A52;--on:#FFFFFF">
+    <div class="tape__box">
+     <button type="button" class="tape__spine" aria-expanded="false" aria-controls="shelf-d2" aria-label="SMT-MAX · Let business meaning set component boundaries."><span class="tape__no">03</span><span class="tape__name">SMT-MAX</span><span class="tape__year">2022–23</span></button>
+     <a class="tape__cover" href="/en/work/smt/" aria-label="Open: Industrial Securities · 兴业 SMT" tabindex="-1"><span class="tape__art" style="background:#0C111C"><img style="left:8%;top:10%;width:235%;border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.12)" src="/assets/work/smt/screen-quick-order.webp" width="1920" height="1080" alt="SMT-MAX quick order screen"></span><span class="tape__band"><b>SMT-MAX</b><small>2022–23 · In-house · securities software</small></span></a>
+    </div>
+   </li>
+   <li class="tape" data-kind="case" style="--c:#264846;--on:#F4EFE4">
+    <div class="tape__box">
+     <button type="button" class="tape__spine" aria-expanded="false" aria-controls="shelf-d3" aria-label="Commons Fridge · Make shared care easier to negotiate."><span class="tape__no">04</span><span class="tape__name">Commons Fridge</span><span class="tape__year">2026</span></button>
+     <a class="tape__cover" href="/en/work/commons-fridge/" aria-label="Open: The Commons Fridge" tabindex="-1"><span class="tape__art" style="background:#1F2B28"><img style="left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:43% 40%" src="/assets/work/fridge/photo-fridge.webp" width="2000" height="1500" alt="Me demonstrating the phone prototype at a shared fridge"></span><span class="tape__band"><b>Commons Fridge</b><small>2026 · MA final project</small></span></a>
+    </div>
+   </li>
+   <li class="tape" data-kind="case" style="--c:#10D0B0;--on:#0E2A27">
+    <div class="tape__box">
+     <button type="button" class="tape__spine" aria-expanded="false" aria-controls="shelf-d4" aria-label="Qingju · Make growth part of the ride."><span class="tape__no">05</span><span class="tape__name">Qingju</span><span class="tape__year">2021</span></button>
+     <a class="tape__cover" href="/en/work/qingju/" aria-label="Open: Qingju · 青桔" tabindex="-1"><span class="tape__art" style="background:#404040"><img style="left:-3%;top:3%;width:122%" src="/assets/work/qingju/hifi-map.webp" width="800" height="960" alt="High fidelity: the treasure map, with chests of different tiers on the map"></span><span class="tape__band"><b>Qingju</b><small>2021 · Commercial brief from Qingju (DiDi) · Programme capstone</small></span></a>
+    </div>
+   </li>
+   <li class="tape tape--s" data-kind="explore" style="--c:#D8D2C4;--on:#0E2A27">
+    <div class="tape__box">
+     <button type="button" class="tape__spine" aria-expanded="false" aria-controls="shelf-d5" aria-label="CCTV map · Making the invisible visible"><span class="tape__no">06</span><span class="tape__name">CCTV map</span><span class="tape__year">MA</span></button>
+     <a class="tape__cover" href="https://project2-yuchengfeng.vercel.app/" target="_blank" rel="noopener" aria-label="Open: CDU · critical design" tabindex="-1"><span class="tape__art" style="background:#DDE3DF"><img src="/assets/cctv.webp" width="1400" height="788" alt="Making the invisible visible" style="left:0;top:0;width:100%;height:100%;object-fit:cover"></span><span class="tape__band"><b>CCTV map</b><small>CDU · critical design</small></span></a>
+    </div>
+   </li>
+   <li class="tape tape--s" data-kind="explore" style="--c:#C7D6D8;--on:#0E2A27">
+    <div class="tape__box">
+     <button type="button" class="tape__spine" aria-expanded="false" aria-controls="shelf-d6" aria-label="Mood map · The geography of a feeling"><span class="tape__no">07</span><span class="tape__name">Mood map</span><span class="tape__year">MA</span></button>
+     <a class="tape__cover" href="https://macd-yuchengfeng-kmiz.vercel.app/" target="_blank" rel="noopener" aria-label="Open: CDU · data &amp; identity" tabindex="-1"><span class="tape__art" style="background:#DDE3DF"><img src="/assets/quantified.webp" width="1600" height="900" alt="The geography of a feeling" style="left:0;top:0;width:100%;height:100%;object-fit:cover"></span><span class="tape__band"><b>Mood map</b><small>CDU · data & identity</small></span></a>
+    </div>
+   </li>
+   <li class="tape tape--s" data-kind="explore" style="--c:#E7E1D3;--on:#0E2A27">
+    <div class="tape__box">
+     <button type="button" class="tape__spine" aria-expanded="false" aria-controls="shelf-d7" aria-label="Jianghan Rd · Reading Jianghan Road"><span class="tape__no">08</span><span class="tape__name">Jianghan Rd</span><span class="tape__year">MA</span></button>
+     <a class="tape__cover" href="/assets/Jianghan-Road-Study.pdf" target="_blank" rel="noopener" aria-label="Open: EAI · urban research" tabindex="-1"><span class="tape__art" style="background:#DDE3DF"><img src="/assets/wuhan.webp" width="1400" height="781" alt="Reading Jianghan Road" style="left:0;top:0;width:100%;height:100%;object-fit:cover"></span><span class="tape__band"><b>Jianghan Rd</b><small>EAI · urban research</small></span></a>
+    </div>
+   </li>
+  </ol>
+  <div class="shelf__plank" aria-hidden="true"></div>
+  <div class="shelf__detail" aria-live="polite">
+   <article id="shelf-d0" class="shelf__d">
+    <div><p class="work-item__name" style="--project:var(--p-matrix)">Agent Matrix</p><p class="label">2026 · Personal project · Multi-agent workflow</p><h2 class="shelf__d-title"><a href="/en/work/agent-matrix/">Fourteen agents were waiting on me, so I designed how they ask.</a></h2></div>
+    <p class="shelf__d-sum">I direct 14 AI agents building a game. They produce faster than I can review. This case is about designing how agents ask me, how I answer, and how the answer gets back to them, and about where the system still needed me when I was not there, and how I closed each gap.</p>
+    <div class="shelf__d-side"><ul class="chips"><li class="chip">Problem framing</li><li class="chip">Workflow design</li><li class="chip">Retrospective</li></ul><div class="work-item__actions"><a class="link-arrow" href="/en/work/agent-matrix/">Read the case <span aria-hidden="true">→</span></a></div></div>
+   </article>
+   <article id="shelf-d1" class="shelf__d" hidden>
+    <div><p class="work-item__name" style="--project:var(--p-playbook)">PlayBook</p><p class="label">2023–24 · Startup · creator platform</p><h2 class="shelf__d-title"><a href="/en/work/playbook/">Turn creator rules into fan experiences.</a></h2></div>
+    <p class="shelf__d-sum">Creators build rules in Studio; fans take part, collect and craft in the App. I made the same rule understandable on both sides.</p>
+    <div class="shelf__d-side"><ul class="chips"><li class="chip">Studio UX/UI</li><li class="chip">App UX</li><li class="chip">Prototyping</li><li class="chip">Competitive analysis</li></ul><div class="work-item__actions"><a class="link-arrow" href="/en/work/playbook/">Read the case <span aria-hidden="true">→</span></a><a class="link" href="/en/work/playbook/#try">Try the prototype</a></div></div>
+   </article>
+   <article id="shelf-d2" class="shelf__d" hidden>
+    <div><p class="work-item__name" style="--project:var(--p-smt)">Industrial Securities · 兴业 SMT</p><p class="label">2022–23 · In-house · securities software</p><h2 class="shelf__d-title"><a href="/en/work/smt/">Let business meaning set component boundaries.</a></h2></div>
+    <p class="shelf__d-sum">With colleagues I broke the product into business units; I designed and maintained the components, states and usage rules that let a dense financial interface be reused.</p>
+    <div class="shelf__d-side"><ul class="chips"><li class="chip">Business decomposition</li><li class="chip">Components</li><li class="chip">Specifications</li><li class="chip">Requirements liaison</li></ul><div class="work-item__actions"><a class="link-arrow" href="/en/work/smt/">Read the case <span aria-hidden="true">→</span></a><a class="link" href="/en/work/smt/#try">Try the prototype</a></div></div>
+   </article>
+   <article id="shelf-d3" class="shelf__d" hidden>
+    <div><p class="work-item__name" style="--project:var(--p-fridge)">The Commons Fridge</p><p class="label">2026 · MA final project</p><h2 class="shelf__d-title"><a href="/en/work/commons-fridge/">Make shared care easier to negotiate.</a></h2></div>
+    <p class="shelf__d-sum">Five habit interviews turned a full-inventory idea into lighter coordination: see the item, understand ownership, then decide what you may do. Comes with a working prototype.</p>
+    <div class="shelf__d-side"><ul class="chips"><li class="chip">Qualitative research</li><li class="chip">NFC touchpoints</li><li class="chip">Working prototype</li></ul><div class="work-item__actions"><a class="link-arrow" href="/en/work/commons-fridge/">Read the case <span aria-hidden="true">→</span></a><a class="link" href="/en/work/commons-fridge/#try">Try the prototype</a></div></div>
+   </article>
+   <article id="shelf-d4" class="shelf__d" hidden>
+    <div><p class="work-item__name" style="--project:var(--p-qingju)">Qingju · 青桔</p><p class="label">2021 · Commercial brief from Qingju (DiDi) · Programme capstone</p><h2 class="shelf__d-title"><a href="/en/work/qingju/">Make growth part of the ride.</a></h2></div>
+    <p class="shelf__d-sum">An engagement brief turned into discovery, memories and rewards around leisure riding. We carried it from research to a high-fidelity proposal that won the competition’s Best Proposal Award.</p>
+    <div class="shelf__d-side"><ul class="chips"><li class="chip">User research</li><li class="chip">Journey mapping</li><li class="chip">Prototyping</li><li class="chip">Best Proposal Award</li></ul><div class="work-item__actions"><a class="link-arrow" href="/en/work/qingju/">Read the case <span aria-hidden="true">→</span></a><a class="link" href="/en/work/qingju/#try">Try the prototype</a></div></div>
+   </article>
+   <article id="shelf-d5" class="shelf__d" hidden>
+    <div><p class="work-item__name" style="--project:var(--p-explore)">CDU · critical design</p><p class="label">CDU · critical design</p><h2 class="shelf__d-title"><a href="https://project2-yuchengfeng.vercel.app/" target="_blank" rel="noopener">Making the invisible visible</a></h2></div>
+    <p class="shelf__d-sum">An interactive map of London and Winchester exploring the power of being watched — and of looking back.</p>
+    <div class="shelf__d-side"><ul class="chips"><li class="chip">Live site</li></ul><div class="work-item__actions"><a class="link-arrow" href="https://project2-yuchengfeng.vercel.app/" target="_blank" rel="noopener">Open <span aria-hidden="true">↗</span></a></div></div>
+   </article>
+   <article id="shelf-d6" class="shelf__d" hidden>
+    <div><p class="work-item__name" style="--project:var(--p-explore)">CDU · data & identity</p><p class="label">CDU · data & identity</p><h2 class="shelf__d-title"><a href="https://macd-yuchengfeng-kmiz.vercel.app/" target="_blank" rel="noopener">The geography of a feeling</a></h2></div>
+    <p class="shelf__d-sum">Linking personal states, cities and time, with a 28-state avatar as a way to reread a year of mood records.</p>
+    <div class="shelf__d-side"><ul class="chips"><li class="chip">Live site</li></ul><div class="work-item__actions"><a class="link-arrow" href="https://macd-yuchengfeng-kmiz.vercel.app/" target="_blank" rel="noopener">Open <span aria-hidden="true">↗</span></a></div></div>
+   </article>
+   <article id="shelf-d7" class="shelf__d" hidden>
+    <div><p class="work-item__name" style="--project:var(--p-explore)">EAI · urban research</p><p class="label">EAI · urban research</p><h2 class="shelf__d-title"><a href="/assets/Jianghan-Road-Study.pdf" target="_blank" rel="noopener">Reading Jianghan Road</a></h2></div>
+    <p class="shelf__d-sum">A counter-map of one Wuhan street: its architecture, its memory and the everyday behaviour it holds.</p>
+    <div class="shelf__d-side"><ul class="chips"><li class="chip">PDF</li></ul><div class="work-item__actions"><a class="link-arrow" href="/assets/Jianghan-Road-Study.pdf" target="_blank" rel="noopener">Open <span aria-hidden="true">↗</span></a></div></div>
+   </article>
+  </div>
+ </div>
 </div></section>
 
-<section class="section" id="work"><div class="wrap">
- <div class="section-head"><h2>Selected work</h2><p>Five projects, 2021–2026. Every image is the original design, and every prototype runs on the original screens — nothing is re-skinned.</p></div>
- <div class="work">
-  <article class="work-item reveal" data-component="Work item">
-   <div class="work-item__visual frame-block"><div class="frame-label" style="--project:var(--p-matrix)"><span class="frame-label__name"><span>Agent Matrix · who waits, nine problems, roles, trust levels</span></span><span class="prov ">Drawn from project records</span></div><a href="/en/work/agent-matrix/" aria-label="Read the case: Agent Matrix"><div class="frame"><div class="collage collage--stage collage--matrix" style="--bg:#0B1716;--glow:8,109,112"><span class="stage__word" aria-hidden="true" style="font-size:11cqw">Agent Matrix</span><div class="stage__stack"><img style="--i:3;left:57%;top:11%;width:42%;aspect-ratio:16/10;object-fit:cover;object-position:top" src="/assets/work/agent-matrix/fig-trust-en.webp" width="1800" height="1438" alt="Diagram: four trust levels and the ledger" class="stage__item" loading="lazy" decoding="async"><img style="--i:2;left:41%;top:17%;width:47%;aspect-ratio:16/10;object-fit:cover;object-position:top" src="/assets/work/agent-matrix/fig-agents-en.webp" width="1800" height="1570" alt="Diagram: fourteen agents, their roles and pipeline" class="stage__item" loading="lazy" decoding="async"><img style="--i:1;left:24%;top:24%;width:52%;aspect-ratio:16/10;object-fit:cover;object-position:top" src="/assets/work/agent-matrix/fig-sequence-en.webp" width="1800" height="1706" alt="Diagram: nine problems, one mechanism each" class="stage__item" loading="lazy" decoding="async"><img style="--i:0;left:3%;top:40%;width:64%" src="/assets/work/agent-matrix/fig-who-waits-en.webp" width="1800" height="948" alt="Diagram: the six cards that were waiting — three can go ahead, three still need me" class="stage__item" loading="lazy" decoding="async"></div></div></div></a></div>
-   <div class="work-item__copy">
-    <p class="work-item__name" style="--project:var(--p-matrix)">Agent Matrix</p>
-    <p class="label work-item__meta">2026 · Personal project · Multi-agent workflow</p>
-    <h3><a href="/en/work/agent-matrix/">Fourteen agents were waiting on me, so I designed how they ask.</a></h3>
-    <p class="work-item__summary">I direct 14 AI agents building a game. They produce faster than I can review. This case is about designing how agents ask me, how I answer, and how the answer gets back to them, and about where the system still needed me when I was not there, and how I closed each gap.</p>
-    <ul class="chips"><li class="chip">Problem framing</li><li class="chip">Workflow design</li><li class="chip">Retrospective</li></ul>
-    <div class="work-item__actions"><a class="link-arrow" href="/en/work/agent-matrix/">Read the case <span aria-hidden="true">→</span></a></div>
-   </div>
-  </article>
-  <article class="work-item reveal" data-component="Work item">
-   <div class="work-item__visual frame-block"><div class="frame-label" style="--project:var(--p-playbook)"><span class="frame-label__name"><span>PlayBook · Studio campaign page + App home and missions</span></span><span class="prov ">Original screen</span></div><a href="/en/work/playbook/" aria-label="Read the case: PlayBook"><div class="frame"><div class="collage collage--stage" style="--bg:#15100F;--glow:249,87,87"><span class="stage__word" aria-hidden="true">PlayBook</span><div class="stage__stack"><img style="--i:3;left:83%;top:15%;width:17.5%;aspect-ratio:390/844;object-fit:cover;object-position:top" src="/assets/work/playbook/team-inventory.webp" width="390" height="1226" alt="PlayBook App inventory (finished UI)" class="stage__item collage__phone" loading="lazy" decoding="async"><img style="--i:2;left:69%;top:19%;width:18.5%;aspect-ratio:390/844;object-fit:cover;object-position:top" src="/assets/work/playbook/team-home.webp" width="390" height="2205" alt="PlayBook App home (finished UI)" class="stage__item collage__phone" loading="lazy" decoding="async"><img style="--i:1;left:54%;top:24%;width:19.5%;aspect-ratio:390/844;object-fit:cover;object-position:top" src="/assets/work/playbook/team-mission.webp" width="390" height="1356" alt="PlayBook App mission page (finished UI)" class="stage__item collage__phone" loading="lazy" decoding="async"><img style="--i:0;left:4%;top:32%;width:60%" src="/assets/work/playbook/studio-campaign.webp" width="1440" height="810" alt="PlayBook Studio campaign page" class="stage__item" loading="lazy" decoding="async"></div></div></div></a></div>
-   <div class="work-item__copy">
-    <p class="work-item__name" style="--project:var(--p-playbook)">PlayBook</p>
-    <p class="label work-item__meta">2023–24 · Startup · creator platform</p>
-    <h3><a href="/en/work/playbook/">Turn creator rules into fan experiences.</a></h3>
-    <p class="work-item__summary">Creators build rules in Studio; fans take part, collect and craft in the App. I made the same rule understandable on both sides.</p>
-    <ul class="chips"><li class="chip">Studio UX/UI</li><li class="chip">App UX</li><li class="chip">Prototyping</li><li class="chip">Competitive analysis</li></ul>
-    <div class="work-item__actions"><a class="link-arrow" href="/en/work/playbook/">Read the case <span aria-hidden="true">→</span></a><a class="link" href="/en/work/playbook/#try">Try the prototype</a></div>
-   </div>
-  </article>
-  <article class="work-item reveal" data-component="Work item">
-   <div class="work-item__visual frame-block"><div class="frame-label" style="--project:var(--p-smt)"><span class="frame-label__name"><span>SMT-MAX · assets & positions</span></span><span class="prov ">Original screen</span></div><a href="/en/work/smt/" aria-label="Read the case: Industrial Securities · 兴业 SMT"><div class="frame"><div class="collage" style="--bg:#F2F2F3;aspect-ratio:16/9"><img style="left:0;top:0;width:100%;border-radius:0;box-shadow:none" src="/assets/work/smt/overview.webp" width="1920" height="1080" alt="SMT-MAX assets and positions screen" loading="lazy" decoding="async"></div></div></a></div>
-   <div class="work-item__copy">
-    <p class="work-item__name" style="--project:var(--p-smt)">Industrial Securities · 兴业 SMT</p>
-    <p class="label work-item__meta">2022–23 · In-house · securities software</p>
-    <h3><a href="/en/work/smt/">Let business meaning set component boundaries.</a></h3>
-    <p class="work-item__summary">With colleagues I broke the product into business units; I designed and maintained the components, states and usage rules that let a dense financial interface be reused.</p>
-    <ul class="chips"><li class="chip">Business decomposition</li><li class="chip">Components</li><li class="chip">Specifications</li><li class="chip">Requirements liaison</li></ul>
-    <div class="work-item__actions"><a class="link-arrow" href="/en/work/smt/">Read the case <span aria-hidden="true">→</span></a><a class="link" href="/en/work/smt/#try">Try the prototype</a></div>
-   </div>
-  </article>
-  <article class="work-item reveal" data-component="Work item">
-   <div class="work-item__visual frame-block"><div class="frame-label" style="--project:var(--p-fridge)"><span class="frame-label__name"><span>The Commons Fridge · researcher demo at the fridge</span></span><span class="prov ">Photo</span></div><a href="/en/work/commons-fridge/" aria-label="Read the case: The Commons Fridge"><div class="frame"><div class="collage" style="--bg:#1F2B28"><img style="left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;border-radius:0;box-shadow:none" src="/assets/work/fridge/photo-fridge.webp" width="2000" height="1500" alt="Me demonstrating the phone prototype at a shared fridge" loading="lazy" decoding="async"><img style="right:5%;top:9%;width:21%" src="/assets/work/fridge/cf-home.webp" width="480" height="1062" alt="Commons Fridge prototype home" class="collage__phone" loading="lazy" decoding="async"></div></div></a></div>
-   <div class="work-item__copy">
-    <p class="work-item__name" style="--project:var(--p-fridge)">The Commons Fridge</p>
-    <p class="label work-item__meta">2026 · MA final project</p>
-    <h3><a href="/en/work/commons-fridge/">Make shared care easier to negotiate.</a></h3>
-    <p class="work-item__summary">Five habit interviews turned a full-inventory idea into lighter coordination: see the item, understand ownership, then decide what you may do. Comes with a working prototype.</p>
-    <ul class="chips"><li class="chip">Qualitative research</li><li class="chip">NFC touchpoints</li><li class="chip">Working prototype</li></ul>
-    <div class="work-item__actions"><a class="link-arrow" href="/en/work/commons-fridge/">Read the case <span aria-hidden="true">→</span></a><a class="link" href="/en/work/commons-fridge/#try">Try the prototype</a></div>
-   </div>
-  </article>
-  <article class="work-item reveal" data-component="Work item">
-   <div class="work-item__visual frame-block"><div class="frame-label" style="--project:var(--p-qingju)"><span class="frame-label__name"><span>Qingju · treasure map and route discussion, 2021</span></span><span class="prov ">Original screen</span></div><a href="/en/work/qingju/" aria-label="Read the case: Qingju · 青桔"><div class="frame"><div class="collage" style="--bg:#404040"><img style="left:4%;top:5%;width:42%;border-radius:0;box-shadow:none" src="/assets/work/qingju/hifi-map.webp" width="800" height="960" alt="High fidelity: the treasure map, with chests of different tiers on the map" loading="lazy" decoding="async"><img style="left:51%;top:6%;width:42%;border-radius:0;box-shadow:none" src="/assets/work/qingju/hifi-route.webp" width="795" height="940" alt="High fidelity: route discussion and route detail" loading="lazy" decoding="async"><img style="left:62%;top:84%;width:30%;border-radius:0;box-shadow:none" src="/assets/work/qingju/hifi-chests.webp" width="890" height="240" alt="Three chest tiers: bronze, silver and gold" loading="lazy" decoding="async"></div></div></a></div>
-   <div class="work-item__copy">
-    <p class="work-item__name" style="--project:var(--p-qingju)">Qingju · 青桔</p>
-    <p class="label work-item__meta">2021 · Commercial brief from Qingju (DiDi) · Programme capstone</p>
-    <h3><a href="/en/work/qingju/">Make growth part of the ride.</a></h3>
-    <p class="work-item__summary">An engagement brief turned into discovery, memories and rewards around leisure riding. We carried it from research to a high-fidelity proposal that won the competition’s Best Proposal Award.</p>
-    <ul class="chips"><li class="chip">User research</li><li class="chip">Journey mapping</li><li class="chip">Prototyping</li><li class="chip">Best Proposal Award</li></ul>
-    <div class="work-item__actions"><a class="link-arrow" href="/en/work/qingju/">Read the case <span aria-hidden="true">→</span></a><a class="link" href="/en/work/qingju/#try">Try the prototype</a></div>
-   </div>
-  </article>
- </div>
-</div></section>
-<section class="section section--tight" id="explorations"><div class="wrap">
- <div class="section-head"><h2>Explorations</h2><p>Interaction and data experiments from my MA. All three are maps — I tend to draw a system as a place you can walk into.</p></div>
- <div class="explore-grid">
-  <article class="explore reveal"><a href="https://project2-yuchengfeng.vercel.app/" target="_blank" rel="noopener" class="frame-block"><div class="frame-label" style="--project:var(--p-explore)"><span class="frame-label__name"><span>CDU · critical design</span></span><span class="prov ">Live site</span></div><div class="frame"><img src="/assets/cctv.webp" width="1400" height="788" alt="Making the invisible visible" loading="lazy" decoding="async"></div></a>
-   <h3>Making the invisible visible</h3><p>An interactive map of London and Winchester exploring the power of being watched — and of looking back.</p><a class="link-arrow" href="https://project2-yuchengfeng.vercel.app/" target="_blank" rel="noopener">Open <span aria-hidden="true">↗</span></a></article>
-  <article class="explore reveal"><a href="https://macd-yuchengfeng-kmiz.vercel.app/" target="_blank" rel="noopener" class="frame-block"><div class="frame-label" style="--project:var(--p-explore)"><span class="frame-label__name"><span>CDU · data & identity</span></span><span class="prov ">Live site</span></div><div class="frame"><img src="/assets/quantified.webp" width="1600" height="900" alt="The geography of a feeling" loading="lazy" decoding="async"></div></a>
-   <h3>The geography of a feeling</h3><p>Linking personal states, cities and time, with a 28-state avatar as a way to reread a year of mood records.</p><a class="link-arrow" href="https://macd-yuchengfeng-kmiz.vercel.app/" target="_blank" rel="noopener">Open <span aria-hidden="true">↗</span></a></article>
-  <article class="explore reveal"><a href="/assets/Jianghan-Road-Study.pdf" target="_blank" rel="noopener" class="frame-block"><div class="frame-label" style="--project:var(--p-explore)"><span class="frame-label__name"><span>EAI · urban research</span></span><span class="prov ">PDF</span></div><div class="frame"><img src="/assets/wuhan.webp" width="1400" height="781" alt="Reading Jianghan Road" loading="lazy" decoding="async"></div></a>
-   <h3>Reading Jianghan Road</h3><p>A counter-map of one Wuhan street: its architecture, its memory and the everyday behaviour it holds.</p><a class="link-arrow" href="/assets/Jianghan-Road-Study.pdf" target="_blank" rel="noopener">Open <span aria-hidden="true">↗</span></a></article>
- </div>
-</div></section>
-<section class="section" id="about"><div class="wrap about">
+<section class="section" id="about"><div class="wrap about__figure">  <figure class="portrait frame-block reveal" data-component="Annotated figure">
+   <div class="frame hot"><img src="/assets/work/tobie/avatar.webp" width="500" height="500" alt="Tobie’s illustrated self-portrait: glasses and a denim jacket, surrounded by a compass, a question mark, a light bulb and the Figma and ChatGPT logos"><div class="hot__dim" aria-hidden="true"></div><button type="button" class="hot__spot" data-key="1" data-x="12.2" data-y="63.5" data-r="9" data-side="right" style="left:12.2%;top:63.5%;--r:9%" aria-label="compass · research: Read the context"><i></i></button><button type="button" class="hot__spot" data-key="2" data-x="88.2" data-y="44.5" data-r="6.5" data-side="left" style="left:88.2%;top:44.5%;--r:6.5%" aria-label="question mark · framing: Ask why it hurts"><i></i></button><button type="button" class="hot__spot" data-key="3" data-x="70.2" data-y="10.5" data-r="8" data-side="below" style="left:70.2%;top:10.5%;--r:8%" aria-label="light bulb · judgement: Pick the decision"><i></i></button><button type="button" class="hot__spot" data-key="4" data-x="74.5" data-y="32.5" data-r="9" data-side="left" style="left:74.5%;top:32.5%;--r:9%" aria-label="Figma · structure: Draw the rule"><i></i></button><button type="button" class="hot__spot" data-key="5" data-x="11.5" data-y="29.0" data-r="10" data-side="right" style="left:11.5%;top:29.0%;--r:10%" aria-label="AI · fast prototyping: Prototype, then test"><i></i></button><button type="button" class="hot__spot hot__spot--extra" data-key="mbti-intp" data-x="28.5" data-y="55.0" data-r="12.5" data-side="right" data-title="INTP" data-sub="MBTI · I lean this way" style="left:28.5%;top:55.0%;--r:12.5%" aria-label="MBTI: INTP"><i></i></button><button type="button" class="hot__spot hot__spot--extra" data-key="mbti-entp" data-x="78.0" data-y="56.5" data-r="12.0" data-side="left" data-title="ENTP" data-sub="MBTI · sometimes this one" style="left:78.0%;top:56.5%;--r:12.0%" aria-label="MBTI: ENTP"><i></i></button><div class="hot__note" aria-live="polite"><b></b><span></span></div></div>
+   <figcaption class="hot__hint">Hover or tap the objects in the picture — five are steps in how I work, and the two little figures are my MBTI types.</figcaption>
+  </figure><div class="method" data-component="Method strip"><p class="method__title label">How I work</p><button type="button" class="method__step" data-key="1"><span class="thumb" style="--x:12.2;--y:63.5;--r:9" aria-hidden="true"></span><span><b>Read the context</b><small>compass · research</small></span></button><button type="button" class="method__step" data-key="2"><span class="thumb" style="--x:88.2;--y:44.5;--r:6.5" aria-hidden="true"></span><span><b>Ask why it hurts</b><small>question mark · framing</small></span></button><button type="button" class="method__step" data-key="3"><span class="thumb" style="--x:70.2;--y:10.5;--r:8" aria-hidden="true"></span><span><b>Pick the decision</b><small>light bulb · judgement</small></span></button><button type="button" class="method__step" data-key="4"><span class="thumb" style="--x:74.5;--y:32.5;--r:9" aria-hidden="true"></span><span><b>Draw the rule</b><small>Figma · structure</small></span></button><button type="button" class="method__step" data-key="5"><span class="thumb" style="--x:11.5;--y:29.0;--r:10" aria-hidden="true"></span><span><b>Prototype, then test</b><small>AI · fast prototyping</small></span></button></div></div><div class="wrap about">
  <div class="about__intro reveal">
   <span class="label">About</span>
   <h2>Curious by nature.<br>Careful by design.</h2>

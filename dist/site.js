@@ -135,6 +135,7 @@ if (shelf) {
       spine.setAttribute('aria-expanded', on); spine.tabIndex = on ? -1 : 0; cover.tabIndex = on ? 0 : -1;
     });
     details.forEach((d, n) => { d.hidden = n !== i; });
+    shelf.dispatchEvent(new CustomEvent('shelf:open', { detail: { i } }));        // the 3D shelf (shelf3d.js) follows
     if (focus) tapes[i].querySelector('.tape__cover').focus({ preventScroll: true });
     const row = shelf.querySelector('.shelf__row');
     if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: Math.max(0, tapes[i].offsetLeft - row.offsetLeft - 24), behavior: 'smooth' });
@@ -143,6 +144,7 @@ if (shelf) {
   const filter = kind => {
     tabs.forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === kind));
     tapes.forEach(el => el.classList.toggle('is-away', kind !== 'all' && el.dataset.kind !== kind));
+    shelf.dispatchEvent(new CustomEvent('shelf:filter'));
     if (tapes[current].classList.contains('is-away')) open(tapes.indexOf(shown()[0]), false);
   };
   tapes.forEach((el, i) => el.querySelector('.tape__spine').addEventListener('click', () => open(i, true)));
@@ -153,6 +155,7 @@ if (shelf) {
     if (e.key === 'ArrowLeft') { step(-1); e.preventDefault(); }
   });
   tabs.forEach(b => b.addEventListener('click', () => filter(b.dataset.kind)));
+  shelf.addEventListener('shelf:pick', e => open(e.detail.i, false));           // a box was chosen in the 3D shelf
   const fromHash = () => { if (location.hash === '#explorations') filter('explore'); };
   addEventListener('hashchange', fromHash); fromHash();
   const pick = new URLSearchParams(location.search).get('box');   // ?box=3 opens the third box (used for screenshots and sharing)

@@ -265,23 +265,45 @@ SHELF_LOOK = {
 }
 
 def tape_art(key, lang):
-    # 一盒封面上半部分的图：返回 (底色, 图)
-    def a(name, alt, style, cls=''):
-        return img(name, alt, cls, lazy=False).replace('<img', f'<img style="{style}"')
-    if key == 'agent-matrix':
-        sfx = 'zh' if lang == 'zh' else 'en'
-        return '#ECF0ED', a(f'agent-matrix/fig-who-waits-{sfx}', t('Agent Matrix：谁在等我', 'Agent Matrix: who is waiting on me', lang), 'left:7%;top:9%;width:205%;border-radius:4px')
-    if key == 'playbook':
-        return 'radial-gradient(90% 70% at 50% 40%,rgba(249,87,87,.34),rgba(249,87,87,0) 70%),#15100F', a('playbook/team-home', t('PlayBook App 首页（成品界面）', 'PlayBook App home (finished UI)', lang), 'left:17%;top:9%;width:66%;aspect-ratio:390/844;object-fit:cover;object-position:top;border-radius:16px;box-shadow:0 18px 30px -14px rgba(0,0,0,.7)')
-    if key == 'smt':
-        return '#0C111C', a('smt/screen-quick-order', t('SMT-MAX 快速挂单界面', 'SMT-MAX quick order screen', lang), 'left:8%;top:10%;width:235%;border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.12)')
-    if key == 'commons-fridge':
-        return '#1F2B28', a('fridge/photo-fridge', t('我在共享冰箱前演示手机原型', 'Me demonstrating the phone prototype at a shared fridge', lang), 'left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:43% 40%')
-    if key == 'qingju':
-        return '#404040', a('qingju/hifi-map', t('高保真：寻宝地图，地图上散落着不同等级的宝箱', 'High fidelity: the treasure map, with chests of different tiers on the map', lang), 'left:-3%;top:3%;width:122%')
-    w, hh = LEGACY[key]
-    alt = next(T(title, lang) for k, _, title, *_ in EXPLORATIONS if k == key)
-    return '#DDE3DF', f'<img src="/assets/{key}.webp" width="{w}" height="{hh}" alt="{escape(alt)}" style="left:0;top:0;width:100%;height:100%;object-fit:cover">'
+    # 一盒封面上半部分的图。返回 (底色的 CSS, 图的 HTML, 给 3D 版用的同一份摆法)。
+    # 摆法只有两种：fill = 铺满，fx、fy 是焦点（百分比）；place = 按 x、y、w（占图区宽高的百分比）摆，
+    # crop 是只显示顶部这个宽高比的一截，r 是圆角（按封面 300 像素宽算）。平面版和 3D 版共用这一份，改一处两边都变。
+    sfx = 'zh' if lang == 'zh' else 'en'
+    arts = {
+        'agent-matrix': dict(img=f'agent-matrix/fig-who-waits-{sfx}', alt=t('Agent Matrix：谁在等我', 'Agent Matrix: who is waiting on me', lang), bg='#ECF0ED', mode='place', x=7, y=9, w=205, r=4),
+        'playbook': dict(img='playbook/team-home', alt=t('PlayBook App 首页（成品界面）', 'PlayBook App home (finished UI)', lang), bg='#15100F', glow='249,87,87', mode='place', x=17, y=9, w=66, crop=[390, 844], r=16, shadow=1),
+        'smt': dict(img='smt/screen-quick-order', alt=t('SMT-MAX 快速挂单界面', 'SMT-MAX quick order screen', lang), bg='#0C111C', mode='place', x=8, y=10, w=235, r=4, line=1),
+        'commons-fridge': dict(img='fridge/photo-fridge', alt=t('我在共享冰箱前演示手机原型', 'Me demonstrating the phone prototype at a shared fridge', lang), bg='#1F2B28', mode='fill', fx=43, fy=40),
+        'qingju': dict(img='qingju/hifi-map', alt=t('高保真：寻宝地图，地图上散落着不同等级的宝箱', 'High fidelity: the treasure map, with chests of different tiers on the map', lang), bg='#404040', mode='place', x=-3, y=3, w=122, r=0),
+    }
+    if key in arts:
+        a = arts[key]
+        w, hh = MANIFEST[a['img']]
+        src = f"/assets/work/{a['img']}.webp"
+    else:
+        alt = next(T(title, lang) for k, _, title, *_ in EXPLORATIONS if k == key)
+        a = dict(alt=alt, bg='#DDE3DF', mode='fill', fx=50, fy=50)
+        w, hh = LEGACY[key]
+        src = f'/assets/{key}.webp'
+    if a['mode'] == 'fill':
+        style = f"left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:{a['fx']}% {a['fy']}%"
+    else:
+        style = f"left:{a['x']}%;top:{a['y']}%;width:{a['w']}%"
+        if a.get('crop'):
+            style += f";aspect-ratio:{a['crop'][0]}/{a['crop'][1]};object-fit:cover;object-position:top"
+        if a.get('r'):
+            style += f";border-radius:{a['r']}px"
+        if a.get('shadow'):
+            style += ';box-shadow:0 18px 30px -14px rgba(0,0,0,.7)'
+        if a.get('line'):
+            style += ';box-shadow:0 0 0 1px rgba(255,255,255,.12)'
+    bg = a['bg']
+    if a.get('glow'):
+        bg = f"radial-gradient(90% 70% at 50% 40%,rgba({a['glow']},.34),rgba({a['glow']},0) 70%),{a['bg']}"
+    html = f'<img src="{src}" width="{w}" height="{hh}" alt="{escape(a["alt"])}" style="{style}">'
+    spec = {k: v for k, v in a.items() if k not in ('img', 'alt')}
+    spec['src'] = src
+    return bg, html, spec
 
 def shelf_hero(lang):
     items = []      # (key, kind, 名字, 年份或类别, 小字, 标题, 摘要, chips, [(文字, 链接, 是否外链)], 封面点开去哪)
@@ -299,11 +321,11 @@ def shelf_hero(lang):
     for n, (key, kind, name, year, meta, title, summary, chips, links, href, dot) in enumerate(items):
         spine_name, colour, on = SHELF_LOOK[key]
         spine_name = T(spine_name, lang)
-        bg, art = tape_art(key, lang)
+        bg, art, spec = tape_art(key, lang)
         on_open = n == 0
         ext = ' target="_blank" rel="noopener"' if kind == 'explore' else ''
         tapes += f'''
-   <li class="tape{' tape--s' if kind == 'explore' else ''}{' is-open' if on_open else ''}" data-kind="{kind}" style="--c:{colour};--on:{on}">
+   <li class="tape{' tape--s' if kind == 'explore' else ''}{' is-open' if on_open else ''}" data-kind="{kind}" data-art="{escape(json.dumps(spec, ensure_ascii=False, separators=(',', ':')))}" style="--c:{colour};--on:{on}">
     <div class="tape__box">
      <button type="button" class="tape__spine" aria-expanded="{'true' if on_open else 'false'}" aria-controls="shelf-d{n}" aria-label="{escape(spine_name)} · {escape(title)}"{' tabindex="-1"' if on_open else ''}><span class="tape__no">{n + 1:02d}</span><span class="tape__name">{spine_name}</span><span class="tape__year">{year}</span></button>
      <a class="tape__cover" href="{href}"{ext} aria-label="{t('打开：', 'Open: ', lang)}{escape(name)}"{'' if on_open else ' tabindex="-1"'}><span class="tape__art" style="background:{bg}">{art}</span><span class="tape__band"><b>{spine_name}</b><small>{meta}</small></span></a>
@@ -336,6 +358,7 @@ def shelf_hero(lang):
    <div class="shelf__tabs" role="group" aria-label="{t('筛选', 'Filter', lang)}"><button type="button" class="shelf__tab" data-kind="all" aria-pressed="true">{t('全部', 'All', lang)} <i>{len(items)}</i></button><button type="button" class="shelf__tab" data-kind="case" aria-pressed="false">{t('案例', 'Case studies', lang)} <i>{len(PROJECTS)}</i></button><button type="button" class="shelf__tab" data-kind="explore" aria-pressed="false">{t('课程与实验', 'Explorations', lang)} <i>{len(EXPLORATIONS)}</i></button></div>
    <div class="shelf__navs"><button type="button" class="shelf__nav shelf__nav--prev" aria-label="{t('上一盒', 'Previous', lang)}">←</button><button type="button" class="shelf__nav shelf__nav--next" aria-label="{t('下一盒', 'Next', lang)}">→</button></div>
   </div>
+  <div class="shelf__stage" aria-hidden="true"></div>
   <ol class="shelf__row">{tapes}
   </ol>
   <div class="shelf__plank" aria-hidden="true"></div>
@@ -343,6 +366,7 @@ def shelf_hero(lang):
   </div>
  </div>
 </div></section>
+<script type="module" src="/shelf3d.js?v={VERSION}"></script>
 '''
 
 def home(lang):

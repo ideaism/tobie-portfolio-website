@@ -252,6 +252,10 @@ JOBS = {
     # 2026-11-21（交接单第 9 节）：审核中心小原型的截图，1440 宽 2 倍图。03 节一张整卡、07 节原型载入前的封面
     'agent-matrix/review-card': (SRC / 'work' / 'agent-matrix' / 'review-card.png', 2880, 86),
     'agent-matrix/review-demo-poster': (SRC / 'work' / 'agent-matrix' / 'review-demo-poster.png', 2000, 86),
+    # 2026-11-28（卡 20261128-003 选 A）：07 节原型封面在窄框里换成「点开后真看到的第一屏」。在真页面上点运行、按框截的：
+    # 手机 375×812 3 倍（框 287×650，审核中心手机版）；平板 768×1024 2 倍（框 625×720，电脑版按 1100 宽缩进框里）。原图宽，不缩放
+    'agent-matrix/review-demo-poster-phone': (SRC / 'work' / 'agent-matrix' / 'review-demo-poster-phone.png', 861, 86),
+    'agent-matrix/review-demo-poster-tablet': (SRC / 'work' / 'agent-matrix' / 'review-demo-poster-tablet.png', 1250, 86),
     # 2026-11-23（交接单第 10 节）：07 节撤回 8 秒，三条裁图，1 倍图，最大宽 = 原图宽
     'agent-matrix/undo-before': (SRC / 'work' / 'agent-matrix' / 'undo-before.png', 1192, 90),
     'agent-matrix/undo-after': (SRC / 'work' / 'agent-matrix' / 'undo-after.png', 1192, 90),

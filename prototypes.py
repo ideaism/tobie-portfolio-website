@@ -1183,6 +1183,7 @@ def loop(lang):
 
 # Agent Matrix 07：审核中心小原型（2026-11-21）。dist/demo/review-center/ 是审核中心 web/ 线上那一版（commit 168e852）的 app.js、style.css 原样，
 # 加一个 mock.js 把读写服务器的那一层换成内存里的 8 张示例卡：不用登录、不发请求、刷新就复原。源和改动清单在 05-agent-matrix/portfolio/demo/review-center/README.md。
+# 2026-11-28（卡 20261128-003 选 A）：封面按框的宽度换成点开后真看到的那一屏，手机、平板各一张，电脑那张不变；哪张由 prototype.js reviewDemo() 按框宽挑
 REVIEW_URL = '/demo/review-center/#/card/demo-03'   # 直接开到封面截图那张卡（同一件事的第三张，卡头下有前几张）
 
 def review_demo(lang, anchor):
@@ -1194,7 +1195,7 @@ def review_demo(lang, anchor):
 <div class="frame frame--canvas"><div class="rv">
  <div class="proto__intro"><span class="label label--teal">{T('真实代码，示例卡', 'Real code, example cards')}</span>
   <p>{T('点右上角「还剩 4 张」，或者通过一张。', 'Click “还剩 4 张” (4 left) at the top right, or approve a card.')}</p></div>
- <div class="rv__screen" data-screen data-size="wide"><div class="rv__poster"><img src="/assets/work/agent-matrix/review-demo-poster.webp" alt="{T('审核中心看卡页截图：顶上一行「还剩 4 张 · 下一张」，卡头下面是前几张', 'Screenshot of the card view: “4 left · next” at the top, earlier cards under the header')}" loading="lazy"><button type="button" class="btn" data-action="load">▶ {T('在这里运行', 'Run it here')}</button></div></div>
+ <div class="rv__screen" data-screen data-size="wide"><div class="rv__poster"><img src="/assets/work/agent-matrix/review-demo-poster.webp" data-poster-phone="/assets/work/agent-matrix/review-demo-poster-phone.webp" data-poster-tablet="/assets/work/agent-matrix/review-demo-poster-tablet.webp" alt="{T('审核中心看卡页截图：顶上一行「还剩 4 张 · 下一张」，卡头下面是前几张', 'Screenshot of the card view: “4 left · next” at the top, earlier cards under the header')}" loading="lazy"><button type="button" class="btn" data-action="load">▶ {T('在这里运行', 'Run it here')}</button></div></div>
  <div class="rv__side">
   <div class="routes" role="group" aria-label="{T('宽度', 'Width')}">{sizes}</div>
   <div class="proto__tools"><a class="tool-btn" href="{REVIEW_URL}" target="_blank" rel="noopener">↗ {T('新窗口全屏打开', 'Open full screen')}</a><button type="button" class="tool-btn" data-action="reset-frame" disabled>↺ {T('重新载入', 'Reload')}</button></div>

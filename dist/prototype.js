@@ -2109,7 +2109,17 @@ function reviewDemo(root) {
     frame.style.height = s < 1 ? h / s + 'px' : '';
     frame.style.transform = s < 1 ? `scale(${s})` : '';
   }
-  if ('ResizeObserver' in window) new ResizeObserver(fit).observe(screen);
+  // 2026-11-28 卡 20261128-003 选 A：封面换成点开后真看到的第一屏。框窄于 440 是审核中心手机版（手机那张，375 宽截的）；
+  // 440–800 用平板那张（768 宽截的，电脑版缩进框里）；800 以上照旧用电脑那张。只在还没点运行时换
+  const poster = screen.querySelector('.rv__poster img');
+  function pickPoster() {
+    if (!poster || !poster.isConnected) return;
+    const w = screen.clientWidth;
+    const want = w < 440 ? poster.dataset.posterPhone : w < 800 ? poster.dataset.posterTablet : poster.dataset.posterWide;
+    if (want && poster.getAttribute('src') !== want) poster.setAttribute('src', want);
+  }
+  if (poster) { poster.dataset.posterWide = poster.getAttribute('src'); pickPoster(); }
+  if ('ResizeObserver' in window) new ResizeObserver(() => { pickPoster(); fit(); }).observe(screen);
   function load() {
     if (!frame) {
       frame = document.createElement('iframe');

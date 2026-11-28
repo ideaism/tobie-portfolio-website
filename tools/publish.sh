@@ -54,9 +54,10 @@ if [[ "$MODE" == "check" ]]; then
     node "$WALK" --report 2>&1 | sed 's/^/   /' || WALK_RC=$?
   fi
   if [[ "$WALK_RC" -eq 1 ]]; then
-    echo "CHECK FAILED：12 页走查有 error。清单在上面，也在 04-shared/qa/walkthrough/ 里今天的 -walk.md。"; exit 1
+    echo "CHECK FAILED：12 页走查有 error。清单在上面，也在 ../04-shared/qa/walkthrough/ 里今天的 -walk.md（路径从 portfolio-web/ 算起）。"; exit 1
   elif [[ "$WALK_RC" -ne 0 ]]; then
-    echo "CHECK FAILED：走查工具自己没跑起来（退出码 $WALK_RC），不是页面的问题。原因在上面；单独运行 node 04-shared/tools/walkthrough/walk.mjs 复现。"; exit 1
+    # 2026-11-28 卡 20261128-005 打回：这个脚本是在 portfolio-web/ 下跑的，复现命令要从这里能直接跑通，所以带 ../
+    echo "CHECK FAILED：走查工具自己没跑起来（退出码 $WALK_RC），不是页面的问题。原因在上面；在 portfolio-web/ 下单独运行 node ../04-shared/tools/walkthrough/walk.mjs 复现。"; exit 1
   fi
   echo "   走查通过：没有 error（warn 只列出来，不拦）"
 fi

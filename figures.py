@@ -439,11 +439,14 @@ FIGURES = {
             'hint': ['看两张截图', 'See both screenshots'], 'thumb': 'agent-matrix/thumb-feishu-kanban',
             'fig':
    # 2026-11-24（交接单第 11 节，卡 20261124-005 选 A）：飞书多维表两张截图上下叠放（'stack'）：上面甘特（只留前 13 行），下面看板（原样）。
-   # 图注已写明上 / 下，每张图下面不再出小字；build.py 的 stack 不读 'alt'，两张图的替代文字用的是图注，'alt' 只留作记录
+   # 图注已写明上 / 下，每张图下面不再出小字
+   # 2026-11-29（PM 面试官清单 P2-8）：两张图各有自己的替代文字和短名（'alts'，build.py 的 stack 读它），不再共用图注那一句
      {'kind': 'stack', 'prov': 'original', 'project': 'matrix',
    'label': ['', ''],
    'items': [('agent-matrix/feishu-gantt-top13', ['', '']), ('agent-matrix/feishu-kanban', ['', ''])],
-   'alt': ['飞书多维表的两张截图。上：甘特视图，13 行任务，每行有状态、进度条和横跨 2026 年 10 月到 12 月的时间条。下：看板视图，按未开始、进行中、完成分三列，每张卡写着计划开始、计划结束、进度和项目。', 'Two screenshots of a Feishu Base table. Top: the Gantt view with 13 tasks, each with a status, a progress bar and a time bar running from October to December 2026. Bottom: the kanban view in three columns (not started, in progress, done); each card shows planned start, planned end, progress and project.'],
+   'alts': {
+    'agent-matrix/feishu-gantt-top13': (['飞书多维表的甘特视图：13 行任务，每行有状态、进度条和横跨 2026 年 10 月到 12 月的时间条。', 'The Gantt view of a Feishu Base table: 13 tasks, each with a status, a progress bar and a time bar running from October to December 2026.'], ['飞书甘特视图', 'Feishu Gantt view']),
+    'agent-matrix/feishu-kanban': (['飞书多维表的看板视图：按未开始、进行中、完成分三列，每张卡写着计划开始、计划结束、进度和项目。', 'The kanban view of a Feishu Base table, in three columns (not started, in progress, done); each card shows planned start, planned end, progress and project.'], ['飞书看板视图', 'Feishu kanban view'])},
    'caption': ['上：我定的计划。下：agent 此刻在做什么。', 'Top: the plan I set. Bottom: what each agent is doing now.'],
    'cap_hidden': True}}},
  ],
@@ -517,9 +520,11 @@ FIGURES = {
    'caption': ['审核中心截图，示例数据', 'Review centre screenshot, example data']},
  ],
  # 2026-11-25：旧 06「等着的六张卡」和旧 08 信任等级并进新 05「下一步」。信任图换成 2026-11-24 的台账（ledger/trust.md 逐格核对）
+ # 2026-11-29（PM 面试官清单 P0-1、P1-7③）：信任图换成 2026-11-29 的台账（逐格对照在 claudestudy/evidence/2026-11-29-作品集-AgentMatrix-PM面试官清单/P0-1-信任图/）；
+ # 六张卡那张图底的脚注去掉「机制已经上线，还没有一张卡真的这样走过」，图名点明是做游戏时的卡
  ('agent-matrix', 5): [
   {'kind': 'image', 'src': 'agent-matrix/fig-who-waits-zh', 'src_en': 'agent-matrix/fig-who-waits-en', 'prov': 'diagram', 'project': 'matrix',
-   'label': ['当时在等的六张卡', 'The six cards that were waiting'],
+   'label': ['做游戏时在等的六张卡', 'Six cards waiting during the game work'],
    'caption': ['不急、有推荐选项的可以先走；要我亲眼看、亲手做的仍然等我。', 'Non-urgent cards with a recommended option can go ahead; what I must see or do myself still waits.']},
   {'kind': 'image', 'src': 'agent-matrix/fig-trust-zh', 'src_en': 'agent-matrix/fig-trust-en', 'prov': 'diagram', 'project': 'matrix',
    'label': ['四级信任等级和台账', 'Four trust levels and the ledger'],

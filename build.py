@@ -491,7 +491,8 @@ def figure_html(f, lang):
     # 'scroll' 的图（2026-11-27 第 2 版，卡 20261127-004：「可上下滑动」压住了表单和正文）：提示挪到图名那一行右边，不盖界面
     hint = f'<span class="shot-scroll__hint" aria-hidden="true">{t("可上下滑动", "Scroll to see more", lang)}</span>' if f.get('scroll') else ''
     # 2026-11-27 第 2 版：PlayBook 的提示挪到图名那一行，不压界面；Agent Matrix 归另一条线，先不跟着改
-    hint_up = hint if f['project'] == 'playbook' else ''
+    # 2026-11-29（PM 面试官清单 P1-5）：Agent Matrix 的示例审核卡也跟着挪上去，全站带 'scroll' 的图都不再压界面
+    hint_up = hint
     label = frame_label(T(f['label'], lang), T(prov_text, lang), prov_cls, f['project'], hint_up) if has_label else ''
     cap_text = T(f.get('caption', ['', '']), lang)
     cap = f'<figcaption class="frame-caption">{cap_text}</figcaption>' if cap_text else ''    # 图注留空（['', '']）就不出这一行：两条手机条共用后一条的图注时用
@@ -619,7 +620,11 @@ def figure_html(f, lang):
         pick = lambda it: it[2] if lang == 'en' and len(it) > 2 and it[2] else it[0]
         # 2026-11-29（卡 20261129-005，Gemini 初审）：并排那行的图要等高。宽高比不一样（PlayBook 04 两屏 780×2712 / 780×2666）时，
         # 各张按宽高比分宽（flex-grow 正比于 宽/高），最宽不超过 'w' 和原图宽，行高就一样了；宽高比相同的行不受影响
-        cell = lambda src, lbl, w, grow='': (f'<figure style="max-width:{w}px{grow}"><button type="button" class="enlarge" data-enlarge aria-label="{t("放大：", "Enlarge: ", lang)}{escape(T(lbl, lang) or cap_text)}">{img(src, T(lbl, lang) or cap_text)}</button>'
+        # 2026-11-29（PM 面试官清单 P2-8）：'alts' = {图: (替代文字 [中, 英], 短名 [中, 英])}。有它的图，alt 用各自那条，放大按钮念短名；没有的照旧用小字或图注
+        alts = f.get('alts', {})
+        alt_of = lambda src, lbl: T(alts[src][0], lang) if src in alts else (T(lbl, lang) or cap_text)
+        name_of = lambda src, lbl: T(alts[src][1], lang) if src in alts else (T(lbl, lang) or cap_text)
+        cell = lambda src, lbl, w, grow='': (f'<figure style="max-width:{w}px{grow}"><button type="button" class="enlarge" data-enlarge aria-label="{t("放大：", "Enlarge: ", lang)}{escape(name_of(src, lbl))}">{img(src, alt_of(src, lbl))}</button>'
                                     f'<figcaption>{T(lbl, lang)}</figcaption></figure>')
         aspect = lambda src: MANIFEST[src][0] / MANIFEST[src][1]
         def row_html(it):

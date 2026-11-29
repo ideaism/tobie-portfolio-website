@@ -1012,7 +1012,7 @@ def sittings(lang):
     return f'''<section class="proto frame-block" id="sittings" data-sittings data-config="{_json(cfg)}" data-component="Data chart">
 {_frame_label(T('审核中心 · 203 张卡的处理记录', 'Review centre · how 203 cards were handled'), T('按项目记录绘制', 'Drawn from project records'), '', 'matrix')}
 <div class="frame frame--canvas"><div class="sit">
- <div class="proto__intro"><span class="label label--teal">{T('可以拖的图', 'Try it')}</span><h3>{T('我每次坐下来，处理了几张。', 'How many cards I handled per sitting.')}</h3><p>{T('一个点是一批。拖动滑杆，改「隔多久算新的一批」。', 'Each dot is one sitting. Drag the slider to change how long a pause starts a new one.')}</p></div>
+ <div class="proto__intro"><span class="label label--teal">{T('可以拖的图', 'Try it')}</span><h3>{T('我每次坐下来，处理了几张。', 'How many cards I handled per sitting.')}</h3><p>{T('隔 15 分钟算新的一批，一批中位只有 2 张；拉到 60 分钟也只有 5 张。拖滑杆试试；指着或点一个圆点，看那一批。', 'With a 15-minute pause starting a new sitting, the median sitting is 2 cards; at 60 minutes it is still only 5. Drag the slider; point at or tap a dot to see that sitting.')}</p></div>
  <dl class="sit__stats" aria-live="polite">{stats}</dl>
  <label class="sit__ctl"><span class="label">{T('隔多久算新的一批', 'A new sitting after')}</span><input type="range" min="1" max="120" step="1" value="{d['default_gap_min']}" data-gap><output data-gap-out>{d['default_gap_min']}{T(' 分钟', ' min')}</output></label>
  <div class="sit__plot" data-plot><svg role="img" aria-label="{T('每个圆点是一批，圆点越大，那一批处理得越多。', 'Each dot is one sitting; larger dots mean more cards handled.')}"></svg><div class="sit__tip" data-tip hidden></div></div>
@@ -1071,7 +1071,7 @@ LOOP_BLOCKS = [
      ['我不在电脑前，就点不了卡', 'Away from my desk, I cannot open the cards'],
      ['审核中心搬到服务器，手机能开。', 'The review centre moved to a server and opens on a phone.'], None),
     ('first', 's3', True, ['AI 初审', 'AI first review'],
-     ['一半多的卡是验收卡，144 张里 78 张，每张都等我从头读。', 'More than half the cards were acceptance cards, 78 of 144, and each waited for me to read it from the top.'],
+     ['11 月 18 日起的 144 张卡里，78 张是验收卡，每张都等我从头读。', 'Of the 144 cards since 18 November, 78 were acceptance cards, and each waited for me to read it from the top.'],
      ['Gemini 或 Codex 先看一遍，写「建议通过」或「有问题」。结论还是我点。每 5 张抽 1 张先不给我看它的意见，对一下准不准。', 'Gemini or Codex reads it first and writes “suggest approve” or “has problems”. The decision is still mine. On one card in five its view is hidden until I have decided, to check how often it is right.'], 'agent-matrix/rc-first'),
     ('wait', 's3', False, ['等 3 天默认推进', 'Proceed after 3 days'],
      ['能点了，不急的卡还在等我', 'I can open them, yet non-urgent cards still wait for me'],

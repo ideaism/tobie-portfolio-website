@@ -604,3 +604,16 @@ PlayBook
 - 哪张显示由 `dist/prototype.js` `reviewDemo()` 按框宽挑（<440 手机，440–800 平板，其余电脑）。详情见 `../05-agent-matrix/portfolio/handoff.md` 第 18 节。
 
 - 2026-11-29 补记：本人说部署后，上面这次封面改动已随 20261128c 版部署到 www.tobiefeng.com（EdgeOne，部署编号 dp4m71ly1589）；portfolio-web 仓库仍未推送。
+
+## 2026-11-29：PlayBook App 部分只放团队成品图（卡 20261129-005 稿已过；只在本机，没部署、没推送）
+- 本人 11-28 定「Finished screens only」：前期 App 部分只放最后的成品图，不放本人的中保真线框（不折叠、不重画）。稿卡 20261129-005 第 1 版照 Gemini 意见打回，第 2 版通过（本人意见：「检查一下gemini提的问题，没有的话就给通过了，有的话就进行修改」）。Gemini 第 2 版又挑了两处，代码里一起改了：以物换物两个钉对到栏头、04 活动详情两屏等高。
+- **成品图来源**：Figma App UI 文件 `y00wJNpxhYZT2JMmOcXeEf`「UI Pages」页（另一位设计师的 UI，本人做 UX）。UX 文件里紫色的「UI Design」页是早期 UI，不是成品。2026-11-29 用 Figma MCP 按 2 倍导出，原图放 `sources/work/playbook/ui-<名>@2x.png`（25 张），JOBS 在 `tools/prepare_assets.py` 顶部。节点：
+  craft-zero `195:3307`、craft-ready `303:8355`、craft-quick `303:10289`、craft-confirm `303:13742`、home-daily-done-long `109:5104`、home-popup `109:2579`、inventory `496:3034`、search-global `392:45525`、search-creators `392:45696`、missions `60:12688`、mission-detail `303:22477`、mission-partial `319:17478`、profile-empty `366:25318`、profile-filled `191:3974`、profile-other `194:1665`、market-search `319:23544`、market-sell-orders `366:15294`、market-data `381:7377`、market-sell `319:25451`、barter-all `365:9279`、barter-1to1 `385:12569`、barter-received `365:12983`、barter-done `391:3183`、demo-flow `980:16677`（团队演示稿，5731×3418 缩到 1600 宽）。
+  `ui-home-progress@2x.png` 不是单独的节点：从首页长图 `1:4`（780 宽）裁 y 0–2048，到 Daily Missions 整块为止。
+- **换了哪些**（`figures.py`）：01 右边手机 → `ui-missions`；02 只改图注；03 熔炉废案和「看全部 5 版」折叠 → 合成 4 屏；3b → 首页上半截、领取之后、领取弹窗；上下文 → 背包、全局搜索、搜索结果 3 屏（首页那屏只在 3b 出现）；展示柜 4 个状态 → 3 个（成品里没有「推荐选择」）；交易市场、以物换物 → 各 4 屏成品；04 活动详情两屏 → 成品；07 结尾 3 张团队图（已分散进上文）→ 团队演示稿。App 成品图都挂「团队 UI」来源标记（`prov: 'team'`）。
+- **撤下**：03 合成三个状态的可点原型（`prototypes.py`），它用的是中保真线框。`flow("playbook-craft")` 和素材都留着，没删文件。原来的 `app-*`、`team-*` 图也都留着（封面拼贴还在用 `team-home`、`team-inventory`、`team-mission`）。
+- **正文**（`cases.py`）照成品改了三句：3b「小进展只在右上角留一个小标记，点开才看细节」（成品是「15m ago」小标记）；展示柜「三个状态：未填充、已填充、访客视角」；交易「上架前逐件填价格（附建议价），底部列出总价；发起交换时把会失去和会得到的物品分成上下两栏，再发出」（成品没有购买确认屏，第 4 屏是上架出售）。「约 27 屏线框」那句是本人的 UX，留着。
+- **02 流程图**小标题「AFTER · 我的 App UX 线框」→「AFTER · 我的 App UX」（英文去掉 WIREFRAMES）。生成脚本 `02-playbook/portfolio/figures/src/build_flow.py` 只能在 Mac 上跑（字体和 Chrome 写死 Mac 路径），这次没重跑：在 Windows 上把两张 2 倍 PNG 里这两个词所在的白底区域直接涂白，脚本里的字同步改了。下次在 Mac 上重跑结果一样。
+- **钉的位置**（按显示出来的那块算，见 `figures.py` 注释）：3b 首页 `(88, 36.2)` 在「15m ago」旁、`(58, 78)` 在 Daily Missions 标题后，弹窗 `(88, 85)` 在 Sure 右端；展示柜 `(22, 60.5)` 在 One-click Show、`(91, 47)` 在展示架右端；以物换物 `(88, 25)` 在蓝色 You's Item 栏头、`(88, 62)` 在橙色 Tobie's Item 栏头。
+- **已知重复**：案例顶部封面拼贴的团队首页、背包、任务和下文是同一屏，封面不在这次范围。
+- 证据：`~/其他任务/claudestudy/evidence/2026-11-29-作品集-PlayBook-App成品图/`。

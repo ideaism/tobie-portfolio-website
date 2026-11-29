@@ -602,3 +602,5 @@ PlayBook
 ## 2026-11-28：Agent Matrix 07 节原型封面按框宽换图（卡 20261128-003 本人选 A；只在本机，没部署、没推送）
 - 新原图 `sources/work/agent-matrix/review-demo-poster-phone.png`（861×1949）、`review-demo-poster-tablet.png`（1250×1440）：在本机网站上点「在这里运行」后按框截的审核中心示例页（8 张示例卡，虚构项目、虚构标题），手机 375 宽 3 倍、平板 768 宽 2 倍。截图脚本 `~/其他任务/claudestudy/evidence/2026-11-28-作品集-AgentMatrix-演示封面窄屏/脚本/shoot-poster.mjs`。电脑那张 `review-demo-poster.png` 不变。
 - 哪张显示由 `dist/prototype.js` `reviewDemo()` 按框宽挑（<440 手机，440–800 平板，其余电脑）。详情见 `../05-agent-matrix/portfolio/handoff.md` 第 18 节。
+
+- 2026-11-29 补记：本人说部署后，上面这次封面改动已随 20261128c 版部署到 www.tobiefeng.com（EdgeOne，部署编号 dp4m71ly1589）；portfolio-web 仓库仍未推送。

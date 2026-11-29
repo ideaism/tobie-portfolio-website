@@ -1217,9 +1217,7 @@ def section_demo(slug, number, lang):
                   f'<span class="case-module__mark" aria-hidden="true"></span></summary><div class="case-module__body">{studio_tour(lang, "tour")}{clips(lang)}</div></details>')
     # 2026-11-25（优化方案第 1 批）：04 起草助手下线（drafter() 留着没删），原 05 App 成为 04
     # 2026-11-27（方案 A）：App 两个决定成 03；合成三个状态的可点原型收进一行折叠（App 的图少占地方），放在两大并排图后面
-    if slug == 'playbook' and number == 3:
-        return (f'<details class="case-module case-module--fold"><summary><span class="case-module__name">{t("亲手点一遍合成的三个状态", "Tap through the three crafting states", lang)}</span>'
-                f'<span class="case-module__mark" aria-hidden="true"></span></summary><div class="case-module__body">{flow("playbook-craft", lang, "try-app")}</div></details>')
+    # 2026-11-29（卡 20261129-005，用户定「只放成品图」）：这个可点原型用的是我的中保真线框，撤掉；flow("playbook-craft") 和素材留着没删
     if slug == 'smt' and number == 3: return smt_table(lang, 'try')
     if slug == 'commons-fridge' and number == 7: return fridge_3d(lang, 'try')   # 2026-11-24（交接单 6h）：v1.8 外链原型撤掉，换成 07「3D 小样」里嵌本站打包的小样；原 08「原型与结果」并进 07
     # 2026-11-21：新 07「重新定义」（交接单第 9 节）放的是审核中心小原型和批次图。

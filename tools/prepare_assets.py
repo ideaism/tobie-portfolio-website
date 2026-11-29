@@ -27,6 +27,32 @@ V2 = REPO / '04-shared' / 'output' / 'portfolio' / 'v2' / 'assets'
 
 # name -> (source path, max width, quality)
 JOBS = {
+    # PlayBook App 团队成品图（Figma y00wJNpxhYZT2JMmOcXeEf「UI Pages」，2026-11-29 导出 2x；卡 20261129-005）
+    'playbook/ui-demo-flow': (SRC / 'work' / 'playbook' / 'ui-demo-flow@2x.png', 1600, 84),
+    'playbook/ui-craft-zero': (SRC / 'work' / 'playbook' / 'ui-craft-zero@2x.png', 780, 86),
+    'playbook/ui-craft-ready': (SRC / 'work' / 'playbook' / 'ui-craft-ready@2x.png', 780, 86),
+    'playbook/ui-craft-confirm': (SRC / 'work' / 'playbook' / 'ui-craft-confirm@2x.png', 780, 86),
+    'playbook/ui-craft-quick': (SRC / 'work' / 'playbook' / 'ui-craft-quick@2x.png', 780, 86),
+    'playbook/ui-home-progress': (SRC / 'work' / 'playbook' / 'ui-home-progress@2x.png', 780, 86),
+    'playbook/ui-home-popup': (SRC / 'work' / 'playbook' / 'ui-home-popup@2x.png', 780, 86),
+    'playbook/ui-home-daily-done-long': (SRC / 'work' / 'playbook' / 'ui-home-daily-done-long@2x.png', 780, 86),
+    'playbook/ui-inventory': (SRC / 'work' / 'playbook' / 'ui-inventory@2x.png', 780, 86),
+    'playbook/ui-search-global': (SRC / 'work' / 'playbook' / 'ui-search-global@2x.png', 780, 86),
+    'playbook/ui-search-creators': (SRC / 'work' / 'playbook' / 'ui-search-creators@2x.png', 780, 86),
+    'playbook/ui-missions': (SRC / 'work' / 'playbook' / 'ui-missions@2x.png', 780, 86),
+    'playbook/ui-mission-detail': (SRC / 'work' / 'playbook' / 'ui-mission-detail@2x.png', 780, 86),
+    'playbook/ui-mission-partial': (SRC / 'work' / 'playbook' / 'ui-mission-partial@2x.png', 780, 86),
+    'playbook/ui-profile-empty': (SRC / 'work' / 'playbook' / 'ui-profile-empty@2x.png', 780, 86),
+    'playbook/ui-profile-filled': (SRC / 'work' / 'playbook' / 'ui-profile-filled@2x.png', 780, 86),
+    'playbook/ui-profile-other': (SRC / 'work' / 'playbook' / 'ui-profile-other@2x.png', 780, 86),
+    'playbook/ui-market-search': (SRC / 'work' / 'playbook' / 'ui-market-search@2x.png', 780, 86),
+    'playbook/ui-market-sell-orders': (SRC / 'work' / 'playbook' / 'ui-market-sell-orders@2x.png', 780, 86),
+    'playbook/ui-market-data': (SRC / 'work' / 'playbook' / 'ui-market-data@2x.png', 780, 86),
+    'playbook/ui-market-sell': (SRC / 'work' / 'playbook' / 'ui-market-sell@2x.png', 780, 86),
+    'playbook/ui-barter-all': (SRC / 'work' / 'playbook' / 'ui-barter-all@2x.png', 780, 86),
+    'playbook/ui-barter-1to1': (SRC / 'work' / 'playbook' / 'ui-barter-1to1@2x.png', 780, 86),
+    'playbook/ui-barter-received': (SRC / 'work' / 'playbook' / 'ui-barter-received@2x.png', 780, 86),
+    'playbook/ui-barter-done': (SRC / 'work' / 'playbook' / 'ui-barter-done@2x.png', 780, 86),
     # identity
     'tobie/avatar': (SRC / 'tobie-avatar.png', 500, 90),
     # Qingju — 2021

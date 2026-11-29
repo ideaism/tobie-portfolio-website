@@ -779,6 +779,106 @@
   144,
   192
  ],
+ "playbook/ui-barter-1to1": [
+  780,
+  2094
+ ],
+ "playbook/ui-barter-all": [
+  780,
+  1688
+ ],
+ "playbook/ui-barter-done": [
+  780,
+  1740
+ ],
+ "playbook/ui-barter-received": [
+  780,
+  1688
+ ],
+ "playbook/ui-craft-confirm": [
+  780,
+  1688
+ ],
+ "playbook/ui-craft-quick": [
+  780,
+  1688
+ ],
+ "playbook/ui-craft-ready": [
+  780,
+  2468
+ ],
+ "playbook/ui-craft-zero": [
+  780,
+  2468
+ ],
+ "playbook/ui-demo-flow": [
+  1600,
+  954
+ ],
+ "playbook/ui-home-daily-done-long": [
+  780,
+  3970
+ ],
+ "playbook/ui-home-popup": [
+  780,
+  880
+ ],
+ "playbook/ui-home-progress": [
+  780,
+  2048
+ ],
+ "playbook/ui-inventory": [
+  780,
+  3120
+ ],
+ "playbook/ui-market-data": [
+  780,
+  2418
+ ],
+ "playbook/ui-market-search": [
+  780,
+  1688
+ ],
+ "playbook/ui-market-sell": [
+  780,
+  1688
+ ],
+ "playbook/ui-market-sell-orders": [
+  780,
+  1688
+ ],
+ "playbook/ui-mission-detail": [
+  780,
+  2712
+ ],
+ "playbook/ui-mission-partial": [
+  780,
+  2666
+ ],
+ "playbook/ui-missions": [
+  780,
+  3728
+ ],
+ "playbook/ui-profile-empty": [
+  780,
+  3480
+ ],
+ "playbook/ui-profile-filled": [
+  780,
+  3398
+ ],
+ "playbook/ui-profile-other": [
+  780,
+  1740
+ ],
+ "playbook/ui-search-creators": [
+  780,
+  1688
+ ],
+ "playbook/ui-search-global": [
+  780,
+  1808
+ ],
  "qingju/active-user-stages-2021": [
   1920,
   1603

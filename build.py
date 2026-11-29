@@ -617,9 +617,16 @@ def figure_html(f, lang):
         # 2026-11-25（Agent Matrix 03 节）：items 每项可带第三个元素 src_en，英文页用它；没有就沿用中文图。max-width 取实际选中那张的宽度
         # 2026-11-27 第 2 版（PlayBook 04 转折，卡 20261127-004）：items 里可以有一项 {'row': [(图, 小字), …], 'w': 每张最宽 px}，几张窄图并排成一行、居中
         pick = lambda it: it[2] if lang == 'en' and len(it) > 2 and it[2] else it[0]
-        cell = lambda src, lbl, w: (f'<figure style="max-width:{w}px"><button type="button" class="enlarge" data-enlarge aria-label="{t("放大：", "Enlarge: ", lang)}{escape(T(lbl, lang) or cap_text)}">{img(src, T(lbl, lang) or cap_text)}</button>'
+        # 2026-11-29（卡 20261129-005，Gemini 初审）：并排那行的图要等高。宽高比不一样（PlayBook 04 两屏 780×2712 / 780×2666）时，
+        # 各张按宽高比分宽（flex-grow 正比于 宽/高），最宽不超过 'w' 和原图宽，行高就一样了；宽高比相同的行不受影响
+        cell = lambda src, lbl, w, grow='': (f'<figure style="max-width:{w}px{grow}"><button type="button" class="enlarge" data-enlarge aria-label="{t("放大：", "Enlarge: ", lang)}{escape(T(lbl, lang) or cap_text)}">{img(src, T(lbl, lang) or cap_text)}</button>'
                                     f'<figcaption>{T(lbl, lang)}</figcaption></figure>')
-        rows = ''.join(f'<div class="stack__row">{"".join(cell(src, lbl, min(it["w"], MANIFEST[src][0])) for src, lbl in it["row"])}</div>' if isinstance(it, dict)
+        aspect = lambda src: MANIFEST[src][0] / MANIFEST[src][1]
+        def row_html(it):
+            top = max(aspect(src) for src, _ in it['row'])
+            h = min(min(it['w'], MANIFEST[src][0]) / aspect(src) for src, _ in it['row'])   # 这一行能做到的最大共同高度
+            return ''.join(cell(src, lbl, round(h * aspect(src), 1), f';flex:{aspect(src) / top:.4f} 1 0') for src, lbl in it['row'])
+        rows = ''.join(f'<div class="stack__row">{row_html(it)}</div>' if isinstance(it, dict)
                        else cell(pick(it), it[1], MANIFEST[pick(it)][0]) for it in f['items'])
         # 'cap_hidden'（2026-11-28，Agent Matrix 01 节）：图注已经写在外面那一行折叠里，下面不再出一遍；图注照样当 alt
         return f'<figure class="figure frame-block">{label}<div class="frame frame--canvas"><div class="stack">{rows}</div></div>{"" if f.get("cap_hidden") else cap}</figure>'

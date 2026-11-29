@@ -120,10 +120,11 @@ FIGURES = {
  ('playbook', 1): [
   {'kind': 'pair', 'prov': 'original', 'project': 'playbook',
    # 2026-11-27 第 2 版（卡 20261127-004 打回，修改清单 D:\claudestudy\PlayBook改版修改清单-电脑端优先-给Claude.md）：图名跟 01「问题」走，不再写 Studio → App
+   # 2026-11-29（卡 20261129-005，用户定「只放成品图」）：App 屏换成团队成品图（ui-*，Figma y00wJNpxhYZT2JMmOcXeEf「UI Pages」），不再放我的中保真线框
    'label': ['PlayBook 的两端 · 创作者 Studio 与粉丝 App', 'Two sides of PlayBook · creator Studio and fan App'],
    'wide': ('playbook/studio-campaign', ['Studio：配置活动、任务、物品与配方', 'Studio: configure campaigns, tasks, items and recipes']),
-   'phone': ('playbook/app-missions', ['App：参与任务', 'App: take part in missions']),
-   'caption': ['左：创作者端 Studio 活动页原稿。右：粉丝端 App 任务页的 UX 稿。', 'Left: the creator-side Studio campaign page. Right: the fan-side App missions screen, UX version.']},
+   'phone': ('playbook/ui-missions', ['App：参与任务', 'App: take part in missions']),
+   'caption': ['左：创作者端 Studio 活动页原稿。右：粉丝端 App 任务页。', 'Left: the creator-side Studio campaign page. Right: the fan-side App missions screen.']},
  ],
  # 2026-11-16：新增 02「用户与动线」、07「收藏与展示」，原 02–06 顺延为 03–06、08（07 这一批没有图）
  ('playbook', 2): [
@@ -131,79 +132,72 @@ FIGURES = {
   {'kind': 'image', 'src': 'playbook/flow-before-after-zh', 'src_en': 'playbook/flow-before-after-en', 'prov': 'mixed', 'project': 'playbook',
    'label': ['用户动线 · 从五个平行视图到一条链路', 'User flow · from five parallel views to one loop'],
    'alt': ['用户动线前后对比：上半是客户方需求文档里的五个平行视图，下半是我按一次回访整理的五步参与链路', 'User flow before and after: the client’s five parallel views above, and the five-step participation loop I organised around a single visit below'],
-   'caption': ['上：客户方需求文档里的 App 结构。下：我按粉丝一次回访整理的参与链路，每个节点对应一组 App 中保真线框。', 'Top: the app structure in the client’s requirements. Bottom: the participation loop I organised around one fan visit; each node maps to a set of mid-fidelity wireframes.']},
+   'caption': ['上：客户方需求文档里的 App 结构。下：我按粉丝一次回访整理的参与链路，每个节点对应 App 里的一组界面。', 'Top: the app structure in the client’s requirements. Bottom: the participation loop I organised around one fan visit; each node maps to a group of App screens.']},
   # 2026-11-27（卡 20261127-003 方案 A）：功能架构图（2024 年秋整理作品集时画的，只有 App）拿掉；图和导出设置留着没删
  ],
  # 2026-11-24（交接单 ⑧）：起草助手从第 11 节挪到 04（没有图，演示挂在 prototypes.py section_demo），原 4–10 键顺延为 5–11
  ('playbook', 3): [
-  # 2026-11-26（优化方案第 2 批第 5 条「两大三小」）：熔炉废案和完成的 UI 两张大图并排（'duo'，同高，各自整张显示），
-  # 原来五张一排的手机条收进下面的折叠「看全部 5 版」（'more'），点开前不加载。
-  # 2026-11-27（方案 A）：'before_demo'：两大并排排在合成原型那行折叠前面
-  # 2026-11-27 第 2 版（卡 20261127-004 打回，修改清单 D:\claudestudy\PlayBook改版修改清单-电脑端优先-给Claude.md）：图名改讲演变本身；'max'：整行最宽 660px（熔炉那张 780×2160 太高，03 节在 1440 宽占 4 屏多）
-  {'kind': 'duo', 'prov': 'mixed', 'project': 'playbook', 'before_demo': True, 'max': 660,
-   'label': ['合成界面的演变 · 从熔炉到配方列表', 'How the crafting screen evolved · from furnace to recipe list'],
-   'items': [('playbook/app-furnace-draft', ['废案 · 把材料拖进熔炉', 'Dropped · drag materials into a furnace']), ('playbook/team-inventory', ['完成的 UI · 团队', 'Completed UI · the team'])],
-   'caption': ['我先画了把材料拖进熔炉的版本，评审后改成配方列表和配方详情；最终视觉由团队完成。', 'I first drew a version where materials are dragged into a furnace, then moved to a recipe list and recipe detail after review. The final visual design was a team effort.'],
-   'more': {'summary': ['看全部 5 版', 'See all 5 versions'],
-    # 2026-11-16 第三批：加熔炉废案稿。它是 390×1080 的长屏，熔炉在最底部，不能裁成一屏高，放在 'whole'（整张显示），
-    # 第三项 1 是它在这一排里的位置：早期 UI 之后、配方列表之前。五张排一排。
-    'fig': {'kind': 'phones', 'prov': 'mixed', 'project': 'playbook', 'n': 5,
-     'label': ['', ''],
-     'items': [('playbook/early-ui', ['早期 UI · 另一位设计师', 'Early UI · another designer']), ('playbook/cauldron-list', ['配方列表 · 我的 UX', 'Recipe list · my UX']), ('playbook/app-craft-ready', ['配方详情 · 我的 UX', 'Recipe detail · my UX']), ('playbook/team-inventory', ['完成的 UI · 团队', 'Completed UI · the team'])],
-     'whole': [('playbook/app-furnace-draft', ['废案 · 把材料拖进熔炉', 'Dropped · drag materials into a furnace'], 1)],
-     'caption': ['', '']}}},
+  # 2026-11-29（卡 20261129-005，用户定「只放成品图」）：App 屏换成团队成品图（ui-*，Figma y00wJNpxhYZT2JMmOcXeEf「UI Pages」），不再放我的中保真线框
+  # 熔炉废案、早期 UI 和「看全部 5 版」折叠拿掉；合成三个状态的可点原型（prototypes.py）也撤了，流程代码和素材没删
+  {'kind': 'phones', 'prov': 'team', 'project': 'playbook', 'n': 4, 'before_demo': True,
+   'label': ['合成前，先看清代价', 'See the cost before crafting'],
+   'items': [('playbook/ui-craft-quick', ['会得到什么', 'What you will get']), ('playbook/ui-craft-confirm', ['会消耗什么', 'What you will consume'])],
+   'whole': [('playbook/ui-craft-zero', ['材料不足：按钮不可点', 'Not enough materials: button disabled'], 0), ('playbook/ui-craft-ready', ['材料齐了', 'Materials ready'], 1)],
+   'cap': {'playbook/ui-craft-zero': 390, 'playbook/ui-craft-ready': 390},
+   'caption': ['评审后，熔炉拖拽改成配方列表和配方详情；确认前先列出会得到和会消耗的物品。', 'After review, the furnace drag gave way to a recipe list and recipe detail; before confirming, the screen lists what you will get and what you will consume.']},
  ],
  # 2026-11-26（第 2 批第 2 条）：原「反馈与协作」模块（键 6）的图跟着决策块挪进 04 的第二段（cases.py 'then'）。
  # 'pins'：{图名: [(编号, x%, y%)]}，坐标按格子里看得见的那块算（整屏图是 390:844 那一屏，whole / partials 是整张图）；
  # 'notes'：每个编号一行说明，按编号顺序。
  ('playbook', '3b'): [
-  {'kind': 'phones', 'prov': 'original', 'project': 'playbook', 'n': 3,
+  # 2026-11-29（卡 20261129-005，用户定「只放成品图」）：App 屏换成团队成品图（ui-*，Figma y00wJNpxhYZT2JMmOcXeEf「UI Pages」），不再放我的中保真线框
+  # 第一屏是首页长图的上半截（ui-home-progress，从 ui-home-long@2x 裁 0–2048），整张显示（'whole'）
+  {'kind': 'phones', 'prov': 'team', 'project': 'playbook', 'n': 3,
    'label': ['反馈的分量 · 轻提示与领取弹窗', 'Weight of feedback · light cue vs claim dialog'],
-   'items': [('playbook/app-home', ['日常进度', 'Routine progress']), ('playbook/app-home-events-only', ['领取之后：每日任务离开首页', 'After claiming: daily tasks leave Home'])],
-   'partials': [('playbook/app-reward', ['重要奖励', 'A significant reward'])],
-   'cap': {'playbook/app-reward': 330},
-   'pins': {'playbook/app-home': [(1, 81.3, 21.6), (2, 71.8, 64.8)], 'playbook/app-reward': [(3, 20.4, 39.0)]},
-   'notes': [['小进度只在右上角显示 +N，不弹窗。', 'Minor progress shows as “+N” in the corner, with no dialog.'],
+   'whole': [('playbook/ui-home-progress', ['日常进度', 'Routine progress'], 0)],
+   'items': [('playbook/ui-home-daily-done-long', ['领取之后：每日任务离开首页', 'After claiming: daily tasks leave Home'])],
+   'partials': [('playbook/ui-home-popup', ['重要奖励', 'A significant reward'])],
+   'cap': {'playbook/ui-home-popup': 330},
+   'pins': {'playbook/ui-home-progress': [(1, 88.0, 36.2), (2, 58.0, 78.0)], 'playbook/ui-home-popup': [(3, 88.0, 85.0)]},
+   'notes': [['小进度只在右上角留一个小标记，点开才看细节，不弹窗。', 'Minor progress leaves a small marker in the corner; tap it for details. No dialog.'],
              ['每日任务自动判定完成，可以一键全部领取。', 'Daily tasks are detected automatically and can all be claimed at once.'],
              ['值得停下来的奖励，才用弹窗和一次明确的领取。', 'Only a reward worth pausing for gets a dialog and a deliberate claim.']],
    'caption': ['', '']},
  ],
  ('playbook', 4): [
-  {'kind': 'phones', 'prov': 'original', 'project': 'playbook', 'n': 4,
+  # 2026-11-29（卡 20261129-005，用户定「只放成品图」）：App 屏换成团队成品图（ui-*，Figma y00wJNpxhYZT2JMmOcXeEf「UI Pages」），不再放我的中保真线框
+  # 首页那屏已在 3b 出现，这里不再放
+  {'kind': 'phones', 'prov': 'team', 'project': 'playbook', 'n': 3,
    'label': ['创作者上下文与搜索', 'Creator context and search'],
-   'items': [('playbook/app-home', ['首页：上下文与进度', 'Home: context + progress']), ('playbook/app-inventory', ['背包：相关物品', 'Inventory: related items']), ('playbook/app-search', ['全局搜索：分类筛选', 'Global search: categories']), ('playbook/app-search-creators', ['搜索结果：创作者', 'Results: creators'])],
+   'items': [('playbook/ui-inventory', ['背包：关注的创作者和相关物品', 'Inventory: followed creators + related items']), ('playbook/ui-search-global', ['全局搜索：分类筛选', 'Global search: categories']), ('playbook/ui-search-creators', ['搜索结果：创作者', 'Results: creators'])],
    'caption': ['日常任务保留创作者上下文；评审后，搜索改为跨社区的全局入口。', 'Everyday tasks keep the creator context; after a product review, search became a global, cross-community entry point.']},
  ],
  # 2026-11-16 第三批：07 节加展示柜四个状态；新增 08「交易与交换」，原 08「交付与反思」顺延为 09
  # 2026-11-26（第 2 批）：原键 5–10 → 5 上下文、6 展示柜、7 交易、8 Remix、9 团队 UI（反馈那张挪到 '4b'）
  ('playbook', 5): [
-  # 「推荐选择」那张是 390×770，不是整屏，放在 'whole'（不套竖屏框，按原比例整张显示），第三项 1 是它在这一排里的位置
-  {'kind': 'phones', 'prov': 'original', 'project': 'playbook', 'n': 4,
-   'label': ['展示柜的四个状态', 'Four showcase states'],
-   'items': [('playbook/app-showcase-empty', ['未填充', 'Empty']), ('playbook/app-showcase-filled', ['已填充', 'Filled']), ('playbook/app-showcase-visitor', ['访客视角：共同关注的创作者', 'Visitor’s view: creators you both follow'])],
-   'whole': [('playbook/app-showcase-pick', ['推荐选择', 'Choosing'], 1)],
-   'pins': {'playbook/app-showcase-empty': [(1, 57.5, 35.2)], 'playbook/app-showcase-pick': [(2, 52.0, 43.8)], 'playbook/app-showcase-filled': [(3, 9.0, 39.7)]},
+  # 2026-11-29（卡 20261129-005，用户定「只放成品图」）：App 屏换成团队成品图（ui-*，Figma y00wJNpxhYZT2JMmOcXeEf「UI Pages」），不再放我的中保真线框
+  # 成品里没有「推荐选择」那一屏，四个状态改成三个
+  {'kind': 'phones', 'prov': 'team', 'project': 'playbook', 'n': 3,
+   'label': ['展示柜的三个状态', 'Three showcase states'],
+   'items': [('playbook/ui-profile-empty', ['未填充', 'Empty']), ('playbook/ui-profile-filled', ['已填充', 'Filled']), ('playbook/ui-profile-other', ['访客视角：共同关注的创作者', 'Visitor’s view: creators you both follow'])],
+   'pins': {'playbook/ui-profile-empty': [(1, 22.0, 60.5)], 'playbook/ui-profile-filled': [(2, 91.0, 47.0)]},
    'notes': [['空的时候，一键展示。', 'When it is empty, one tap shows items.'],
-             ['从背包里推荐珍贵物品。', 'Valuable items are recommended from the inventory.'],
              ['选好的物品摆上架子。', 'The chosen items go on the shelf.']],
    'caption': ['', '']},
  ],
  ('playbook', 6): [
-  # 交易市场和以物换物各四屏，1 倍图（390 宽），2 倍图以后再换。
-  # 七张 390×868 的屏只比竖屏框（390:844）高 3%，但底部正好是操作按钮（Refuse / Accept、List、Sure…），
-  # 套竖屏框会把按钮切掉一半，所以放在 'whole' 里整张显示；只有 390×1203 的社区首页照常裁成一屏高。
-  {'kind': 'phones', 'prov': 'wire', 'project': 'playbook', 'n': 4,
-   'label': ['交易市场 · 线框', 'Marketplace · wireframes'],
-   'items': [('playbook/app-market-home', ['社区首页：市场和以物换物的入口', 'Community home: entry to Market and Barter'])],
-   'whole': [('playbook/app-market-listings', ['物品行情：挂单列表', 'Item page: listings']), ('playbook/app-market-trend', ['价格走势与买卖盘', 'Price trend and order book']), ('playbook/app-market-buy-confirm', ['购买确认：数量、单价、应付总额', 'Purchase confirmation: quantity, price, total due'])],
-   'caption': ['', '']},     # 两条手机条共用下一条的图注
-  {'kind': 'phones', 'prov': 'wire', 'project': 'playbook', 'n': 4,
-   'label': ['以物换物 · 线框', 'Barter · wireframes'],
-   'items': [],
-   'whole': [('playbook/app-barter-market', ['换物市场：他有什么、他要什么', 'Barter market: what they have, what they want']), ('playbook/app-barter-request', ['发起交换', 'Posting a request']), ('playbook/app-barter-consume', ['确认要交出的物品', 'Confirm the items you will give up']), ('playbook/app-barter-received', ['收到的交换：接受或拒绝', 'A received request: accept or refuse'])],
-   'pins': {'playbook/app-barter-request': [(1, 89.0, 16.3), (2, 89.0, 58.0)]},
+  # 2026-11-29（卡 20261129-005，用户定「只放成品图」）：App 屏换成团队成品图（ui-*，Figma y00wJNpxhYZT2JMmOcXeEf「UI Pages」），不再放我的中保真线框
+  # 成品八屏都是 2 倍图；以物换物的两个钉按 ui-barter-1to1@2x 量的：蓝色 You's Item 栏头在 y≈25%，橙色 Tobie's Item 栏头在 y≈62%
+  {'kind': 'phones', 'prov': 'team', 'project': 'playbook', 'n': 4,
+   'label': ['交易市场', 'Marketplace'],
+   'items': [('playbook/ui-market-search', ['市场：物品和 24 小时热度', 'Market: items and 24-hour popularity']), ('playbook/ui-market-sell-orders', ['物品行情：挂单列表', 'Item page: listings']), ('playbook/ui-market-data', ['价格走势与买卖盘', 'Price trend and order book']), ('playbook/ui-market-sell', ['上架出售', 'Listing for sale'])],
+   'caption': ['', '']},
+  {'kind': 'phones', 'prov': 'team', 'project': 'playbook', 'n': 4,
+   'label': ['以物换物', 'Barter'],
+   'items': [('playbook/ui-barter-all', ['换物市场：他给什么、要什么', 'Barter market: what they give, what they want']), ('playbook/ui-barter-1to1', ['发起交换', 'Posting a request']), ('playbook/ui-barter-received', ['收到的交换：接受或忽略', 'A received request: accept or ignore']), ('playbook/ui-barter-done', ['交换完成：双方各得各失', 'Trade done: what each side gave and got'])],
+   'pins': {'playbook/ui-barter-1to1': [(1, 88.0, 25.0), (2, 88.0, 62.0)]},
    'notes': [['上栏：会失去的物品。', 'Top: the items you will lose.'], ['下栏：想得到的物品。', 'Bottom: the items you want.']],
-   'caption': ['交易市场和以物换物共约 27 屏线框，这里各放四屏。', 'The marketplace and barter flows run to about 27 wireframes; four of each are shown here.']},
+   'caption': ['', '']},
  ],
  # 2026-11-27（卡 20261127-003 方案 A）：新 04「转折」（sections 第 7 项）：App 活动详情 ↔ Studio 任务画布，两边的分段结构对得上。
  # 两张都是 2026-11-27 从 Figma 按 2 倍新导的（见 tools/prepare_assets.py、docs/sources.md）；只说分段，Studio 段间的 Rewards 和 App 的「最后领取」是不是一回事图上看不出，不写。
@@ -212,8 +206,9 @@ FIGURES = {
   # 上面一行 App 两屏（第 1 段进行中、第 2 段上锁）并排，每张最宽 270px；下面 Studio 任务画布满宽。放大按钮在图下面那行（stack 本来就这样），不压 SURE 和 Upload。
   {'kind': 'stack', 'prov': 'original', 'project': 'playbook',
    'label': ['同一场活动的两端 · App ↔ Studio', 'One campaign, two sides · App ↔ Studio'],
-   'items': [{'row': [('playbook/app-wire-mission-s1', ['App 活动详情 · 第 1 段进行中', 'App campaign detail · stage 1 in progress']),
-                      ('playbook/app-wire-mission-locked', ['App 活动详情 · 第 2 段上锁', 'App campaign detail · stage 2 locked'])], 'w': 270},
+   # 2026-11-29（卡 20261129-005）：App 两屏换成团队成品图
+   'items': [{'row': [('playbook/ui-mission-detail', ['App 活动详情 · 第 1 段进行中', 'App campaign detail · stage 1 in progress']),
+                      ('playbook/ui-mission-partial', ['App 活动详情 · 第 2 段上锁', 'App campaign detail · stage 2 locked'])], 'w': 270},
              ('playbook/studio-mission-nexus', ['Studio 任务画布 · 第 1 段 → 奖励 → 第 2 段', 'Studio mission canvas · stage 1 → rewards → stage 2'])],
    'caption': ['粉丝完成第 1 段才解锁第 2 段；创作者在画布上把每段要做的任务连起来。', 'Fans unlock stage 2 by finishing stage 1; on the canvas, the creator links the tasks each stage asks for.']},
  ],
@@ -251,10 +246,11 @@ FIGURES = {
    'caption': ['已联名的物品按合作的创作者分组，另有待审批和收到的申请两个页签。', 'Collaborated items grouped by partner creator, with tabs for pending approvals and incoming requests.']},
  ],
  ('playbook', 10): [
-  {'kind': 'phones', 'prov': 'team', 'project': 'playbook', 'n': 3,
-   'label': ['团队完成的 UI · 用于产品与投资沟通', 'Completed team UI · used in product and investor conversations'],
-   'items': [('playbook/team-home', ['首页', 'Home']), ('playbook/team-profile', ['个人主页', 'Profile']), ('playbook/team-mission', ['任务', 'Mission'])],
-   'caption': ['团队完成的视觉稿，基于我整理的流程与状态。', 'The team’s finished visual design, built on the flows and states I defined.']},
+  # 2026-11-29（卡 20261129-005，用户定「只放成品图」）：App 屏换成团队成品图（ui-*，Figma y00wJNpxhYZT2JMmOcXeEf「UI Pages」），不再放我的中保真线框
+  # 三张团队 UI 已在上文各节出现，这里换成团队的整条演示稿
+  {'kind': 'image', 'src': 'playbook/ui-demo-flow', 'prov': 'team', 'project': 'playbook', 'bg': '#000000',
+   'label': ['团队用于产品与投资沟通的演示稿', 'The team’s demo mockup for product and investor conversations'],
+   'caption': ['', '']},
  ],
  # ---------------- SMT ----------------
  # 2026-11-16（卡 20261116-014）：夜间版原稿导出的 8 张，1 倍，按原比例整张显示（kind 'image'，不进手机条）。

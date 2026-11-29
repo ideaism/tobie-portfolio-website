@@ -2098,7 +2098,7 @@ function liveset(root) {
 function reviewDemo(root) {
   const url = root.dataset.review, screen = root.querySelector('[data-screen]');
   const sizes = [...root.querySelectorAll('[data-size]')], reload = root.querySelector('[data-action="reset-frame"]');
-  let frame;
+  let frame, reloads = 0;
   // 审核中心 901px 以上才是电脑版。案例正文栏只有 ~870px，所以「电脑宽」按 1100px 渲染再缩小放进框里；手机宽和小屏原样
   const DESK = 1100;
   function fit() {
@@ -2119,7 +2119,13 @@ function reviewDemo(root) {
     if (want && poster.getAttribute('src') !== want) poster.setAttribute('src', want);
   }
   if (poster) { poster.dataset.posterWide = poster.getAttribute('src'); pickPoster(); }
-  if ('ResizeObserver' in window) new ResizeObserver(() => { pickPoster(); fit(); }).observe(screen);
+  // 2026-11-29：框宽过渡（.35s）每帧都会触发这里。原来在回调里同步 fit() 改 iframe 宽高，审核中心页面里自己的 ResizeObserver
+  // 就报「ResizeObserver loop completed with undelivered notifications.」（切回电脑宽每次 1 条，连点更多）。改成下一帧统一 fit 一次
+  let fitQueued = 0;
+  if ('ResizeObserver' in window) new ResizeObserver(() => {
+    pickPoster();
+    if (!fitQueued) fitQueued = requestAnimationFrame(() => { fitQueued = 0; fit(); });
+  }).observe(screen);
   function load() {
     if (!frame) {
       frame = document.createElement('iframe');
@@ -2132,8 +2138,14 @@ function reviewDemo(root) {
       fit();
       sizes.forEach(b => b.disabled = false);
       reload.disabled = false;
+      frame.src = url;
+      return;
     }
-    frame.src = url;
+    // 2026-11-29：iframe 已经开着时再设同一个地址（或只差 #/card/…），浏览器只在页面里跳锚点、不重新载入，
+    // 所以「重新载入」以前不会把演示里点过的卡还原（mock.js：刷新才回到 8 张初始卡）。加个 ?r=次数，让它真的重新载入
+    const u = new URL(url, location.href);
+    u.searchParams.set('r', ++reloads);
+    frame.src = u.pathname + u.search + u.hash;
   }
   root.querySelector('[data-action="load"]').addEventListener('click', () => { load(); frame.focus(); });
   sizes.forEach(b => b.addEventListener('click', () => {

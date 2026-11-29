@@ -625,7 +625,7 @@ PlayBook
 - 01 节两张飞书截图各有各的替代文字（`figures.py` 的 `'alts'`），图没换。
 - `VERSION` 换成 `20261130a`。详情见 `../05-agent-matrix/portfolio/handoff.md` 第 19 节；证据 `~/其他任务/claudestudy/evidence/2026-11-29-作品集-AgentMatrix-PM面试官清单/`。
 
-- 2026-11-30 补记（北京时间 06:21）：本人说「Deploy everything now」，上面 PlayBook 成品图（代码卡 20261130-003 已过）和 Agent Matrix 照 PM 面试官清单的修正（验收卡还没给本人看；部署时工作目录里还有那边没提交的 figures.py 钉位改动，一起发了）随 20261130a 版部署到 www.tobiefeng.com（EdgeOne，部署编号 dpvuitd6sl6w）。部署前 publish.sh check 通过、重建后 verify.py 通过；部署后中英首页、PlayBook、Agent Matrix 6 页线上和本机 dist 逐字节一样。portfolio-web 仓库仍未推送。
+- 2026-11-30 补记（北京时间 06:21）：本人说「Deploy everything now」，上面 PlayBook 成品图（代码卡 20261130-003 已过）和 Agent Matrix 照 PM 面试官清单的修正（验收卡还没给本人看；部署时工作目录里还有那边没提交的 figures.py 钉位改动，一起发了）随 20261130a 版部署到 www.tobiefeng.com（EdgeOne，部署编号 dpvuitd6sl6w）。部署前 publish.sh check 通过、重建后 verify.py 通过；部署后中英首页、PlayBook、Agent Matrix 6 页线上和本机 dist 逐字节一样。之后本人说推送，portfolio-web 已推到 c37c4f7（北京时间 2026-11-30 早上 7 点前）。
 
 ## 2026-11-30：Agent Matrix 照卡 20261130-004（本人选 A）改的 P1
 - 02 节「一张审核卡」从滑动窗换成解剖图。图还是 `agent-matrix/review-card` 原图，没重出、没重导；英文页用同一张中文卡图。五个圆点的位置写在 `figures.py` 那条的 `'anat'` 里（占卡图宽高的百分比：① 52.5/5.7，② 83.9/16.0，③ 32.8/59.3，④ 29.4/15.0，⑤ 91.5/31.0），①–④ 出处是 `~/其他任务/claudestudy/evidence/2026-11-29-作品集-AgentMatrix-PM面试官清单/P1-拍板/五问位置.md`，⑤ 照卡上写的挪进「你定了以后」框里。五行短注是审核卡必答的五个问题，和页面 02 节正文里的五问是同一组。

@@ -619,7 +619,7 @@ PlayBook
 - 证据：`~/其他任务/claudestudy/evidence/2026-11-29-作品集-PlayBook-App成品图/`。
 
 ## 2026-11-29：Agent Matrix 照 PM 面试官清单的修正（只在本机，没部署、没推送）
-- `agent-matrix/fig-trust`（中英）重出：数据照 `~/其他任务/claudestudy/ledger/trust.md` 2026-11-29 那版（上一版是 11-27 的）。`agent-matrix/fig-who-waits`（中英）重出：只换了图底一句话，六张卡的数据没变。生成脚本还是 `05-agent-matrix/portfolio/figures/src/build.mjs`，原图拷到 `sources/work/agent-matrix/` 和 `04-shared/网站原图/work/agent-matrix/`，`tools/prepare_assets.py` 只重导这四张。
+- `agent-matrix/fig-trust`（中英）重出：数据照 `~/其他任务/claudestudy/ledger/trust.md` 2026-11-29 那版（上一版图上标的是 2026-11-24）。`agent-matrix/fig-who-waits`（中英）重出：只换了图底一句话，六张卡的数据没变。生成脚本还是 `05-agent-matrix/portfolio/figures/src/build.mjs`，原图拷到 `sources/work/agent-matrix/` 和 `04-shared/网站原图/work/agent-matrix/`，`tools/prepare_assets.py` 只重导这四张。
 - `fig-who-waits` 的图名从「当时在等的六张卡」改成「做游戏时在等的六张卡」。上面 2026-11-17 那节写它是「封面（临时）」，那是当时的情况；封面早已换成 `agent-matrix/cover-robots`。
 - 正文四处卡数各加了统计范围（所有项目 / 作品集 / 头四天 / 11 月 18 日起），数字出处没变。批次图导语里的 2 张、5 张是 `sittings.json` 按 15 分钟、60 分钟间隔实算的中位数。
 - 01 节两张飞书截图各有各的替代文字（`figures.py` 的 `'alts'`），图没换。

@@ -38,7 +38,7 @@ def _site_email():
     return v
 
 EMAIL = _site_email()
-VERSION = '20261130a'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
+VERSION = '20261130b'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
 SITE = 'https://www.tobiefeng.com'       # 线上地址，必须带 www；canonical、分享卡片、站点地图都用它
 
 def t(zh, en, lang): return zh if lang == 'zh' else en
@@ -298,7 +298,7 @@ TRACKS = {
     'www': (['产品与体验设计', 'Product & experience design'],
             ['从创作者工具、证券软件，到走廊尽头那台共享冰箱。', 'in creator tools, securities software and the shared fridge down the hall.']),
     'ai': (['AI 产品经理', 'AI product manager'],
-           ['从十四个 AI agent 的协作、创作者工具，到证券软件和走廊尽头那台共享冰箱。', 'in a team of fourteen AI agents, creator tools, securities software and the shared fridge down the hall.']),
+           ['从给一组 AI agent 用的审核系统、创作者工具，到证券软件和走廊尽头那台共享冰箱。', 'in a review system for a team of AI agents, creator tools, securities software and the shared fridge down the hall.']),
     'ux': (['交互设计', 'Interaction design'],
            ['从创作者工具、走廊尽头那台共享冰箱，到证券软件。', 'in creator tools, the shared fridge down the hall and securities software.']),
     'fin': (['金融产品设计', 'Financial product design'],
@@ -506,6 +506,14 @@ def figure_html(f, lang):
         pad = ' style="padding:24px"' if f.get('pad') else ''
         width = ' style="max-width:560px"' if f.get('narrow') else ''
         src = f['src_en'] if lang == 'en' and f.get('src_en') else f['src']    # 图里有文字、中英文各导一张时，英文页取 src_en
+        if f.get('anat'):
+            # 'anat'（2026-11-30，Agent Matrix 02 节，卡 20261130-004 选 A）：解剖图。图在左（占 55%），图上钉编号，右边一栏每个编号一行短注；
+            # 窄屏短注排到图下面（styles.css .anat）。编号和短注沿用 pin_layer / pin_notes，指着一行短注，图上同号的圆点放大（site.js）。
+            a = f['anat']
+            name = escape(T(f['label'], lang))
+            return (f'<figure class="figure frame-block" data-pins>{label}<div class="anat"><div class="frame"{style}>'
+                    f'<button type="button" class="enlarge" data-enlarge{full} aria-label="{t("放大：", "Enlarge: ", lang)}{name}">{img(src, T(f["label"], lang))}{pin_layer(a["pins"])}</button></div>'
+                    f'{pin_notes(a["notes"], lang)}</div>{cap}</figure>')
         if f.get('scroll'):
             # 'scroll'（2026-11-17，PlayBook 09 节）：比 16:9 高的整页稿放进一个 16:9 的窗口，图按窗口宽度整张显示，
             # 超出的部分在窗口里上下滑动看（滚动只靠 CSS；site.js 只管滑到底以后把提示藏起来）。

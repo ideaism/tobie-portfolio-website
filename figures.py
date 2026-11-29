@@ -458,11 +458,18 @@ FIGURES = {
   {'kind': 'image', 'src': 'agent-matrix/fig-daily-cards-zh', 'src_en': 'agent-matrix/fig-daily-cards-en', 'prov': 'diagram', 'project': 'matrix', 'before_demo': True,
    'label': ['每天新来的卡', 'New cards each day'],
    'caption': ['柱子上的数是当天所有项目的卡，深色是作品集的。', 'The number above each bar counts every project that day; the dark part is the portfolio.']},
-  {'kind': 'image', 'src': 'agent-matrix/review-card', 'prov': 'original', 'project': 'matrix', 'scroll': True, 'before_demo': True,
-   'fixed': {'of': 2880, 'top': 100, 'left': 496, 'bottom': 228, 'fade': 72,
-             'sticky': [{'x': [1944, 2722], 'y': [530, 1638], 'at': 112}]},
+  # 2026-11-30（PM 面试官清单 P1-5，卡 20261130-004 本人选 A）：这张图不再放进滑动窗（它和紧接着的可运行原型长得一样）。
+  # 改成解剖图：整张卡缩小放左边，五个问题各钉一个编号，右边五行短注；窄屏短注排到图下面。
+  # 'anat'：{'pins': [(编号, x%, y%)]（按整张图算）, 'notes': 每个编号一行 [中, 英]}。编号放在各块标题字的右边，
+  # 原图上量的位置见 ~/其他任务/claudestudy/evidence/2026-11-29-作品集-AgentMatrix-PM面试官清单/P1-拍板/五问位置.md（x 往右多挪约 3.4%，不压标题字）；
+  # 5 号小样里放在框的右上角、分不清指哪个框，这里挪进「你定了以后」框里、标题右边。
+  # 以前滑动窗的写法（'scroll' 加 'fixed'：顶栏 100、左栏 496、底栏 228 渐隐 72、右栏贴顶 112）在 git 历史里，卡 20261126-005
+  {'kind': 'image', 'src': 'agent-matrix/review-card', 'prov': 'original', 'project': 'matrix', 'before_demo': True,
+   'anat': {'pins': [(1, 52.5, 5.7), (2, 83.9, 16.0), (3, 32.8, 59.3), (4, 29.4, 15.0), (5, 77.2, 32.3)],
+            'notes': [['要我做什么', 'What I am being asked to do'], ['为什么走到这一步', 'Why we are at this point'], ['看哪里', 'Where to look'],
+                      ['可以怎么选', 'What the options are'], ['定了以后会怎样', 'What happens once I decide']]},
    'label': ['一张审核卡', 'A review card'],
-   'caption': ['一张卡回答五个问题。这是示例卡，不是真实待办。', 'One card answers five questions. This is an example card, not a live item.']},
+   'caption': ['五个问题答满才能交，少一个提交时就被拒。这是示例卡，不是真实待办。', 'All five must be answered before a card can be raised; leave one out and the submission is rejected. This is an example card, not a live item.']},
  ],
  # 新 03：四组前后对照，每张从哪来见 docs/sources.md「2026-11-25：Agent Matrix 重讲（5 节）」
  # 2026-11-28（做法单 03节拆短，卡 20261126-009 选 A）：首页封面那组变成一个框里的前后对比（'compare'，'at_feature'：跟在原话下面）；

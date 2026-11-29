@@ -318,7 +318,7 @@ document.querySelectorAll('[data-compare]').forEach(box => {
         if (animate) list.querySelectorAll('.lp-b').forEach(b => { if (!had.has(b.dataset.id)) b.classList.add('is-enter'); });
       });
       rails.forEach(r => { r.hidden = state === 'start'; });
-      legendNew.hidden = state === 'start';
+      if (legendNew) legendNew.hidden = state === 'start';   // 2026-11-30: the 「● 新加的」 legend was removed (card 20261130-004); kept tolerant in case it comes back
       stations.forEach(st => {
         const empty = !st.querySelector('.lp-b');
         st.classList.toggle('is-empty', empty);

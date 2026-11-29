@@ -1145,7 +1145,9 @@ def loop(lang):
     i = 0 if lang == 'zh' else 1
     L = lambda k: LOOP_T[k][i]
     from figures import PROV
-    blocks = {b[0]: {'n': b[3][i], 'q': b[4][i], 'a': b[5][i], 'new': b[2], 'img': _loop_img(b[6])} for b in LOOP_BLOCKS}
+    # 2026-11-30（卡 20261130-004 选 A，推翻卡 20261127-009 的橙点）：「现在」这一档不再给后加的块画橙点，图例里的「● 新加的」也去掉。
+    # 外面的人不知道「新」是比哪天新，三个时间按钮已经讲了先后。LOOP_BLOCKS 第三项（是不是后加的）留着没删，这里一律当 False
+    blocks = {b[0]: {'n': b[3][i], 'q': b[4][i], 'a': b[5][i], 'new': False, 'img': _loop_img(b[6])} for b in LOOP_BLOCKS}
     blocks.update({p[0]: {'n': p[2][i], 'q': p[3][i], 'a': p[4][i], 'plus': True, 'img': _loop_img(p[5])} for p in LOOP_PLUS})
     now = {box: [b[0] for b in LOOP_BLOCKS if b[1] == box] for box in LOOP_BOXES}
     plus = {box: [p[0] for p in LOOP_PLUS if box in p[1]] for box in LOOP_BOXES}
@@ -1174,7 +1176,7 @@ def loop(lang):
   {rail('trust', 'bot')}
   <div class="lp-detail" data-detail aria-live="polite"></div>
  </div>
- <p class="lp-legend"><span class="lp-legend__new" data-legend-new><span class="lp-b__dot" aria-hidden="true"></span>{L('new')}</span><span>{L('hint')}</span></p>
+ <p class="lp-legend"><span>{L('hint')}</span></p>
 </div></div>
 <noscript><p class="frame-caption">{L('nojs')}</p></noscript>
 </div>

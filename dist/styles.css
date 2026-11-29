@@ -1608,6 +1608,11 @@ html[data-track="ai"] .trk[data-t="ai"],html[data-track="ux"] .trk[data-t="ux"],
 .pin-notes li:focus-visible{outline:2px solid var(--beak);outline-offset:3px}
 .pin-notes[hidden]{display:none}
 .proto__side .pin-notes{margin:0}
+/* anat (2026-11-30, Agent Matrix 02, card 20261130-004 option A): a picture on the left with numbered pins, one short line per number on the right;
+   on narrow screens the lines go under the picture */
+.anat{display:grid;grid-template-columns:55% minmax(0,1fr);gap:var(--s-6);align-items:start}
+.anat .pin-notes{margin:0}
+@media (max-width:640px){.anat{grid-template-columns:minmax(0,1fr);gap:0}.anat .pin-notes{margin-top:var(--s-4)}}
 @media (max-width:520px){.pin-layer .pin{width:20px;height:20px;font-size:10px}}
 @media (prefers-reduced-motion:reduce){.pin-layer .pin,.pin-layer .pin.is-active{transition:none;transform:translate(-50%,-50%)}}
 

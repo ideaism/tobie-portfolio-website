@@ -657,7 +657,7 @@ PlayBook
 照 `04-shared/作品集理解成本-新方案-2026-11-25.md` 的第 3 批（卡 20261126-005 通过）。Agent Matrix 不在这批。`VERSION` 是 `20261130d`。全文中英一起改。
 
 - 新导出的图都从已有原图裁，只裁，不缩放、不改色、不改字，裁切框写在 `tools/prepare_assets.py` 的 `CROP`：
-  - 冰箱 `cut-personas`（`sub-L04-personas.png`）、`cut-curves`（`sub-L08-curves.png`）、`cut-failures`（`sub-L09-failures.png`，原稿右边那张卡本来就切掉一点）、`cut-rounds`（`sub-L16-rounds.png`）、`cut-owner`（`3d-other-on-my-shelf.png` 底部物品卡）、`cut-unknown`（`3d-unknown.png` 底部物品卡）。
+  - （第 1 版，冰箱这几张已被下面第 2 版换掉：`cut-personas`、`cut-failures`、`cut-rounds` 删了，`cut-curves` 重导）冰箱 `cut-personas`（`sub-L04-personas.png`）、`cut-curves`（`sub-L08-curves.png`）、`cut-failures`（`sub-L09-failures.png`，原稿右边那张卡本来就切掉一点）、`cut-rounds`（`sub-L16-rounds.png`）、`cut-owner`（`3d-other-on-my-shelf.png` 底部物品卡）、`cut-unknown`（`3d-unknown.png` 底部物品卡）。
   - 兴业 SMT `order-collateral`、`order-sell-repay`、`order-buy-return`（`night-credit-order-panel-683-24828.png`，13 态里三态）、`level-5v`、`level-5h`、`level-10v`（`night-level-variants-517-54278.png`，8 态里三态）。
 - 图名写明「截局部」，原页整张收在图下面的折叠里。
 - 首页「数据可视化」卡：`tools/compose_quantified.py` 从 `sources/work/explore/quantified.webp`（1600×900，私有备份 `04-shared/网站原图/work/explore/`）取出大头像和 27 个小人，原尺寸重排成 1200×800，一个不少，图里的英文小字和标题不带进来。出 `dist/assets/quantified-card.webp`；旧的 `dist/assets/quantified.webp` 删了，`.legacy--contain` 也删了。
@@ -668,3 +668,10 @@ PlayBook
 - 中文编号说明是照原页写的短句，没有新增事实。产品界面、数字都没改。
 - 检查：`tools/publish.sh check` 通过（42 个单元测试、verify.py、12 页走查 error 0 warn 0）；`check_figures.py` error 0 warn 0。`check_figures.py` 加了 `'fold'` 的展开。
 - 证据：`04-shared/qa/walkthrough/2026-11-30-理解成本优化-第3批/`（无头 Chrome，中英 × 1440 / 390）。没测：真手机、读屏软件、慢网。
+- **第 2 版（卡 20261201-008 打回，图上圈了 4 处，都在冰箱）**，`VERSION` 是 `20261201a`，只在本机：
+  - 01 画像：`persona-a` 到 `persona-d` 从 `sub-L04-personas.png` 各裁一个人像（440×444），只裁；名字和一句话用网页文字。
+  - 01 曲线：`cut-curves` 从 `sub-L08-curves.png` 裁，页底的浅色换成白（`whiten_chart`），四周补白到 1935×900。线、点、英文标签没动。
+  - 03 失灵：不放截图，三张文字卡。05 后三轮：`round-3`、`round-4a`、`round-4b` 从 `sub-L16-rounds.png` 裁（594×394），`round-4b` 的米色底从边缘往里换成白（`whiten_edge`），企鹅没动。
+  - 06 物品卡：手机条的截局部切圆角（`'round': 60`），去掉四角黑边。
+  - 图名去掉「截局部」，原稿整页仍在折叠里。检查同上一套重跑：`publish.sh check` 通过（54 个单元测试）、折叠 56 / 56、`check_figures.py` error 0 warn 0。
+- 青桔 5 处错字（卡 20261201-006 选 A）：改好的图在证据文件夹 `青桔错字/`，**没换进网站**，等对比卡。

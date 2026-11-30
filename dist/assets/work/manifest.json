@@ -79,6 +79,14 @@
   2880,
   1400
  ],
+ "agent-matrix/cover-flow-en": [
+  2400,
+  1575
+ ],
+ "agent-matrix/cover-flow-zh": [
+  2400,
+  1575
+ ],
  "agent-matrix/cover-robots": [
   2400,
   1576
@@ -254,6 +262,14 @@
  "fridge/3d-weekly-pass": [
   221,
   449
+ ],
+ "fridge/cover-kitchen-en": [
+  2400,
+  1575
+ ],
+ "fridge/cover-kitchen-zh": [
+  2400,
+  1575
  ],
  "fridge/penguin-add": [
   240,
@@ -886,6 +902,14 @@
  "qingju/cover": [
   1920,
   1080
+ ],
+ "qingju/cover-grid-en": [
+  2400,
+  1575
+ ],
+ "qingju/cover-grid-zh": [
+  2400,
+  1575
  ],
  "qingju/field": [
   1920,

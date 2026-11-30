@@ -480,7 +480,9 @@ FIGURES = {
    'before': ('agent-matrix/ba-covers-before-w', 'agent-matrix/ba-covers-before-en-w'),
    'after': ('agent-matrix/ba-covers-after-w', 'agent-matrix/ba-covers-after-en-w'),
    'tags': [['改之前', 'Before'], ['改之后', 'After']],
-   'caption': ['PlayBook 的摆法留着，另外三张各换一种。', 'PlayBook keeps its layout; the other three each get their own.']},
+   # 2026-11-30（卡 20261130-007 选 A）：冰箱、青桔两张封面换了，「改之后」这张照现在的本机首页重截（截法拼法和 11-25 一样），图注补一句说明。
+   # 11-18 那版的原图留着：sources/work/agent-matrix/ba-covers-after-1118.png、ba-covers-after-en-1118.png
+   'caption': ['PlayBook 的摆法留着，另外三张各换一种。图里是现在的首页：冰箱和青桔两张在 11 月底又重做过一轮。', 'PlayBook keeps its layout; the other three each get their own. The picture shows the home page as it is now: the Fridge and Qingju covers were redone once more at the end of November.']},
  ],
  ('agent-matrix', '3-playbook'): [
   {'kind': 'duo', 'prov': 'original', 'project': 'matrix', 'label': ['', ''],

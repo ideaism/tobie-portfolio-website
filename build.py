@@ -165,7 +165,8 @@ PROJECTS = [
   'summary': CASES['agent-matrix']['deck'],
   'chips': [['问题定义', '协作流程', '复盘'], ['Problem framing', 'Workflow design', 'Retrospective']],
   # 2026-11-25 封面换成四个机器人连到审核中心（卡 20261125-007 选 A），标签跟着换
-  'label': ['Agent Matrix · 四个模型连到审核中心', 'Agent Matrix · four models wired into the review center'], 'prov': 'cover-ill'},
+  # 2026-11-30 封面换成 AM-2b（卡 20261130-007 选 A）：没有生成的插画了，来源标签从 cover-ill 换回 original（不显示）
+  'label': ['Agent Matrix · 四个模型交卡，一个人拍板', 'Agent Matrix · four models raise cards, one person decides'], 'prov': 'original'},
  {'slug': 'qingju', 'project': 'qingju', 'name': 'Qingju · 青桔', 'year': '2021',
   'type': ['青桔（滴滴）商业委托 · 训练营结项', 'Commercial brief from Qingju (DiDi) · Programme capstone'],
   'title': ['让成长体系，回到骑行本身。', 'Make growth part of the ride.'],
@@ -189,7 +190,7 @@ PROJECTS = [
   'title': ['共享一台冰箱，也共享清晰的边界。', 'Make shared care easier to negotiate.'],
   'summary': ['五场习惯访谈，把“全量库存”转向更轻的共享协调：看见物品，了解归属，再决定能做什么。附可运行的原型。', 'Five habit interviews turned a full-inventory idea into lighter coordination: see the item, understand ownership, then decide what you may do. Comes with a working prototype.'],
   'chips': [['质性研究', 'NFC 入口', '功能原型'], ['Qualitative research', 'NFC touchpoints', 'Working prototype']],
-  'label': ['The Commons Fridge · 原型首页', 'The Commons Fridge · prototype home'], 'prov': 'cover-ill'},
+  'label': ['The Commons Fridge · 黏土厨房与 3D 小样', 'The Commons Fridge · clay kitchen and the 3D prototype'], 'prov': 'cover-ill'},   # 2026-11-30 封面换成 CF-1（卡 20261130-007）
 ]
 
 # 首页「精选作品」和案例页底部「下一个项目」的先后顺序。改顺序只改这一行。
@@ -205,13 +206,11 @@ def collage(slug, lang):
         # 2026-11-18（卡 20261118-013 第 3 版选 A = Q1）：生成的公园骑行地图铺底，上面正着立两屏真界面，看得清；
         # 本人另外要求加上单车和藏宝图宝箱（从生成的黏土图里抠出来，tools/cut_gen_clay.py）。
         # 地图、单车、宝箱是 Figma AI 生成的装饰，不是项目成果；两屏界面是团队高保真原图，只缩放、转一点角度。
-        return ('<div class="collage collage--ill" style="--bg:#BFE8CF">'
-                + img('gen/qj-map', t('插画：公园里的骑行地图，虚线路线上放着宝箱', 'Illustration: a park cycling map with chests along a dotted route', lang), 'cover-bg')
-                + '<span class="cover-veil" aria-hidden="true"></span>'
-                + img('gen/qj-bike-chest', t('插画：一辆青绿色单车、一箱金币和一张藏宝图', 'Illustration: a teal bike, a chest of coins and a treasure map', lang), 'cover-deco').replace('<img', '<img style="left:2cqw;bottom:2.5cqw;width:40cqw"')
-                + img('qingju/hifi-phone-map', t('高保真：寻宝地图，地图上散落着不同等级的宝箱', 'High fidelity: the treasure map, with chests of different tiers on the map', lang), 'cover-phone').replace('<img', '<img style="right:29cqw;top:5cqw;width:22cqw;--r:-3deg"')
-                + img('qingju/hifi-phone-discussion', t('高保真：路线讨论圈', 'High fidelity: route discussion', lang), 'cover-phone').replace('<img', '<img style="right:5cqw;top:8cqw;width:22cqw;--r:3deg"')
-                + '</div>')
+        # 2026-11-30（卡 20261130-007 选 A = QJ-1）：换成分格拼贴，整张从 Figma 稿导出。左格是同一张生成地图铺底、上面正着立寻宝地图那屏；
+        # 右上是路线讨论圈那屏和三只宝箱（宝库原图 qingju/team-vault 里裁的圆）；右下是同一张生成的单车和宝箱。界面只裁切缩放，不改色。
+        return flat_cover(f'qingju/cover-grid-{lang}', '#E4F3EA',
+                          t('封面拼贴：左边是公园骑行地图插画，上面立着寻宝地图的手机界面；右上是路线讨论圈界面和三只不同等级的宝箱；右下是一辆青绿色单车、一箱金币和一张藏宝图的插画',
+                            'Cover collage: on the left, the treasure-map phone screen over an illustrated park cycling map; top right, the route discussion screen with three tiers of treasure chest; bottom right, an illustration of a teal bike, a chest of coins and a treasure map', lang))
     if slug == 'playbook':
         # 2026-11-17（本人定，卡 20261117-020 选 A）：深色舞台，一叠真实界面斜着往后排开，鼠标移上去散开一点。
         # 界面只斜放，不改颜色和内容。Studio 活动页是本人做的，三屏 App 是团队的成品。
@@ -244,29 +243,34 @@ def collage(slug, lang):
         # 2026-11-18（卡 20261118-013 第 3 版选 A = F1）：生成的插画铺底（贴满冰箱贴的冰箱门，一只手拿手机碰门上的小贴片），
         # 左边立一屏原型首页；本人另外要求加一只小企鹅（项目里的企鹅原图，当贴纸）。
         # 插画是 Figma AI 生成的装饰，不是项目成果；原型界面和企鹅是原图，只缩放、转一点角度。
-        chips = ''.join(f'<span class="cover-chip">{c}</span>' for c in
-                        (['硕士毕业设计', 'NFC 入口'] if lang == 'zh' else ['MA final project', 'NFC touchpoints']))
-        return ('<div class="collage collage--ill collage--door" style="--bg:#F3E7D1">'
-                + img('gen/cf-door', t('插画：贴满冰箱贴的共享冰箱门，一只手拿手机碰门上的小贴片', 'Illustration: a shared fridge door covered in magnets, a hand tapping a sticker with a phone', lang), 'cover-bg').replace('<img', '<img style="object-position:100% 50%"')
-                + f'<div class="cover-chips" aria-hidden="true">{chips}</div>'
-                + img('fridge/3d-home', t('Commons Fridge 3D 小样首页', 'Commons Fridge 3D prototype home', lang), 'cover-phone').replace('<img', '<img style="left:9cqw;top:12cqw;width:21cqw;--r:-4deg"')
-                # 2026-11-24：手机里换成 3D 小样首页后，画面角上已经有严肃那只企鹅；原来叠在手机右下的开心企鹅贴纸（fridge/penguin-add）拿掉，一个画面只放一只
-                + '</div>')
+        # 2026-11-24：手机里换成 3D 小样首页后，画面角上已经有严肃那只企鹅；原来叠在手机右下的开心企鹅贴纸（fridge/penguin-add）拿掉，一个画面只放一只
+        # 2026-11-30（卡 20261130-007 选 A = CF-1）：换成「企鹅开冰箱」，整张从 Figma 稿导出。左边是 Codex 生成的黏土厨房（3D 小样的定妆图 k1-a，
+        # 严肃那只企鹅踩着小凳开冰箱）；右边深绿底上立一屏 3D 小样原图（fridge/3d-other-on-my-shelf，小满的果酱在我的层），旁边两件小样里的食物图（鸡蛋、奶酪）。
+        # 手机界面角上还有小样自带的小企鹅，本人在卡上选 A 时同意留着。界面只缩放，不改色。两枚标签画在图里，中英各一张。
+        return flat_cover(f'fridge/cover-kitchen-{lang}', '#2D4B39',
+                          t('封面：左边是黏土风格的厨房插画，一只企鹅踩着小凳打开塞满食物的共享冰箱；右边手机上是 3D 小样的画面，小满的果酱放在我的层，底下的卡片写着放了 4 天',
+                            'Cover: on the left, a clay-style kitchen illustration with a penguin on a stool opening a shared fridge full of food; on the right, a phone showing the 3D prototype — Xiaoman’s jam on my shelf, with a card saying it has been there 4 days', lang))
     return ''
 
-def matrix_cover(lang):
-    """Agent Matrix 封面（2026-11-25，卡 20261125-007 第 4 版本人选 A）：Codex 生成的底图（四个机器人分在左右两边），
-    中间一台正放的笔记本，屏幕里是审核中心示例页（按封面上的大小直接渲染，不裁不压）；名字标签是合成时加的。
-    审核中心只有中文界面，中英文页用同一张。合成页：05-agent-matrix/portfolio/figures/gen/compose-小样v4.html"""
-    name = 'agent-matrix/cover-robots'
+def flat_cover(name, bg, alt):
+    """整张封面是一张图（2026-11-30，卡 20261130-007）：Figma 稿按 1600×1050 的比例导出，和 .collage 的 16/10.5 一样，铺满不裁。"""
     w, h = MANIFEST[name]
-    return (f'<div class="collage" style="--bg:#F2EFE9;aspect-ratio:{w}/{h}">'
-            + img(name, t('插画：Claude、Gemini、Codex、DeepSeek 四个机器人分在两边，各拉一根线连到中间笔记本上的审核中心页面',
-                          'Illustration: four robots — Claude, Gemini, Codex and DeepSeek — on either side, each wired to the review center open on a laptop in the middle', lang)).replace('<img', '<img style="left:0;top:0;width:100%;border-radius:0;box-shadow:none"')
+    return (f'<div class="collage" style="--bg:{bg};aspect-ratio:{w}/{h}">'
+            + img(name, alt).replace('<img', '<img style="left:0;top:0;width:100%;border-radius:0;box-shadow:none"')
             + '</div>')
 
+def matrix_cover(lang):
+    """Agent Matrix 封面（2026-11-30，卡 20261130-007 本人选 A = AM-2b「四路汇成一张卡 · 浅色版」）：整张从 Figma 稿导出。
+    左边四个模型的名字各连一条线、线上各有一张在路上的小卡，汇到中间手机里的审核中心示例页（原图 agent-matrix/review-demo-poster-phone，
+    只缩放）；手机上「通过」那颗按钮再连到右边本人的头像，下面写「一个人拍板」。没有生成的插画，没有官方模型 logo。
+    审核中心只有中文界面，中英文页的手机里都是中文；两枚小标（通过 / 一个人拍板）画在图里，所以中英各一张。
+    11-25 那张四个机器人的（cover-robots，卡 20261125-007）换下来了，文件没删。"""
+    return flat_cover(f'agent-matrix/cover-flow-{lang}', '#F1F3F8',
+                      t('示意图：Claude、Gemini、Codex、DeepSeek 四个模型各交一张卡，汇到中间手机上的审核中心页面；页面上的「通过」连到右边一个人的头像，下面写着“一个人拍板”',
+                        'Diagram: four models — Claude, Gemini, Codex and DeepSeek — each send a card to the review center open on a phone in the middle; its Approve button is wired to one person on the right, labelled “One person decides”', lang))
+
 def cover(slug, lang):
-    """首页卡片和案例页顶部的封面入口。Agent Matrix 的临时封面单独写在 matrix_cover()，其余四张走 collage()。"""
+    """首页卡片和案例页顶部的封面入口。Agent Matrix 单独写在 matrix_cover()，其余四张走 collage()。"""
     return matrix_cover(lang) if slug == 'agent-matrix' else collage(slug, lang)
 
 def has_try(slug):
@@ -413,11 +417,11 @@ def home(lang):
 
 # ------------------------------------------------------------------ case
 CASE_HERO = {
-    'agent-matrix': ('cover-ill', ['Agent Matrix · 四个模型连到审核中心', 'Agent Matrix · four models wired into the review center']),
+    'agent-matrix': ('original', ['Agent Matrix · 四个模型交卡，一个人拍板', 'Agent Matrix · four models raise cards, one person decides']),   # 2026-11-30 和 PROJECTS 一起换（卡 20261130-007）
     'qingju': ('cover-ill', ['青桔 · 寻宝地图与路线讨论圈 · 2021', 'Qingju · treasure map and route discussion · 2021']),
     'playbook': ('original', ['PlayBook · Studio 活动页 + App 首页与任务页', 'PlayBook · Studio campaign page + App home and missions']),
     'smt': ('cover-gen', ['兴业 SMT · 项目卡', 'Industrial Securities SMT · project card']),
-    'commons-fridge': ('cover-ill', ['The Commons Fridge · 原型首页', 'The Commons Fridge · prototype home']),
+    'commons-fridge': ('cover-ill', ['The Commons Fridge · 黏土厨房与 3D 小样', 'The Commons Fridge · clay kitchen and the 3D prototype']),
 }
 
 BRIEF_LABELS = [['问题', 'Problem'], ['我的关键决定', 'Key decisions'], ['结果', 'Outcome']]   # 案例开头三行摘要（2026-11-16）

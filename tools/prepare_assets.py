@@ -275,6 +275,15 @@ JOBS = {
     # 2026-11-25（卡 20261125-007 第 4 版选 A）：首页和案例页封面。Codex 生成的底图 + 审核中心示例页（按封面上的大小直接渲染）+ 四个名字标签，
     # 合成页在 05-agent-matrix/portfolio/figures/gen/compose-小样v4.html；2400 宽原图，不缩放
     'agent-matrix/cover-robots': (SRC / 'work' / 'agent-matrix' / 'cover-robots.png', 2400, 86),
+    # 2026-11-30（卡 20261130-007 选 A）：三张封面换成 Figma 稿整张导出（文件 uxgTEGzAj6ERQgUn0Pthok「02 封面稿」页的「导出用」副本，
+    # 1600×1050 的稿等比放大 1.5 倍导出，2400×1575，不再缩）。图上的小标是画在图里的，所以中英各一张。每张里用了哪些原图见 docs/sources.md。
+    # 上面的 cover-robots 和 gen/cf-door、gen/qj-map、gen/qj-bike-chest 这次起页面不再直接用，文件留着没删。
+    'agent-matrix/cover-flow-zh': (SRC / 'work' / 'agent-matrix' / 'cover-flow-zh.png', 2400, 86),
+    'agent-matrix/cover-flow-en': (SRC / 'work' / 'agent-matrix' / 'cover-flow-en.png', 2400, 86),
+    'fridge/cover-kitchen-zh': (SRC / 'work' / 'fridge' / 'cover-kitchen-zh.png', 2400, 86),
+    'fridge/cover-kitchen-en': (SRC / 'work' / 'fridge' / 'cover-kitchen-en.png', 2400, 86),
+    'qingju/cover-grid-zh': (SRC / 'work' / 'qingju' / 'cover-grid-zh.png', 2400, 86),
+    'qingju/cover-grid-en': (SRC / 'work' / 'qingju' / 'cover-grid-en.png', 2400, 86),
     # 2026-11-21（交接单第 9 节）：审核中心小原型的截图，1440 宽 2 倍图。03 节一张整卡、07 节原型载入前的封面
     'agent-matrix/review-card': (SRC / 'work' / 'agent-matrix' / 'review-card.png', 2880, 86),
     'agent-matrix/review-demo-poster': (SRC / 'work' / 'agent-matrix' / 'review-demo-poster.png', 2000, 86),

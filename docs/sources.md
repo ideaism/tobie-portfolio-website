@@ -632,3 +632,20 @@ PlayBook
 - 6 处文案的数字都是页面上原来就有的：181 张、中位 38 分钟（02 节）；另一个模型先查、每 5 张抽 1 张（「怎么搭的」图里「AI 初审」「交之前 Codex 先查」两块的原文）；改网页、写小工具两类放手（`ledger/trust.md` 2026-11-29）。逐条出处见同一目录 `P1-拍板/文案草稿-中英对照.md`。
 - 「怎么搭的」图切到「现在」不再标橙点和「新加的」图例（推翻卡 20261127-009 选 A）；首页 AI 产品经理那一版标题下那句换了（推翻卡 20261118-022 那句）。
 - `VERSION` `20261130b`。上面那条部署补记写的「20261130a 版」不对：06:21 那次部署传的是工作目录，这一节的改动已经在里面，线上是 `20261130b`（06:24 核对，线上四页和三个 js/css 与本机 dist 逐字节一样）。详情见 `../05-agent-matrix/portfolio/handoff.md` 第 19 节。
+
+## 2026-11-30：Agent Matrix、The Commons Fridge、青桔三张封面换成 Figma 稿（卡 20261130-007 本人选 A；只在本机，没部署、没推送）
+
+- 依据：卡 20261130-007 本人选 A，意见原话：「新页的项目就不换封面了，其他的更换封面就好了封面的更换也会影响到在 agent 那个项目中的一些描述，你把它对应进行修改就好了」。「新页」读成「兴业」（语音转文字），所以兴业 SMT 的封面没换；这个读法写在验收卡上请本人确认。PlayBook 这一轮本来就不换。
+- 三张稿在 Figma 文件 `uxgTEGzAj6ERQgUn0Pthok`（「作品集封面 第二轮 2026-11」）的「02 封面稿」页：AM-2b（`12:53`）、CF-1（`1:62`）、QJ-1（`1:76`），都是 1600×1050。导出用的是同一页右边的副本（去掉圆角，等比放大 1.5 倍，2400×1575，原稿没动）：中文 `18:2`、`18:78`、`18:91`，英文 `19:2`、`19:78`、`19:91`。英文副本只换了画在图上的小标（AM：Approved、One person decides；CF：MA final project、NFC touchpoints；QJ：Bike sharing、Growth system），英文 AM 的「Approved」沿连线往左下挪了一点，不和「One person decides」叠在一起。手机里的界面中英文是同一张（界面本来只有中文）。
+- 每张里用了什么：
+  - Agent Matrix（AM-2b）：手机里的页面 = `sources/work/agent-matrix/review-demo-poster-phone.png`（861×1949，本机审核中心示例的截图，只缩放）；头像 = 网站上已有的那张本人头像。网格底、四个模型名、连线、小卡片、「通过」「一个人拍板」都是在 Figma 里画的。没有生成的插画，没有用各家模型的官方标志。
+  - The Commons Fridge（CF-1）：左边的厨房 = `01-commons-fridge/3d-小样/定妆图/k1-a.png`（Codex 生成，1024×1536，出图记录在同目录 `codex-log/k1-a-*`）；右边手机里 = `sources/work/fridge/3d-other-on-my-shelf.png`（780×1688，3D 小样的截图，只缩放）；奶酪和鸡蛋 = `01-commons-fridge/3d-小样/试装/img/item-cheese.png`、`item-eggs.png`（Codex 生成）。手机截图里自带一只小企鹅，加上厨房里那只，一个画面两只；这一点卡上写明了，本人选 A 时没改。
+  - 青桔（QJ-1）：地图插画 = `sources/work/gen/qj-map.png`，单车和宝箱插画 = `sources/work/gen/qj-bike-chest.png`（都是 Figma AI 生成，11-18 那版封面就在用）；两台手机 = `sources/work/qingju/hifi-phone-map.png`（400×865）、`hifi-phone-discussion.png`（400×863），团队高保真原图，只缩放；三只宝箱从 `sources/work/qingju/team-vault-2021.png`（2000×1303）裁出来。
+  - 2400 宽的导出里，k1-a（1024 宽）和青桔两张 400 宽的手机图比原图大，有放大；页面上最宽显示 1200 px。
+- 进网站：`sources/work/agent-matrix/cover-flow-zh.png`、`cover-flow-en.png`，`sources/work/fridge/cover-kitchen-zh.png`、`cover-kitchen-en.png`，`sources/work/qingju/cover-grid-zh.png`、`cover-grid-en.png`（都是 2400×1575，私有备份 `04-shared/网站原图/work/`）；`tools/prepare_assets.py` 的 `JOBS` 加同名六条（最大宽 2400，质量 86，不缩）。`build.py` 新加 `flat_cover()`：封面框里只放这一张图，铺满不裁（图的比例和框一样）；`matrix_cover()`、`collage()` 的 commons-fridge 和 qingju 两支都改成调它。首页卡片和案例页开头共用。`dist/styles.css`、`site.js` 没改，`VERSION` 还是 `20261130b`。
+- 标签：Agent Matrix 从 `cover-ill` 改成 `original`（不显示来源小标签，因为这张里没有生成的插画了），说明改成「Agent Matrix · 四个模型交卡，一个人拍板」/ “Agent Matrix · four models raise cards, one person decides”。The Commons Fridge 仍是 `cover-ill`（「原始界面 + 生成插画」），说明改成「The Commons Fridge · 黏土厨房与 3D 小样」/ “The Commons Fridge · clay kitchen and the 3D prototype”。青桔的标签和说明没变。
+- 跟以前不一样的地方：冰箱、青桔封面上的手机原来是单独一层，鼠标移上去会抬一下；现在整张是一张图，没有这个效果了。
+- Agent Matrix 03 节「首页封面」那组前后对比：「改之后」照现在的本机首页重截（四个作品的封面框各截一张，1440 宽 2 倍，拼成 2×2，3192×2104，截法拼法和 11-25 一样，仍不含 Agent Matrix 的封面），中英各一张，覆盖 `sources/work/agent-matrix/ba-covers-after.png`、`ba-covers-after-en.png`，四个导出名（`ba-covers-after`、`-en`、`-w`、`-en-w`）重导。11-18 那版的原图留着：同目录 `ba-covers-after-1118.png`、`ba-covers-after-en-1118.png`。图注补了一句：「图里是现在的首页：冰箱和青桔两张在 11 月底又重做过一轮。」/ “The picture shows the home page as it is now: the Fridge and Qingju covers were redone once more at the end of November.” 这句是 agent 起草的，写在验收卡上请本人看。「改之前」那张和这一节的正文（打回三次、21 分钟、4 分钟）讲的是 11-17、11-18 那一轮，没动。
+- 没动：兴业 SMT、PlayBook 的封面；分享图（`share-zh.jpg` / `share-en.jpg`）；换下来的 `cover-robots`、`gen/cf-door` 等旧图和它们的导出，文件都留着没删。
+- 证据：`~/其他任务/claudestudy/evidence/2026-11-30-作品集-封面换上/`（中英文首页五张封面、三个案例页开头、03 节对比框，电脑 1440 和手机 390 各一套；`量到的数.json`：16 页都没有横向溢出，三张新封面都铺满框、都载入，控制台没有报错）。`tools/publish.sh check` 通过（42 个测试、verify.py、12 页走查 error 0 warn 0）；`check_figures.py` error 0 warn 0。
+- 提交：这些改动被这台电脑的自动同步收进了本机提交 `cc7b8d6`（2026-11-30 00:00 GMT），没推送。

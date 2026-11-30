@@ -297,7 +297,7 @@ class FigureTests(unittest.TestCase):
             for f in every_figure(figs):
                 self.assertIn(f['prov'], PROV, f'{slug}/{n}')
                 # 'stack' 的一项可以是 {'row': [...], 'w': …}（2026-11-27 v2），展开成里面的每张图
-                srcs = [f['src']] if 'src' in f else [i for it in f.get('items', []) for i in ([r[0] for r in it['row']] if isinstance(it, dict) else [it[0]])]
+                srcs = [f['src']] if 'src' in f else [it['src'] for it in f['items'] if it.get('src')] if f['kind'] == 'cards' else [i for it in f.get('items', []) for i in ([r[0] for r in it['row']] if isinstance(it, dict) else [it[0]])]
                 srcs += [f['src_en']] if 'src_en' in f else []        # 英文页另取的图
                 srcs += [i[0] for i in f.get('partials', [])]         # 不是整屏的局部图
                 srcs += [i[0] for i in f.get('whole', [])]            # 和手机一样宽、整张显示的图

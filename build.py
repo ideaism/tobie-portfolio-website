@@ -38,7 +38,7 @@ def _site_email():
     return v
 
 EMAIL = _site_email()
-VERSION = '20261130d'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
+VERSION = '20261201a'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
 SITE = 'https://www.tobiefeng.com'       # 线上地址，必须带 www；canonical、分享卡片、站点地图都用它
 
 def t(zh, en, lang): return zh if lang == 'zh' else en
@@ -569,6 +569,12 @@ def figure_html(f, lang):
         notes = pin_notes(f['notes'], lang) if f.get('notes') else ''
         return (f'<figure class="figure frame-block{" pins-dense" if len(f.get("pins") or []) > 5 else ""}"{" data-pins" if notes else ""}{width}>{label}<div class="frame"{style}><button type="button" class="enlarge" data-enlarge{full} aria-label="{t("放大：", "Enlarge: ", lang)}{escape(T(f["label"], lang) or cap_text)}"><div{pad}>'
                 f'{img(src, T(f["label"], lang) or cap_text)}</div>{pins}</button></div>{notes}{cap}</figure>' + more_html(f.get('more'), lang))   # 没有图名的图，用图注当 alt；'more'（2026-11-28）：单图下面也能挂一行折叠
+    if kind == 'cards':
+        # 'cards'（2026-12-01，冰箱 01 / 03 / 05 节，卡 20261201-008 批注）：几件并列的事各一张站内白卡：图（可以没有）、一句标题、一句说明。
+        # 'n' 桌面几列；窄屏有图两列、没图一列（styles.css .figcards）。'stand'：图底贴一条细线（半身人像站在线上，看不出截断）。图不放大。
+        cells = ''.join(f'<li class="figcard">{img(i["src"], T(i["title"], lang)) if i.get("src") else ""}<div class="figcard__text"><strong>{T(i["title"], lang)}</strong><p>{T(i["text"], lang)}</p></div></li>' for i in f['items'])
+        cls = ('' if any(i.get('src') for i in f['items']) else ' figcards--text') + (' figcards--stand' if f.get('stand') else '')
+        return f'<figure class="figure frame-block" data-component="Figure cards">{label}<ul class="figcards{cls}" style="--n:{f["n"]}">{cells}</ul>{cap}</figure>' + more_html(f.get('more'), lang)
     if kind == 'phones':
         # 一条手机条里有三种格子，都不放大（显示宽度不超过原图宽度，.claude/agents/walkthrough.md R1、R3）：
         #   'items'    整屏截图：套 390:844 竖屏框，长图只露一屏高，点开看全图。
@@ -578,13 +584,18 @@ def figure_html(f, lang):
         #              按原比例整张显示，顶对齐，带放大按钮。
         # 'partials' 和 'whole' 的条目可以带第三项：它在这一排里的位置（从 0 数）；不写就排在最后。
         # 'stack'：窄屏一列上下排（横图带编号，两列会挤得编号叠在一起）。
+        # 'round'：{图名: 原图里的圆角半径（像素）}，只给 partials：截下来的卡片四角是背景，按圆角切掉，投影跟着圆角走。
         # 'cap'：{图名: 显示宽度上限（CSS 像素）}，2 倍图用它把上限定在 1 倍宽度；不写就是导出图的宽度。
         # 'pins' / 'notes'（2026-11-26）：见 figures.py ('playbook', '4b') 上面的说明；没有这两个键的手机条一个字都不变
         cap_w = lambda src: f.get('cap', {}).get(src, MANIFEST[src][0])
         pins = f.get('pins', {})
         pl = lambda src: pin_layer(pins[src]) if src in pins else ''
         zoom = lambda lbl: f'<button type="button" class="enlarge" data-enlarge aria-label="{t("放大：", "Enlarge: ", lang)}{escape(T(lbl, lang))}">'
-        part = lambda src, lbl: f'<span class="pin-box">{img(src, T(lbl, lang))}{pl(src)}</span>' if src in pins else img(src, T(lbl, lang))
+        def rimg(src, lbl):
+            r, (w, h) = f.get('round', {}).get(src), MANIFEST[src]
+            html = img(src, T(lbl, lang))
+            return html.replace('<img ', f'<img style="border-radius:{r / w * 100:.2f}%/{r / h * 100:.2f}%" ', 1) if r else html
+        part = lambda src, lbl: f'<span class="pin-box">{img(src, T(lbl, lang))}{pl(src)}</span>' if src in pins else rimg(src, lbl)
         cells = [f'<figure>{zoom(lbl)}{img(src, T(lbl, lang), "screen")}{pl(src)}</button><figcaption>{T(lbl, lang)}</figcaption></figure>' for src, lbl in f['items']]
         extra = [(pos[0] if pos else len(f['items']) + 99, f'<figure class="partial" style="max-width:{cap_w(src)}px">{part(src, lbl)}<figcaption>{T(lbl, lang)}</figcaption></figure>') for src, lbl, *pos in f.get('partials', [])]
         extra += [(pos[0] if pos else len(f['items']) + 99, f'<figure class="whole" style="max-width:{cap_w(src)}px">{zoom(lbl)}{img(src, T(lbl, lang))}{pl(src)}</button><figcaption>{T(lbl, lang)}</figcaption></figure>') for src, lbl, *pos in f.get('whole', [])]

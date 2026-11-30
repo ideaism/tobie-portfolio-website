@@ -272,24 +272,12 @@
   1575
  ],
  "fridge/cut-curves": [
-  1865,
-  632
- ],
- "fridge/cut-failures": [
-  1883,
-  283
+  1935,
+  750
  ],
  "fridge/cut-owner": [
   780,
   355
- ],
- "fridge/cut-personas": [
-  1947,
-  494
- ],
- "fridge/cut-rounds": [
-  1947,
-  428
  ],
  "fridge/cut-unknown": [
   780,
@@ -319,6 +307,22 @@
   240,
   243
  ],
+ "fridge/persona-a": [
+  440,
+  444
+ ],
+ "fridge/persona-b": [
+  440,
+  444
+ ],
+ "fridge/persona-c": [
+  440,
+  444
+ ],
+ "fridge/persona-d": [
+  440,
+  444
+ ],
  "fridge/photo-fridge": [
   2000,
   1500
@@ -330,6 +334,18 @@
  "fridge/research": [
   2280,
   324
+ ],
+ "fridge/round-3": [
+  594,
+  394
+ ],
+ "fridge/round-4a": [
+  594,
+  394
+ ],
+ "fridge/round-4b": [
+  594,
+  394
  ],
  "fridge/sub-chain": [
   2000,

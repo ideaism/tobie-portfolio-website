@@ -1622,6 +1622,19 @@ html[data-track="ai"] .trk[data-t="ai"],html[data-track="ux"] .trk[data-t="ux"],
   .pins-dense .pin-layer .pin{width:13px;height:13px;font-size:8px;box-shadow:0 0 0 1px #fff}}   /* 一张图超过 5 个编号：窄屏缩小，不叠在一起（2026-11-30） */
 @media (prefers-reduced-motion:reduce){.pin-layer .pin,.pin-layer .pin.is-active{transition:none;transform:translate(-50%,-50%)}}
 
+/* figcards (2026-12-01, Commons Fridge 01 / 03 / 05, card 20261201-008): parallel items as the site's own white cards, picture on top if there is one */
+.figcards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:var(--gutter)}
+.figcard{background:var(--frame);border-radius:var(--r-card);box-shadow:inset 0 0 0 1px var(--rule);padding:var(--s-4) 1px 1px;min-width:0}
+.figcard img{display:block;width:100%;height:auto}
+.figcards:not(.figcards--stand) .figcard img{width:calc(100% - 2*var(--s-4));margin:0 auto}
+.figcards--stand .figcard img{border-bottom:1px solid var(--rule)}
+.figcard__text{padding:var(--s-4)}
+.figcards--text .figcard{padding:var(--s-2) 1px}
+.figcard__text strong{display:block;font-weight:700;line-height:1.45}
+.figcard__text p{margin-top:var(--s-1);font-size:var(--fs-small);line-height:1.55;color:var(--ink-2)}
+@media (max-width:640px){.figcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3)}.figcards--text{grid-template-columns:minmax(0,1fr)}
+  .figcard__text{padding:var(--s-3)}.figcards:not(.figcards--text):not(.figcards--stand){grid-template-columns:minmax(0,1fr)}}
+
 /* 图还没到时，图的位置是页面底色，不是图框的白（site.js 加 / 去 is-wait） */
 .case-body img.is-wait{background:var(--canvas)}
 /* nested figure with no name of its own (2026-11-26, 「看全部 5 版」): no lone project dot */

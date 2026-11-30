@@ -16,7 +16,7 @@ Output: dist/assets/work/<project>/*.webp and dist/assets/work/manifest.json
 """
 from pathlib import Path
 import json
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent                              # 简历作品集投递/
@@ -263,11 +263,11 @@ JOBS = {
     'fridge/sub-refusals': (SRC / 'work' / 'fridge' / 'sub-L15-refusals.png', 2000, 86),
     'fridge/sub-rounds': (SRC / 'work' / 'fridge' / 'sub-L16-rounds.png', 2000, 86),
     'fridge/sub-test-not-run': (SRC / 'work' / 'fridge' / 'sub-L19-test-not-run.png', 2000, 86),
-    # 2026-11-30 整站减负第 3 批：英文论文页各截一块当主图（CROP 里是裁切框），原页收进展开区；只裁不缩放、不改色
-    'fridge/cut-personas': (SRC / 'work' / 'fridge' / 'sub-L04-personas.png', 2000, 86),
-    'fridge/cut-curves': (SRC / 'work' / 'fridge' / 'sub-L08-curves.png', 2000, 88),
-    'fridge/cut-failures': (SRC / 'work' / 'fridge' / 'sub-L09-failures.png', 2000, 88),
-    'fridge/cut-rounds': (SRC / 'work' / 'fridge' / 'sub-L16-rounds.png', 2000, 86),
+    # 2026-11-30 整站减负第 3 批（第 2 版，卡 20261201-008 批注）：英文论文页里的人像、曲线、三轮企鹅各截一块。
+    # CROP 是裁切框（只取格子里面，不带原稿的米底、描边、色条）；曲线和第三轮的米底由 WHITEN 换成白，线条、人物不动
+    **{f'fridge/persona-{k}': (SRC / 'work' / 'fridge' / 'sub-L04-personas.png', 460, 90) for k in 'abcd'},
+    'fridge/cut-curves': (SRC / 'work' / 'fridge' / 'sub-L08-curves.png', 2000, 90),
+    **{f'fridge/round-{k}': (SRC / 'work' / 'fridge' / 'sub-L16-rounds.png', 620, 90) for k in ('3', '4a', '4b')},
     'fridge/cut-owner': (SRC / 'work' / 'fridge' / '3d-other-on-my-shelf.png', 780, 90),   # 06 节：3D 小样里两张物品卡，只截卡片
     'fridge/cut-unknown': (SRC / 'work' / 'fridge' / '3d-unknown.png', 780, 90),
     # 2026-11-24（交接单 6h）：02、04 节换成 3D 小样的画面，替掉上面 cf-home / cf-add / cf-house / cf-found 在正文里的位置。
@@ -419,10 +419,9 @@ CROP = {
     'agent-matrix/thumb-rc-lines': (318, 284, 1150, 804),
     'agent-matrix/thumb-rc-who': (318, 178, 651, 386),
     # 2026-11-30 整站减负第 3 批
-    'fridge/cut-personas': (38, 234, 1985, 728),       # 四张人像
-    'fridge/cut-curves': (120, 240, 1985, 872),        # 曲线和两条轴
-    'fridge/cut-failures': (38, 242, 1921, 525),       # 第一行三张卡；右边那张原稿就切掉一点
-    'fridge/cut-rounds': (38, 240, 1985, 668),         # 三轮三张图
+    **{f'fridge/persona-{k}': (x, 250, x + 440, 694) for k, x in zip('abcd', (58, 546, 1035, 1524))},   # 四张人像，格子里面
+    'fridge/cut-curves': (150, 240, 1965, 880),        # 曲线和两条轴，四周的白边在 WHITEN 里补
+    'fridge/round-3': (56, 258, 650, 652), 'fridge/round-4a': (714, 258, 1308, 652), 'fridge/round-4b': (1374, 261, 1964, 649),
     'fridge/cut-owner': (0, 1333, 780, 1688),          # 底部物品卡
     'fridge/cut-unknown': (0, 1112, 780, 1688),
     'smt/order-collateral': (20, 20, 364, 505),
@@ -434,11 +433,38 @@ CROP = {
 }
 
 
+def whiten_chart(im):
+    """米底的图表换成白底：离底色越近补得越多，线条本身的颜色不动；四周补白边，放大按钮不压图里的字。"""
+    bg = im.getpixel((3, im.height // 2))
+    out = []
+    for px in im.getdata():
+        k = max(0, 1 - sum(abs(c - b) for c, b in zip(px, bg)) / 120)
+        out.append(tuple(min(255, round(c + (255 - b) * k)) for c, b in zip(px, bg)))
+    im.putdata(out)
+    page = Image.new('RGB', (im.width + 120, im.height + 110), (255, 255, 255))
+    page.paste(im, (60, 40))
+    return page
+
+
+def whiten_edge(im):
+    """从四边往里把和底色一样的地方换成白（只换连到边上的底色，脸上的米色不动）。"""
+    for x in range(0, im.width, 4):
+        for y in (0, im.height - 1):
+            if sum(im.getpixel((x, y))) < 765:
+                ImageDraw.floodfill(im, (x, y), (255, 255, 255), thresh=30)
+    page = Image.new('RGB', (594, 394), (255, 255, 255))      # 和另外两轮一样大，三张卡的字对齐
+    page.paste(im, ((594 - im.width) // 2, (394 - im.height) // 2))
+    return page
+
+
+WHITEN = {'fridge/cut-curves': whiten_chart, 'fridge/round-4b': whiten_edge}
+
+
 def export(name, src, max_w, quality):
     im = Image.open(src)
     if name in CROP:
         im = im.crop(CROP[name])
-    im = im.convert('RGBA') if im.mode in ('RGBA', 'LA', 'P') else im.convert('RGB')
+    im = WHITEN[name](im.convert('RGB')) if name in WHITEN else im.convert('RGBA') if im.mode in ('RGBA', 'LA', 'P') else im.convert('RGB')
     if im.width > max_w:
         im = im.resize((max_w, round(im.height * max_w / im.width)), Image.LANCZOS)
     dest = OUT / f'{name}.webp'

@@ -398,22 +398,22 @@ FIGURES = {
  ],
  # ---------------- Commons Fridge ----------------
  # 2026-11-15 加：'fridge/sub-*' 八张取自最终提交稿（23 页横版 PDF）的原页，页码写在 label 里；来源见 docs/sources.md
- # 2026-11-30 整站减负第 3 批：英文论文页改成「截局部 + 编号 + 每个编号一行」，原页收进下面一行（全站这一页都照这个做法）
+ # 2026-11-30 整站减负第 3 批：英文论文页改成站内的卡片或白底图，原页收进下面一行
+ # 第 2 版（卡 20261201-008 批注）：不带原稿的米底和裁切痕迹
  ('commons-fridge', 1): [
-  {'kind': 'image', 'src': 'fridge/cut-personas', 'prov': 'submission', 'project': 'fridge', 'bg': '#F6F0E3',
-   'label': ['四个行为情境画像（截局部）', 'Four behavioural personas (detail)'],
-   'pins': [(1, 4.2, 13.5), (2, 28.8, 13.5), (3, 53.9, 13.5), (4, 79, 13.5)],
-   'notes': [['A 短周期自管：少买点、快点吃，不想要一张管所有事的清单', 'A, self-manager: buy little, eat soon; no list that runs everything'],
-             ['B 怕得罪人：宁愿自己清理，也不想在群里像在怪谁', 'B, negotiator: would rather clean up than sound like blaming someone in the group chat'],
-             ['C 照看公共空间：最后总是我收拾，只想坏之前有人说一声', 'C, keeper: always ends up tidying; just wants a word before things go off'],
-             ['D 守住边界：规则一开始没定，后来再提就像指责', 'D, defender: no rules at the start, so raising them later sounds like an accusation']],
+  {'kind': 'cards', 'prov': 'original', 'project': 'fridge', 'n': 4, 'stand': True,
+   'label': ['四种行为情境', 'Four behavioural situations'],
+   'items': [{'src': 'fridge/persona-a', 'title': ['A 短周期自管', 'A Self-manager'], 'text': ['少买点、快点吃，不想要一张管所有事的清单', 'Buy little, eat soon; no list that runs everything']},
+             {'src': 'fridge/persona-b', 'title': ['B 怕得罪人', 'B Negotiator'], 'text': ['宁愿自己清理，也不想在群里像在怪谁', 'Would rather clean up than sound like blaming someone in the group chat']},
+             {'src': 'fridge/persona-c', 'title': ['C 照看公共空间', 'C Keeper'], 'text': ['最后总是我收拾，只想坏之前有人说一声', 'Always ends up tidying; just wants a word before things go off']},
+             {'src': 'fridge/persona-d', 'title': ['D 守住边界', 'D Defender'], 'text': ['规则一开始没定，后来再提就像指责', 'No rules at the start, so raising them later sounds like an accusation']}],
    'caption': ['说的是情境，不是人格：同一个人会在它们之间移动。人像是示意插画。', 'These are situations, not personality types: the same person moves between them. The portraits are illustrations.'],
    'more': {'summary': ['看原稿整页', 'See the full page'], 'fig':
     {'kind': 'image', 'src': 'fridge/sub-personas', 'prov': 'submission', 'project': 'fridge', 'bg': '#F6F0E3',
      'label': ['四个行为情境画像 · 原稿', 'Four behavioural personas · original page'], 'caption': ['', '']}}},
-  {'kind': 'image', 'src': 'fridge/cut-curves', 'prov': 'submission', 'project': 'fridge', 'bg': '#F6F0E3',
-   'label': ['四条情绪曲线（截局部）', 'Four emotional curves (detail)'],
-   'pins': [(1, 54.4, 81), (2, 79, 37.5), (3, 79, 83.5)],
+  {'kind': 'image', 'src': 'fridge/cut-curves', 'prov': 'original', 'project': 'fridge',
+   'label': ['四条情绪曲线', 'Four emotional curves'],
+   'pins': [(1, 54, 73.6), (2, 85.6, 24.7), (3, 77.7, 75.7)],
    'notes': [['S4，出了问题、得有人开口：除了 A，其余三条都落到自己的最低点', 'S4, something is wrong and someone has to speak up: every curve but A hits its lowest point'],
              ['B 回升得最高', 'B recovers the furthest'],
              ['D 一直没有回升', 'D never recovers']],
@@ -444,12 +444,11 @@ FIGURES = {
    'caption': ['不再要求完整库存，只在放入、查看处理、买菜前这几个时刻帮忙。', 'No complete inventory: help only when putting in, checking, and before shopping.']},
  ],
  ('commons-fridge', 3): [
-  {'kind': 'image', 'src': 'fridge/cut-failures', 'prov': 'submission', 'project': 'fridge', 'bg': '#F6F0E3',
-   'label': ['九种失灵方式里的前三种（截局部）', 'Three of the nine failures (detail)'],
-   'pins': [(1, 31.3, 22), (2, 66.2, 22), (3, 96.6, 22)],
-   'notes': [['开封的东西被忘掉 → 到了计划的时候提醒，卡上写放了几天', 'Opened food is forgotten → it surfaces as its plan comes due, and the card says how many days it has been in'],
-             ['同样的包装没主人，占着好几个月 → 「发现东西」入口，归属锁成未知，留 48 小时', 'Identical packs with no owner sit for months → a “found something” entry that locks ownership to unknown for 48 hours'],
-             ['该提醒的没提醒，怕像在抱怨 → 不出现名字，只按区域说', 'A reminder goes unsent for fear of complaining → no names, only areas']],
+  {'kind': 'cards', 'prov': 'original', 'project': 'fridge', 'n': 3,
+   'label': ['九种失灵方式里的前三种', 'Three of the nine failures'],
+   'items': [{'title': ['开封的东西被忘掉', 'Opened food is forgotten'], 'text': ['→ 到了计划的时候提醒，卡上写放了几天', '→ It surfaces as its plan comes due, and the card says how many days it has been in']},
+             {'title': ['同样的包装没主人，占着好几个月', 'Identical packs with no owner sit for months'], 'text': ['→ 「发现东西」入口，归属锁成未知，留 48 小时', '→ A “found something” entry that locks ownership to unknown for 48 hours']},
+             {'title': ['该提醒的没提醒，怕像在抱怨', 'A reminder goes unsent for fear of complaining'], 'text': ['→ 不出现名字，只按区域说', '→ No names, only areas']}],
    'caption': ['', '']},
   {'kind': 'fold', 'summary': ['看全部九种失灵方式', 'See all nine failures'], 'figs': [
    {'kind': 'image', 'src': 'fridge/sub-failures', 'prov': 'submission', 'project': 'fridge', 'bg': '#F6F0E3',
@@ -486,12 +485,11 @@ FIGURES = {
    'label': ['企鹅角色 · 邀请 / 确认 / 发现', 'Penguin character · invite / acknowledge / found'],
    'items': [('fridge/penguin-add', ['邀请一个动作', 'Invite an action']), ('fridge/penguin-received', ['确认一条记录', 'Acknowledge a record']), ('fridge/penguin-manage', ['一起查看', 'Check together']), ('fridge/penguin-found', ['发现了东西', 'Found something'])],
    'caption': ['用 AI 辅助探索后，我挑选并精修成一套一致的角色，每个表情对应一种交互时刻。', 'Explored with AI assistance, then selected and refined into one consistent character; each expression maps to an interaction moment.']},
-  {'kind': 'image', 'src': 'fridge/cut-rounds', 'prov': 'submission', 'project': 'fridge', 'bg': '#F6F0E3',
-   'label': ['后三轮修改（截局部）', 'The last three rounds (detail)'],
-   'pins': [(1, 4, 14.5), (2, 37.2, 14.5), (3, 71, 14.5)],
-   'notes': [['第 3 轮：先定优先级，性格第一，关系第二', 'Round 3: priorities set, personality first, relationship second'],
-             ['第 4a 轮：全身比例换成大头比例', 'Round 4a: full-body proportions become head-led'],
-             ['第 4b 轮：只用不透明的平涂，这一版被选中', 'Round 4b: strictly opaque flat fills; this version was selected']],
+  {'kind': 'cards', 'prov': 'original', 'project': 'fridge', 'n': 3,
+   'label': ['后三轮修改', 'The last three rounds'],
+   'items': [{'src': 'fridge/round-3', 'title': ['第 3 轮', 'Round 3'], 'text': ['先定优先级：性格第一，关系第二', 'Priorities set: personality first, relationship second']},
+             {'src': 'fridge/round-4a', 'title': ['第 4a 轮', 'Round 4a'], 'text': ['全身比例换成大头比例', 'Full-body proportions become head-led']},
+             {'src': 'fridge/round-4b', 'title': ['第 4b 轮，被选中', 'Round 4b, selected'], 'text': ['只用不透明的平涂', 'Strictly opaque flat fills']}],
    'caption': ['', ''],
    'more': {'summary': ['看原稿整页', 'See the full page'], 'fig':
     {'kind': 'image', 'src': 'fridge/sub-rounds', 'prov': 'submission', 'project': 'fridge', 'bg': '#F6F0E3',
@@ -508,10 +506,11 @@ FIGURES = {
  # 2026-11-30 整站减负第 3 批：06 节配图，用 04 节那两张 3D 小样的物品卡，只截卡片
  ('commons-fridge', 6): [
   {'kind': 'phones', 'prov': 'original', 'project': 'fridge', 'n': 2,
-   'label': ['3D 小样 · 两张物品卡（截局部）', '3D prototype · two item cards (detail)'],
+   'label': ['3D 小样 · 两张物品卡', '3D prototype · two item cards'],
    'items': [],
    'partials': [('fridge/cut-owner', ['个人的东西，显示主人的名字', 'A personal item shows its owner’s name']), ('fridge/cut-unknown', ['没有主人的，写“不知道是谁的”', 'An item with no owner reads “not sure whose”'])],
    'cap': {'fridge/cut-owner': 390, 'fridge/cut-unknown': 390},
+   'round': {'fridge/cut-owner': 60, 'fridge/cut-unknown': 60},
    'caption': ['', '']},
  ],
  # 2026-11-23：新 07「3D 小样」（交接单 6f ②、6g 第 2、3 条）。五张小样录屏，GIF 转成动态 WebP（tools/prepare_assets.py ANIMS）。

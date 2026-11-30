@@ -204,6 +204,13 @@ JOBS = {
     'smt/sell': (V2 / 'smt-sell.png', 263, 92),
     # 2026-11-16：夜间版 Figma 原稿导出的 8 张（1 倍，最大宽 = 原图宽，不放大）。整页 5 张用的是打过码的版本（文件名带 -masked），见 docs/sources.md
     'smt/credit-order-panel': (SRC / 'work' / 'smt' / 'night-credit-order-panel-683-24828.png', 1840, 88),
+    # 2026-11-30 整站减负第 3 批：13 态和 8 态各截三块典型状态，原尺寸
+    'smt/order-collateral': (SRC / 'work' / 'smt' / 'night-credit-order-panel-683-24828.png', 1840, 90),
+    'smt/order-sell-repay': (SRC / 'work' / 'smt' / 'night-credit-order-panel-683-24828.png', 1840, 90),
+    'smt/order-buy-return': (SRC / 'work' / 'smt' / 'night-credit-order-panel-683-24828.png', 1840, 90),
+    'smt/level-5v': (SRC / 'work' / 'smt' / 'night-level-variants-517-54278.png', 1510, 90),
+    'smt/level-5h': (SRC / 'work' / 'smt' / 'night-level-variants-517-54278.png', 1510, 90),
+    'smt/level-10v': (SRC / 'work' / 'smt' / 'night-level-variants-517-54278.png', 1510, 90),
     'smt/level-variants': (SRC / 'work' / 'smt' / 'night-level-variants-517-54278.png', 1510, 88),
     'smt/market-components': (SRC / 'work' / 'smt' / 'night-market-components-2492-69029.png', 3309, 86),   # 整张，不裁
     'smt/screen-asset-home': (SRC / 'work' / 'smt' / 'night-asset-home-0-1110-masked.png', 1920, 88),
@@ -256,6 +263,13 @@ JOBS = {
     'fridge/sub-refusals': (SRC / 'work' / 'fridge' / 'sub-L15-refusals.png', 2000, 86),
     'fridge/sub-rounds': (SRC / 'work' / 'fridge' / 'sub-L16-rounds.png', 2000, 86),
     'fridge/sub-test-not-run': (SRC / 'work' / 'fridge' / 'sub-L19-test-not-run.png', 2000, 86),
+    # 2026-11-30 整站减负第 3 批：英文论文页各截一块当主图（CROP 里是裁切框），原页收进展开区；只裁不缩放、不改色
+    'fridge/cut-personas': (SRC / 'work' / 'fridge' / 'sub-L04-personas.png', 2000, 86),
+    'fridge/cut-curves': (SRC / 'work' / 'fridge' / 'sub-L08-curves.png', 2000, 88),
+    'fridge/cut-failures': (SRC / 'work' / 'fridge' / 'sub-L09-failures.png', 2000, 88),
+    'fridge/cut-rounds': (SRC / 'work' / 'fridge' / 'sub-L16-rounds.png', 2000, 86),
+    'fridge/cut-owner': (SRC / 'work' / 'fridge' / '3d-other-on-my-shelf.png', 780, 90),   # 06 节：3D 小样里两张物品卡，只截卡片
+    'fridge/cut-unknown': (SRC / 'work' / 'fridge' / '3d-unknown.png', 780, 90),
     # 2026-11-24（交接单 6h）：02、04 节换成 3D 小样的画面，替掉上面 cf-home / cf-add / cf-house / cf-found 在正文里的位置。
     # 在打包进站的小样（dist/demo/commons-fridge-3d/）里用真实点击走到，390×844、2 倍截图；3d-home 也当 07 节原型载入前的封面。见 docs/sources.md
     'fridge/3d-home': (SRC / 'work' / 'fridge' / '3d-home.png', 480, 86),
@@ -404,6 +418,19 @@ CROP = {
     'agent-matrix/thumb-rc-first': (318, 12, 830, 332),
     'agent-matrix/thumb-rc-lines': (318, 284, 1150, 804),
     'agent-matrix/thumb-rc-who': (318, 178, 651, 386),
+    # 2026-11-30 整站减负第 3 批
+    'fridge/cut-personas': (38, 234, 1985, 728),       # 四张人像
+    'fridge/cut-curves': (120, 240, 1985, 872),        # 曲线和两条轴
+    'fridge/cut-failures': (38, 242, 1921, 525),       # 第一行三张卡；右边那张原稿就切掉一点
+    'fridge/cut-rounds': (38, 240, 1985, 668),         # 三轮三张图
+    'fridge/cut-owner': (0, 1333, 780, 1688),          # 底部物品卡
+    'fridge/cut-unknown': (0, 1112, 780, 1688),
+    'smt/order-collateral': (20, 20, 364, 505),
+    'smt/order-sell-repay': (384, 526, 728, 1012),
+    'smt/order-buy-return': (748, 1032, 1092, 1518),
+    'smt/level-5v': (20, 20, 376, 389),
+    'smt/level-5h': (391, 20, 747, 276),
+    'smt/level-10v': (762, 20, 1022, 485),
 }
 
 

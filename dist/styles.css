@@ -307,7 +307,6 @@ p,li{text-wrap:pretty}
 .explore .frame img{aspect-ratio:3/2;object-fit:cover;transition:transform .5s var(--ease)}
 .explore a:hover .frame img{transform:scale(1.03)}
 /* 2026-11-25（优化方案第 1 批）：quantified 是 16:9 的长条，裁成 3:2 会把左边的 Data 切掉；整张放进来，上下补和原图一样的底色 */
-.explore .frame img.legacy--contain{object-fit:contain;background:#FFFAF0}
 
 .about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s-8);align-items:start}
 .about__intro h2{font-size:var(--fs-h2);margin:var(--s-3) 0 var(--s-5)}
@@ -436,9 +435,12 @@ html:not(.js) .case-tab+.case-tab{margin-top:var(--s-9);border-top:1px solid var
 .gest>div:last-child{border-bottom:0}
 .gest dt{font-weight:700;color:var(--ink)}
 .gest dd{margin:0;color:var(--ink-2)}
-.gest__key{font-size:var(--fs-small);line-height:1.7;color:var(--ink-3)}
-.gest__key span{white-space:nowrap}
-.gest__key b{display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;padding:0 .3em;margin-right:2px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--rule-strong);background:#fff;color:var(--ink);font-size:.8125rem;font-weight:700;line-height:1}
+/* 小圆贴图例（2026-11-30 整站减负第 3 批：放大，一行一项） */
+.gest__key{display:grid;gap:var(--s-3);line-height:1.5;color:var(--ink-2)}
+.gest__key p{margin:0;font-size:var(--fs-small)}
+.gest__key ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}
+.gest__key li{display:flex;align-items:center;gap:var(--s-2);font-size:1rem;color:var(--ink)}
+.gest__key b{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 8px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--rule-strong);background:#fff;color:var(--ink);font-size:1rem;font-weight:700;line-height:1}
 .proto__note{min-height:7.5em}
 .proto__note .note__text{font-size:1.0625rem}
 .proto__next{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:var(--fs-label);color:var(--teal-deep);background:var(--teal-wash);padding:10px 12px;border-radius:8px}

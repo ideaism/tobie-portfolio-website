@@ -271,6 +271,30 @@
   2400,
   1575
  ],
+ "fridge/cut-curves": [
+  1865,
+  632
+ ],
+ "fridge/cut-failures": [
+  1883,
+  283
+ ],
+ "fridge/cut-owner": [
+  780,
+  355
+ ],
+ "fridge/cut-personas": [
+  1947,
+  494
+ ],
+ "fridge/cut-rounds": [
+  1947,
+  428
+ ],
+ "fridge/cut-unknown": [
+  780,
+  576
+ ],
  "fridge/penguin-add": [
   240,
   243
@@ -1171,6 +1195,18 @@
   1414,
   484
  ],
+ "smt/level-10v": [
+  260,
+  465
+ ],
+ "smt/level-5h": [
+  356,
+  256
+ ],
+ "smt/level-5v": [
+  356,
+  369
+ ],
  "smt/level-variants": [
   1510,
   842
@@ -1183,6 +1219,14 @@
   1922,
   1038
  ],
+ "smt/order-buy-return": [
+  344,
+  486
+ ],
+ "smt/order-collateral": [
+  344,
+  485
+ ],
  "smt/order-panel-after": [
   608,
   487
@@ -1190,6 +1234,10 @@
  "smt/order-panel-before": [
   518,
   413
+ ],
+ "smt/order-sell-repay": [
+  344,
+  486
  ],
  "smt/overview": [
   1920,

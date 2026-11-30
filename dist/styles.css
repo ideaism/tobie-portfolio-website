@@ -1855,3 +1855,9 @@ button.lp-b:hover{border-color:var(--teal)}
   .lp .lp-st__tog{display:none!important}
   .lp .lp-st__label{display:flex!important}
 }
+/* 2026-12-01 (card 20261201-008): the enlarge dot sits below the picture, never on it. Single pictures get a 44px strip inside the frame;
+   pictures with a caption (phone strip, duo) put the dot on the caption line. Switched on per case page (build.py ZOOM_BELOW). */
+.zoom-below .enlarge:not(.shot-scroll__zoom)::after{right:0;bottom:auto;top:calc(100% + var(--s-3));width:28px;height:28px;background-size:14px}
+.zoom-below .frame:has(> .enlarge:not(.shot-scroll__zoom)){padding-bottom:44px}
+.zoom-below .frame > .enlarge:not(.shot-scroll__zoom)::after{right:8px;top:calc(100% + 8px)}
+.zoom-below :is(.phone-strip,.duo) .enlarge + figcaption{min-height:28px;padding-right:36px}

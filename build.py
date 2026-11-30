@@ -38,7 +38,7 @@ def _site_email():
     return v
 
 EMAIL = _site_email()
-VERSION = '20261201a'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
+VERSION = '20261201b'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
 SITE = 'https://www.tobiefeng.com'       # 线上地址，必须带 www；canonical、分享卡片、站点地图都用它
 
 def t(zh, en, lang): return zh if lang == 'zh' else en
@@ -790,6 +790,10 @@ def case_layout(c, key, lang, anchor='section'):
 </div>'''
     return h
 
+# 放大圆钮挪到图下面、不压图上的字和编号的案例页（2026-12-01，卡 20261201-008 第 2 版打回）。PlayBook、Agent Matrix 不在这批，没动
+ZOOM_BELOW = ('commons-fridge', 'qingju', 'smt')
+
+
 def case_page(slug, lang):
     c = CASES[slug]; i = 0 if lang == 'zh' else 1
     path = url(slug, lang)
@@ -809,7 +813,7 @@ def case_page(slug, lang):
         # 'tabs'（2026-11-18，卡 030，只有 smt 用）：页面顶部一排 tab，返回链接挪到 tab 上面；第一个 tab 是案例本身（上面这些键），
         # 后面的 tab 各有自己的开头和章节。没开 JS 时 tab 是跳到各块的链接，几块从上往下排着都能读；site.js 把它变成真正的 tab。
         links = ''.join(f'<a class="case-tabs__tab" id="tab-{tb["id"]}" href="#{tb["id"]}" data-tab="{tb["id"]}">{T(tb["name"], lang)}</a>' for tb in tabs)
-        h += f'''<main id="main" class="wrap">
+        h += f'''<main id="main" class="wrap{" zoom-below" if slug in ZOOM_BELOW else ""}">
 <div class="case-tabs" data-component="Case tabs">
  {back}
  <div class="case-tabs__list" data-tablist>{links}</div>
@@ -817,7 +821,7 @@ def case_page(slug, lang):
 <div class="case-tab" id="{tabs[0]['id']}" data-tabpanel>
 <header class="case-head">'''
     else:
-        h += f'''<main id="main" class="wrap">
+        h += f'''<main id="main" class="wrap{" zoom-below" if slug in ZOOM_BELOW else ""}">
 <header class="case-head">
  {back}'''
     h += f'''

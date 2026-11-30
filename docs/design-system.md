@@ -210,3 +210,4 @@
 - 新增演示：在 `prototypes.py` 用 `FLOWS`（点击原型）或导览/复刻模板；坐标用原图像素，不写死百分比。
 - 新增或修改重做的演示：数据和上限在 `prototypes.py` 的 `STUDIO`，引擎在 `dist/prototype.js` 第 6 节，样式在 `dist/styles.css` 末尾；需要新的小部件时在 `tools/extract_playbook_parts.py` 里从录屏画面裁，再用 `tools/prepare_assets.py <名字>` 单独导出。
 - 生成：`python3 build.py`；检查：`python3 -m unittest discover tests`（会顺带跑 `node tests/recipe_rules.test.js`）与 `python3 verify.py`。
+- 放大圆钮（2026-12-01）：冰箱、青桔、SMT 三页放在图下面，单图是图框底下 44px 一条，手机条和并排图在图名那一行右边，28px，不压图。新案例页要用，把 slug 加进 `build.py` 的 `ZOOM_BELOW`。

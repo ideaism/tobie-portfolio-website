@@ -674,4 +674,5 @@ PlayBook
   - 03 失灵：不放截图，三张文字卡。05 后三轮：`round-3`、`round-4a`、`round-4b` 从 `sub-L16-rounds.png` 裁（594×394），`round-4b` 的米色底从边缘往里换成白（`whiten_edge`），企鹅没动。
   - 06 物品卡：手机条的截局部切圆角（`'round': 60`），去掉四角黑边。
   - 图名去掉「截局部」，原稿整页仍在折叠里。检查同上一套重跑：`publish.sh check` 通过（54 个单元测试）、折叠 56 / 56、`check_figures.py` error 0 warn 0。
-- 青桔 5 处错字（卡 20261201-006 选 A）：改好的图在证据文件夹 `青桔错字/`，**没换进网站**，等对比卡。
+- 青桔 5 处错字（卡 20261201-006 选 A）：卡 20261201-011 选 A，四张图已换进网站（只在本机）：`research-2021`、`journey-guo-2021`、`user-flow-2021`、`team-vault-2021`。原图留在证据文件夹 `青桔错字/原图/`，改法在同一处的 `fix_typos.py`。Figma 源文件没改，里面还是错的。
+- **第 2 版又打回（卡 20261201-008）**，`VERSION` 是 `20261201b`，只在本机：冰箱、青桔、SMT 三页的放大圆钮挪到图下面（`build.py` 的 `ZOOM_BELOW`，`tests/test_zoom_below.py` 看着）。PlayBook、Agent Matrix 没动。曲线图重画等卡。

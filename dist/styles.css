@@ -1612,6 +1612,8 @@ html[data-track="ai"] .trk[data-t="ai"],html[data-track="ux"] .trk[data-t="ux"],
    on narrow screens the lines go under the picture */
 .anat{display:grid;grid-template-columns:55% minmax(0,1fr);gap:var(--s-6);align-items:start}
 .anat .pin-notes{margin:0}
+/* the enlarge dot sits above the picture's bottom edge, not in the corner: in the review-card shot the corner is the "选 C" button (card 20261130-005) */
+.anat .enlarge::after{bottom:9%}
 @media (max-width:640px){.anat{grid-template-columns:minmax(0,1fr);gap:0}.anat .pin-notes{margin-top:var(--s-4)}}
 @media (max-width:520px){.pin-layer .pin{width:20px;height:20px;font-size:10px}}
 @media (prefers-reduced-motion:reduce){.pin-layer .pin,.pin-layer .pin.is-active{transition:none;transform:translate(-50%,-50%)}}

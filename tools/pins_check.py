@@ -13,7 +13,7 @@ PlayBook App 部分把线框换成成品图时，编号钉沿用了旧线框的�
   python tools/pins_check.py                          # 列出没核对的，有就退出码 1
   python tools/pins_check.py --confirm 图名 [图名…]   # 在 1440 和 390 原大截图上逐个看过钉以后，记下「已核对」
   python tools/pins_check.py --confirm 图名 --note "钉 2 挪到下栏栏头"
-没有「全部确认」：一张一张点名，是为了让人真的去看那一张。
+没有「全部确认」：每张都要写出图名（可以一次写几张），是为了让人真的去看那一张。
 发布检查（tools/publish.sh check 的单元测试那一步）会经 tests/test_pins.py 跑这道检查。
 """
 import argparse

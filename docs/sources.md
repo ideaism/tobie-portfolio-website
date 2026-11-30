@@ -649,3 +649,5 @@ PlayBook
 - 没动：兴业 SMT、PlayBook 的封面；分享图（`share-zh.jpg` / `share-en.jpg`）；换下来的 `cover-robots`、`gen/cf-door` 等旧图和它们的导出，文件都留着没删。
 - 证据：`~/其他任务/claudestudy/evidence/2026-11-30-作品集-封面换上/`（中英文首页五张封面、三个案例页开头、03 节对比框，电脑 1440 和手机 390 各一套；`量到的数.json`：16 页都没有横向溢出，三张新封面都铺满框、都载入，控制台没有报错）。`tools/publish.sh check` 通过（42 个测试、verify.py、12 页走查 error 0 warn 0）；`check_figures.py` error 0 warn 0。
 - 提交：这些改动被这台电脑的自动同步收进了本机提交 `cc7b8d6`（2026-11-30 00:00 GMT），没推送。
+
+- 2026-11-30 补记（北京时间 22:20）：本人说「部署」，上面三张封面、Agent Matrix 跟着改的两处描述和 03 节对比图、02 节解剖图圆钮上移（`.anat .enlarge::after{bottom:9%}`）随 20261130c 版部署到 www.tobiefeng.com（EdgeOne，部署编号 dpi93d512lw8）。部署前 publish.sh check 通过。部署后 `www.`、`ai.` 两个域名首页都是 20261130c，各 21 个文件（8 页、3 个 js/css、6 张新封面、4 张对比图）和本机 dist 逐字节一样；线上中文 Agent Matrix 页在 1024 宽和模拟 375 宽下圆钮不压「选 C」。真手机没看。portfolio-web 仓库仍未推送。

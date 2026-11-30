@@ -676,3 +676,4 @@ PlayBook
   - 图名去掉「截局部」，原稿整页仍在折叠里。检查同上一套重跑：`publish.sh check` 通过（54 个单元测试）、折叠 56 / 56、`check_figures.py` error 0 warn 0。
 - 青桔 5 处错字（卡 20261201-006 选 A）：卡 20261201-011 选 A，四张图已换进网站（只在本机）：`research-2021`、`journey-guo-2021`、`user-flow-2021`、`team-vault-2021`。原图留在证据文件夹 `青桔错字/原图/`，改法在同一处的 `fix_typos.py`。Figma 源文件没改，里面还是错的。
 - **第 2 版又打回（卡 20261201-008）**，`VERSION` 是 `20261201b`，只在本机：冰箱、青桔、SMT 三页的放大圆钮挪到图下面（`build.py` 的 `ZOOM_BELOW`，`tests/test_zoom_below.py` 看着）。PlayBook、Agent Matrix 没动。曲线图重画等卡。
+- **第 3 版曲线（卡 20261201-013 选 C）**，`VERSION` 是 `20261201c`，只在本机：冰箱 01 曲线改成网页画（kind `'emotion'`）。24 个数照 `sub-L08-curves.png`，没改；短句的意思也都在那一页上（S4 有人开口、B 挪到公共桌）。线画成平滑的，节点在原位。人像用 `persona-b`、`persona-d`。`cut-curves` 不再用在页面上，文件和裁图写法留着。原稿整页仍在折叠里。

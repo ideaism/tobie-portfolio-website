@@ -38,7 +38,7 @@ def _site_email():
     return v
 
 EMAIL = _site_email()
-VERSION = '20261201b'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
+VERSION = '20261201c'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
 SITE = 'https://www.tobiefeng.com'       # 线上地址，必须带 www；canonical、分享卡片、站点地图都用它
 
 def t(zh, en, lang): return zh if lang == 'zh' else en
@@ -569,6 +569,27 @@ def figure_html(f, lang):
         notes = pin_notes(f['notes'], lang) if f.get('notes') else ''
         return (f'<figure class="figure frame-block{" pins-dense" if len(f.get("pins") or []) > 5 else ""}"{" data-pins" if notes else ""}{width}>{label}<div class="frame"{style}><button type="button" class="enlarge" data-enlarge{full} aria-label="{t("放大：", "Enlarge: ", lang)}{escape(T(f["label"], lang) or cap_text)}"><div{pad}>'
                 f'{img(src, T(f["label"], lang) or cap_text)}</div>{pins}</button></div>{notes}{cap}</figure>' + more_html(f.get('more'), lang))   # 没有图名的图，用图注当 alt；'more'（2026-11-28）：单图下面也能挂一行折叠
+    if kind == 'emotion':
+        # 'emotion'（2026-12-01，冰箱 01 节，卡 20261201-013 选 C）：六个阶段一张情绪图，B、D 亮，A、C 退后；短句在图上，窄屏换成编号、排到图下面。
+        # 线按原数过每个节点（单调三次插值，不会冲过头）；svg 拉伸铺满，点和字是网页元素，字号不跟着缩（styles.css .emo）。
+        X = lambda j: (j + .5) / 6 * 100
+        Y = lambda v: 10 + (2 - v) * 20
+        def path(vs):
+            dl = [vs[j + 1] - vs[j] for j in range(5)]
+            m = [dl[0]] + [0 if dl[j - 1] * dl[j] <= 0 else 2 * dl[j - 1] * dl[j] / (dl[j - 1] + dl[j]) for j in range(1, 5)] + [dl[4]]
+            dx = 100 / 18
+            return f'M{X(0):.2f},{Y(vs[0]):.2f}' + ''.join(f'C{X(j) + dx:.2f},{Y(vs[j] + m[j] / 3):.2f} {X(j + 1) - dx:.2f},{Y(vs[j + 1] - m[j + 1] / 3):.2f} {X(j + 1):.2f},{Y(vs[j + 1]):.2f}' for j in range(5))
+        ln = ''.join(f'<path class="emo__l emo__l--{k}" d="{path(vs)}"/>' for k, vs in f['lines'])
+        dots = ''.join(f'<i class="emo__dot emo__dot--{k}" style="left:{X(j):.2f}%;top:{Y(v)}%"></i>' for k, vs in f['lines'] for j, v in enumerate(vs))
+        heads = ''.join(f'<span{" class=is-low" if j == 4 else ""}>S{j}</span>' for j in range(1, 7))
+        ends = ''.join(f'<span class="emo__end emo__end--{k}" style="top:{Y(vs[-1])}%">' + (img(f'fridge/persona-{k}', T(f['names'][k], lang)) if k in 'bd' else '') + f'<b>{k.upper()}</b><em>{T(f["names"][k], lang)}</em></span>' for k, vs in f['lines'])
+        ticks = ''.join(f'<span class="emo__tick" style="top:{Y(v)}%">{n}</span>' for v, n in ((2, '+2'), (0, '0'), (-2, '-2')))
+        notes = ''.join(f'<li class="emo__note emo__note--{k}"><b>{T(h1, lang)}</b>{"<span>" + T(tx, lang) + "</span>" if T(tx, lang) else ""}</li>' for k, h1, tx in f['notes'])
+        pins_ = ''.join(f'<i class="emo__pin emo__pin--{k}" aria-hidden="true">{n}</i>' for n, (k, _, _) in enumerate(f['notes'], 1))
+        alt = t('六个阶段的情绪分：', 'Emotional score by stage: ', lang) + t('；', '; ', lang).join(f'{k.upper()} ' + ' '.join(f'{v:+d}' if v else '0' for v in vs) for k, vs in sorted(f['lines']))
+        return (f'<figure class="figure frame-block" data-component="Emotion curves">{label}<div class="frame"><div class="emo"><div class="emo__head" aria-hidden="true">{heads}</div>'
+                f'<div class="emo__plot"><span class="emo__zero"></span><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="{escape(alt)}">{ln}</svg>{dots}{ticks}{ends}{pins_}</div>'
+                f'<ol class="emo__notes">{notes}</ol></div></div>{cap}</figure>') + more_html(f.get('more'), lang)
     if kind == 'cards':
         # 'cards'（2026-12-01，冰箱 01 / 03 / 05 节，卡 20261201-008 批注）：几件并列的事各一张站内白卡：图（可以没有）、一句标题、一句说明。
         # 'n' 桌面几列；窄屏有图两列、没图一列（styles.css .figcards）。'stand'：图底贴一条细线（半身人像站在线上，看不出截断）。图不放大。

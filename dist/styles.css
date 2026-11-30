@@ -1861,3 +1861,49 @@ button.lp-b:hover{border-color:var(--teal)}
 .zoom-below .frame:has(> .enlarge:not(.shot-scroll__zoom)){padding-bottom:44px}
 .zoom-below .frame > .enlarge:not(.shot-scroll__zoom)::after{right:8px;top:calc(100% + 8px)}
 .zoom-below :is(.phone-strip,.duo) .enlarge + figcaption{min-height:28px;padding-right:36px}
+
+/* 2026-12-01 (card 20261201-013, option C): emotion curves on the fridge page. B and D carry the story, A and C recede. Text is HTML, so it never shrinks with the plot. */
+.emo{position:relative;padding:24px 168px 24px 52px}
+.emo__head{display:grid;grid-template-columns:repeat(6,1fr);font-family:var(--mono);font-size:var(--fs-micro);color:var(--ink-2);text-align:center;border-bottom:1px solid var(--rule);height:36px;line-height:36px}
+.emo__head .is-low{color:var(--teal-deep);font-weight:700;box-shadow:inset 0 -2px 0 var(--teal)}
+.emo__plot{position:relative;height:400px;background:linear-gradient(var(--teal-wash),var(--teal-wash)) 60% 0/16.667% 100% no-repeat}
+.emo__plot svg{position:absolute;inset:0;width:100%;height:100%}
+.emo__zero{position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--rule-strong)}
+.emo__l{fill:none;vector-effect:non-scaling-stroke;stroke:#A9B7B1;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.emo__l--b{stroke:var(--teal);stroke-width:3}
+.emo__l--d{stroke:var(--ink);stroke-width:3}
+.emo__dot{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#A9B7B1}
+.emo__dot--c{width:19px;height:19px;margin:-9.5px 0 0 -9.5px;background:#fff;box-shadow:inset 0 0 0 1.5px #A9B7B1}
+.emo__dot--b{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;background:var(--teal)}
+.emo__dot--d{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;background:var(--ink)}
+.emo__tick{position:absolute;right:calc(100% + 10px);transform:translateY(-50%);font-family:var(--mono);font-size:var(--fs-micro);color:var(--ink-3)}
+.emo__end{position:absolute;left:calc(100% + 12px);transform:translateY(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:var(--fs-small);color:var(--ink-3)}
+.emo__end img{flex:none;max-width:none;width:40px;height:40px;object-fit:cover;object-position:top;border-radius:50%;box-shadow:0 0 0 1px var(--rule)}
+.emo__end em{font-style:normal}
+.emo__end--b{color:var(--teal-deep);font-weight:700}
+.emo__end--d{color:var(--ink);font-weight:700}
+.emo__notes{list-style:none;margin:0;padding:0}
+.emo__note{position:absolute;font-size:14px;line-height:1.45;color:var(--ink-2)}
+.emo__note b,.emo__note span{display:block}
+.emo__note b{color:var(--ink)}
+.emo__pin{display:none}
+@media (min-width:1101px){
+  .emo__notes{position:absolute;left:52px;right:168px;top:60px;height:400px}
+  .emo__note--s4{left:58.333%;top:8px;width:320px;transform:translateX(-50%);text-align:center}
+  .emo__note--b{left:91.667%;top:48px;width:176px;transform:translateX(-50%);text-align:center}
+  .emo__note--d{left:83.333%;top:374px;transform:translateX(-50%);white-space:nowrap}
+}
+@media (max-width:1100px){
+  .emo{padding:16px 58px 20px 36px}
+  .emo__plot{height:360px}
+  .emo__end{left:calc(100% + 2px);gap:4px}
+  .emo__end em{display:none}
+  .emo__end img{width:28px;height:28px}
+  .emo__pin{display:grid;place-items:center;position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--teal-deep);color:#fff;font:700 12px/1 var(--mono)}
+  .emo__pin--s4{left:58.333%;top:5%}
+  .emo__pin--b{left:91.667%;top:20%}
+  .emo__pin--d{left:83.333%;top:82%}
+  .emo__notes{counter-reset:n;margin:16px -42px 0 -20px;display:grid;gap:10px}
+  .emo__note{position:relative;padding-left:32px;counter-increment:n}
+  .emo__note::before{content:counter(n);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-deep);color:#fff;font:700 12px/1 var(--mono)}
+}

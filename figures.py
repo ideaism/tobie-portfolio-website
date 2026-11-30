@@ -411,12 +411,13 @@ FIGURES = {
    'more': {'summary': ['看原稿整页', 'See the full page'], 'fig':
     {'kind': 'image', 'src': 'fridge/sub-personas', 'prov': 'submission', 'project': 'fridge', 'bg': '#F6F0E3',
      'label': ['四个行为情境画像 · 原稿', 'Four behavioural personas · original page'], 'caption': ['', '']}}},
-  {'kind': 'image', 'src': 'fridge/cut-curves', 'prov': 'original', 'project': 'fridge',
+  {'kind': 'emotion', 'prov': 'original', 'project': 'fridge',   # 2026-12-01（卡 20261201-013 选 C）：原稿 sub-curves 的数照搬，一格不改；线画成平滑的，节点在原位
    'label': ['四条情绪曲线', 'Four emotional curves'],
-   'pins': [(1, 54, 65.8), (2, 82.3, 22.4), (3, 77.7, 67.6)],
-   'notes': [['S4，出了问题、得有人开口：除了 A，其余三条都落到自己的最低点', 'S4, something is wrong and someone has to speak up: every curve but A hits its lowest point'],
-             ['B 回升得最高', 'B recovers the furthest'],
-             ['D 一直没有回升', 'D never recovers']],
+   'lines': [('a', (2, 1, 1, 0, 1, 0)), ('c', (1, 1, 0, -1, 0, -1)), ('b', (1, 1, 0, -2, 0, 1)), ('d', (0, 0, -1, -2, -2, -2))],
+   'names': {'a': ['短周期自管', 'Self-manager'], 'b': ['怕得罪人', 'Negotiator'], 'c': ['照看公共空间', 'Keeper'], 'd': ['守住边界', 'Defender']},
+   'notes': [('s4', ['S4，出了问题、得有人开口', 'S4: something is wrong, someone must say so'], ['B、C、D 落到自己的最低点，A 没掉到 0 以下', 'B, C and D hit their lowest; A stays at 0 or above']),
+             ('b', ['B 回升得最高', 'B recovers the furthest'], ['把吃的挪到公共桌', 'Moves food to a shared table']),
+             ('d', ['D 一直没有回升', 'D never recovers'], ['', ''])],
    'caption': ['最低点是人与人之间的事，不是技术问题。', 'The lowest point is social, not technical.'],
    'more': {'summary': ['看原稿整页', 'See the full page'], 'fig':
     {'kind': 'image', 'src': 'fridge/sub-curves', 'prov': 'submission', 'project': 'fridge', 'bg': '#F6F0E3',

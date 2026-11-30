@@ -82,10 +82,10 @@ FIGURES = {
    'label': ['用户流程 · 2021（中文）', 'User flow · 2021 (Chinese)'],
    'alt': ['2021 原稿「用户流程」流程图：选择路线或店铺、扫码开始骑行、结束骑行、获得宝藏、前往宝库查看、使用金币升级宝箱；下方分支是合并路线、发布骑行感受、发布至讨论圈或查看骑行回忆，以及查看风景卡和优惠券。', 'The 2021 user-flow chart: choose a route or shop, scan to start, end the ride, receive treasure, open the vault, upgrade chests with coins; lower branches cover merging routes, writing up the ride, publishing to the route discussion or viewing ride memories, and viewing scenery cards and coupons.'],
    'caption': ['低保真之前的整条路径：选择路线或店铺 → 扫码骑行 → 结束骑行 → 获得宝藏（优惠券、风景卡、金币）→ 去宝库查看 → 用金币升级宝箱。另一支是记录：可以合并多条路线，发布骑行感受，公开的进讨论圈，不公开的进骑行回忆。', 'The whole path before wireframing: choose a route or shop → scan and ride → end the ride → receive treasure (coupons, scenery cards, coins) → open the vault → upgrade chests with coins. A second branch covers recording: merge several routes, write up the ride, then publish it to the route discussion or keep it in ride memories.']},
-  # 2026-11-30 整站减负第 3 批：先放主路径 5 屏（和整板同一批图），21 屏整板收进下面一行
-  {'kind': 'phones', 'prov': 'wire', 'project': 'qingju', 'n': 5,
+  # 2026-11-30 整站减负第 3 批：先放主路径 4 屏（和整板同一批图），21 屏整板收进下面一行
+  {'kind': 'phones', 'prov': 'wire', 'project': 'qingju', 'n': 4,
    'label': ['低保真 · 主路径', 'Low fidelity · the main path'],
-   'items': [('qingju/lofi-r0c0', ['发现路线', 'Find a route']), ('qingju/lofi-r0c2', ['查看详情', 'See the detail']), ('qingju/lofi-r0c3', ['骑行中', 'Riding']),
+   'items': [('qingju/lofi-r0c0', ['发现路线', 'Find a route']), ('qingju/lofi-r0c3', ['骑行中', 'Riding']),
              ('qingju/lofi-r0c4', ['获得奖励', 'Get the reward']), ('qingju/lofi-r0c6', ['写下感受', 'Write it up'])],
    'caption': ['', ''],
    'more': {'summary': ['看全部 21 屏', 'See all 21 screens'], 'fig':

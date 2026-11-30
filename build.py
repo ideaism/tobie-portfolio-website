@@ -565,10 +565,9 @@ def figure_html(f, lang):
                     f'{"" if hint_up and label else hint}'    # 没挪到图名行的，提示照旧在窗口左下角
                     f'<button type="button" class="enlarge shot-scroll__zoom" data-enlarge{full} aria-label="{t("放大：", "Enlarge: ", lang)}{name}"></button></div>{cap}</figure>')
         # 'pins' / 'notes'（2026-11-30，整站减负第 3 批）：单图也能钉编号，编号说明在图下面、图注上面；没有这两个键的图一个字都不变。
-        # 'alt'：替代文字单写一条，截局部的图用它
         pins = pin_layer(f['pins']) if f.get('pins') else ''
         notes = pin_notes(f['notes'], lang) if f.get('notes') else ''
-        return (f'<figure class="figure frame-block"{" data-pins" if notes else ""}{width}>{label}<div class="frame"{style}><button type="button" class="enlarge" data-enlarge{full} aria-label="{t("放大：", "Enlarge: ", lang)}{escape(T(f["label"], lang) or cap_text)}"><div{pad}>'
+        return (f'<figure class="figure frame-block{" pins-dense" if len(f.get("pins") or []) > 5 else ""}"{" data-pins" if notes else ""}{width}>{label}<div class="frame"{style}><button type="button" class="enlarge" data-enlarge{full} aria-label="{t("放大：", "Enlarge: ", lang)}{escape(T(f["label"], lang) or cap_text)}"><div{pad}>'
                 f'{img(src, T(f["label"], lang) or cap_text)}</div>{pins}</button></div>{notes}{cap}</figure>' + more_html(f.get('more'), lang))   # 没有图名的图，用图注当 alt；'more'（2026-11-28）：单图下面也能挂一行折叠
     if kind == 'phones':
         # 一条手机条里有三种格子，都不放大（显示宽度不超过原图宽度，.claude/agents/walkthrough.md R1、R3）：
@@ -578,6 +577,7 @@ def figure_html(f, lang):
         #   'whole'    和手机一样宽、但高度不是一屏的图（比一屏长很多的整页稿、比一屏短的半屏）：不套竖屏框，
         #              按原比例整张显示，顶对齐，带放大按钮。
         # 'partials' 和 'whole' 的条目可以带第三项：它在这一排里的位置（从 0 数）；不写就排在最后。
+        # 'stack'：窄屏一列上下排（横图带编号，两列会挤得编号叠在一起）。
         # 'cap'：{图名: 显示宽度上限（CSS 像素）}，2 倍图用它把上限定在 1 倍宽度；不写就是导出图的宽度。
         # 'pins' / 'notes'（2026-11-26）：见 figures.py ('playbook', '4b') 上面的说明；没有这两个键的手机条一个字都不变
         cap_w = lambda src: f.get('cap', {}).get(src, MANIFEST[src][0])
@@ -592,7 +592,7 @@ def figure_html(f, lang):
             cells.insert(pos, cell)
         items = ''.join(cells)
         notes = pin_notes(f['notes'], lang) if f.get('notes') else ''
-        return f'<figure class="figure frame-block"{" data-pins" if notes else ""}>{label}<div class="frame frame--canvas"><div class="phone-strip" style="--n:{f["n"]}">{items}</div></div>{notes}{cap}</figure>' + more_html(f.get('more'), lang)   # 'more'（2026-11-30，第 3 批）：手机条下面也能挂一行折叠
+        return f'<figure class="figure frame-block"{" data-pins" if notes else ""}>{label}<div class="frame frame--canvas"><div class="phone-strip{" phone-strip--stack" if f.get("stack") else ""}" style="--n:{f["n"]}">{items}</div></div>{notes}{cap}</figure>' + more_html(f.get('more'), lang)   # 'more'（2026-11-30，第 3 批）：手机条下面也能挂一行折叠
     if kind == 'duo':
         # 'duo'（2026-11-26，PlayBook 04「两大三小」）：两张大图并排、同高、各自整张显示，带放大按钮。
         # 行高取两张原图里矮的那张的原高（不放大任何一张），各张按宽高比分宽（flex-grow = 该高度下的宽）；整行最宽不超过这个宽度。

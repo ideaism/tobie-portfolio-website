@@ -283,6 +283,9 @@ def every_figure(figs):
         if f['kind'] == 'tabs':
             yield from every_figure([sub for _, sub in f['items']])
             continue
+        if f['kind'] == 'fold':   # 2026-11-30 整站减负第 3 批：一行折叠里的每张图
+            yield from every_figure(f['figs'])
+            continue
         yield f
         if f.get('more', {}).get('fig'):
             yield from every_figure([f['more']['fig']])

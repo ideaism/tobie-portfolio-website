@@ -496,7 +496,7 @@ PlayBook
 - 青桔：摘要「结果」一行加一句，预告文末的 2026 复盘（激活、频次、留存三个指标重新做减法）。
 - 首页：次按钮按点进去能做的事写——青桔「交互流程演示」、兴业 SMT「查看组件状态表」，其余「亲手试原型」（`build.py` 的 `TRY_TEXT`；案例页顶部按钮同样）。探索三张卡的小标签去掉 CDU / EAI 课程代号，改成「批判性设计 / 数据可视化 / 城市研究」。quantified 那张是 16:9 长条，裁成 3:2 会切掉左边的 Data，改成整张放（`object-fit:contain`，上下补原图底色 `#FFFAF0`）。
 - `build.py` `VERSION` 换成 `20261125c`（改了 `styles.css`）。
-- quantified 封面：标题不再被裁，但图里的英文小字还是糊的（要重新构图才能去掉，没做）。
+- quantified 封面：标题不再被裁，但图里的英文小字还是糊的（要重新构图才能去掉，没做）。（2026-11-30 第 3 批做了，见文末）
 - 没做（留到第 2、3 批，或要本人定）：各页文字墙和术语、SMT 拆分和气泡标注、iframe 高度、懒加载白框、冰箱 3D 图例；首页插画热点文案和 MBTI 那句；SMT 封面重做和卡 20261118-017 选的 S1 冲突，要本人定。
 
 
@@ -651,3 +651,20 @@ PlayBook
 - 提交：这些改动被这台电脑的自动同步收进了本机提交 `cc7b8d6`（2026-11-30 00:00 GMT），没推送。
 
 - 2026-11-30 补记（北京时间 22:20）：本人说「部署」，上面三张封面、Agent Matrix 跟着改的两处描述和 03 节对比图、02 节解剖图圆钮上移（`.anat .enlarge::after{bottom:9%}`）随 20261130c 版部署到 www.tobiefeng.com（EdgeOne，部署编号 dpi93d512lw8）。部署前 publish.sh check 通过。部署后 `www.`、`ai.` 两个域名首页都是 20261130c，各 21 个文件（8 页、3 个 js/css、6 张新封面、4 张对比图）和本机 dist 逐字节一样；线上中文 Agent Matrix 页在 1024 宽和模拟 375 宽下圆钮不压「选 C」。真手机没看。portfolio-web 仓库仍未推送。
+
+## 2026-11-30 整站减负第 3 批：冰箱、青桔、兴业 SMT、首页（只在本机，没部署、没推送）
+
+照 `04-shared/作品集理解成本-新方案-2026-11-25.md` 的第 3 批（卡 20261126-005 通过）。Agent Matrix 不在这批。`VERSION` 是 `20261130d`。全文中英一起改。
+
+- 新导出的图都从已有原图裁，只裁，不缩放、不改色、不改字，裁切框写在 `tools/prepare_assets.py` 的 `CROP`：
+  - 冰箱 `cut-personas`（`sub-L04-personas.png`）、`cut-curves`（`sub-L08-curves.png`）、`cut-failures`（`sub-L09-failures.png`，原稿右边那张卡本来就切掉一点）、`cut-rounds`（`sub-L16-rounds.png`）、`cut-owner`（`3d-other-on-my-shelf.png` 底部物品卡）、`cut-unknown`（`3d-unknown.png` 底部物品卡）。
+  - 兴业 SMT `order-collateral`、`order-sell-repay`、`order-buy-return`（`night-credit-order-panel-683-24828.png`，13 态里三态）、`level-5v`、`level-5h`、`level-10v`（`night-level-variants-517-54278.png`，8 态里三态）。
+- 图名写明「截局部」，原页整张收在图下面的折叠里。
+- 首页「数据可视化」卡：`tools/compose_quantified.py` 从 `sources/work/explore/quantified.webp`（1600×900，私有备份 `04-shared/网站原图/work/explore/`）取出大头像和 27 个小人，原尺寸重排成 1200×800，一个不少，图里的英文小字和标题不带进来。出 `dist/assets/quantified-card.webp`；旧的 `dist/assets/quantified.webp` 删了，`.legacy--contain` 也删了。
+- 冰箱：01 画像、曲线截局部加编号，七步链和访谈卡收折叠；03 前三种失效截局部，九种和对应做法收折叠；05 三轮截局部，被否的图收折叠；06 从 7 段 519 字压到 5 段，配两张 3D 小样的物品卡；3D 小样的圆贴图例放大、一行一项；08 测试材料收折叠。
+- 青桔：03 旅程图只放杨志豪一张加 4 个编号，另外两张收折叠；04 主路径 4 屏，21 屏收折叠；07 复盘没动。
+- 兴业 SMT：02、03 各先放三块典型状态，全部状态收折叠；05 五张整屏改成页签；06 下单面板、快速交易前后各 3 个编号。
+- 方案没写、顺手收的：SMT 03「看全部行情组件」、SMT 05 页签、冰箱七步链 / 访谈卡 / 测试材料。英文论文页的编号有的超过 3 个（最多 9 个）。
+- 中文编号说明是照原页写的短句，没有新增事实。产品界面、数字都没改。
+- 检查：`tools/publish.sh check` 通过（42 个单元测试、verify.py、12 页走查 error 0 warn 0）；`check_figures.py` error 0 warn 0。`check_figures.py` 加了 `'fold'` 的展开。
+- 证据：`04-shared/qa/walkthrough/2026-11-30-理解成本优化-第3批/`（无头 Chrome，中英 × 1440 / 390）。没测：真手机、读屏软件、慢网。

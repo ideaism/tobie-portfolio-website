@@ -441,8 +441,8 @@ def whiten_chart(im):
         k = max(0, 1 - sum(abs(c - b) for c, b in zip(px, bg)) / 120)
         out.append(tuple(min(255, round(c + (255 - b) * k)) for c, b in zip(px, bg)))
     im.putdata(out)
-    page = Image.new('RGB', (im.width + 120, im.height + 110), (255, 255, 255))
-    page.paste(im, (60, 40))
+    page = Image.new('RGB', (im.width + 120, im.height + 260), (255, 255, 255))
+    page.paste(im, (60, 80))
     return page
 
 

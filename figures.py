@@ -413,7 +413,7 @@ FIGURES = {
      'label': ['四个行为情境画像 · 原稿', 'Four behavioural personas · original page'], 'caption': ['', '']}}},
   {'kind': 'image', 'src': 'fridge/cut-curves', 'prov': 'original', 'project': 'fridge',
    'label': ['四条情绪曲线', 'Four emotional curves'],
-   'pins': [(1, 54, 73.6), (2, 85.6, 24.7), (3, 77.7, 75.7)],
+   'pins': [(1, 54, 65.8), (2, 82.3, 22.4), (3, 77.7, 67.6)],
    'notes': [['S4，出了问题、得有人开口：除了 A，其余三条都落到自己的最低点', 'S4, something is wrong and someone has to speak up: every curve but A hits its lowest point'],
              ['B 回升得最高', 'B recovers the furthest'],
              ['D 一直没有回升', 'D never recovers']],

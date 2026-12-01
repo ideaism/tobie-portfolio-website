@@ -13,6 +13,7 @@ import hashlib, json, re
 from cases import CASES
 from figures import FIGURES, PROV
 from prototypes import section_demo, loop
+import writing
 
 ROOT = Path(__file__).parent
 OUT = ROOT / 'dist'
@@ -76,9 +77,14 @@ def prov_shown(key):
 
 
 # ------------------------------------------------------------------ shell
-def head(title, desc, lang, path):
+def head(title, desc, lang, path, pair=True):
     other = ('/en' + path) if lang == 'zh' else (path[3:] or '/')
     zh_path, en_path = (path, other) if lang == 'zh' else (other, path)
+    # pair=False（2026-12-02）：只有一种语言的页，不写指向另一种语言的 hreflang
+    alternates = f'''<link rel="alternate" hreflang="zh-CN" href="{SITE}{zh_path}">
+<link rel="alternate" hreflang="en" href="{SITE}{en_path}">
+<link rel="alternate" hreflang="x-default" href="{SITE}{en_path}">
+''' if pair else ''
     return f'''<!doctype html>
 <html lang="{'zh-CN' if lang == 'zh' else 'en'}">
 <head>
@@ -99,10 +105,7 @@ def head(title, desc, lang, path):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="alternate" hreflang="zh-CN" href="{SITE}{zh_path}">
-<link rel="alternate" hreflang="en" href="{SITE}{en_path}">
-<link rel="alternate" hreflang="x-default" href="{SITE}{en_path}">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E2A27'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23F7775F'/%3E%3C/svg%3E">
+{alternates}<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E2A27'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23F7775F'/%3E%3C/svg%3E">
 <link rel="preload" href="/assets/fonts/AtkinsonHyperlegibleNext-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css?v={VERSION}">
 <script src="/site.js?v={VERSION}" defer></script>
@@ -880,6 +883,34 @@ def case_page(slug, lang):
     return h + footer(lang)
 
 
+# 文章页（2026-12-02，卡 20261202-004、006）。默认不生成：整站部署会把 dist/ 整个带上，长文没过以前 dist/ 里不能有它。
+# 现在只能这样看：python tools/preview_writing.py <长文.md>（现排现看，不写文件）。
+# 长文过了以后：正文放到 articles/trust-levels.md，ARTICLE_LIVE 改成 True。没过的正文不要放进这个公开仓库。
+# 只有中文、哪一页都不链它、不进 sitemap；有英文版以后再成对。
+ARTICLE_LIVE = False
+ARTICLE = {'route': 'writing/trust-levels', 'text': ROOT / 'articles' / 'trust-levels.md', 'date': '2026 年 12 月'}
+
+def article_page(md):
+    a = writing.render(md)
+    h = head(f"{a['title']} — Tobie", a['lead'], 'zh', f"/{ARTICLE['route']}/", pair=False)
+    h = h.replace('</head>', f'<style>{writing.CSS}</style></head>')
+    # 没有英文页：顶栏照中文首页的写法，EN 按钮就指到 /en/
+    return h + topbar('zh', '/') + f'''<main id="main" class="article">
+<article class="article__col">
+<a class="back" href="/">← 首页</a>
+<h1>{escape(a['title'])}</h1>
+<div class="article__meta">冯渝程 · {ARTICLE['date']} · 约 {a['minutes']} 分钟</div>
+{a['html']}
+</article>
+</main>
+''' + footer('zh')
+
+def check_article_ready(md):
+    m = writing.DRAFT_MARKS.search(md)
+    if m:
+        raise SystemExit(f'build.py：文章里还有「{m.group(0)}」，是草稿，不能生成到 dist/。')
+
+
 # 2026-12-02（本人说「加上并部署」）：线上图片缓存一年，同名换图老访客看不到新图。页面里的图片地址都带上这张图内容的号，
 # 图变了号才变，没变的图照旧用缓存。地址里有 {草案}{物品} 这种占位的算不出内容，用 VERSION。
 # 分享卡片（og:image，带域名的地址）不加；styles.css 里直接写的几张也没加。
@@ -896,8 +927,11 @@ def img_version(m):
     return f'{m.group(0)}?v={v}'
 
 
+def stamp_images(html):
+    return IMG_URL.sub(img_version, html)
+
 def save(route, html):
-    html = IMG_URL.sub(img_version, html)
+    html = stamp_images(html)
     p = OUT / route / 'index.html'
     p.parent.mkdir(parents=True, exist_ok=True)
     # 明确写 UTF-8 和 \n：Windows 上不指定的话会按系统编码写、并把换行改成 \r\n
@@ -920,6 +954,10 @@ if __name__ == '__main__':
         save('' if lang == 'zh' else 'en', home(lang))
         for p in PROJECTS:
             save(('en/' if lang == 'en' else '') + 'work/' + p['slug'], case_page(p['slug'], lang))
+    if ARTICLE_LIVE:
+        text = ARTICLE['text'].read_text(encoding='utf-8')
+        check_article_ready(text)
+        save(ARTICLE['route'], article_page(text))
     (OUT / 'sitemap.xml').write_text(sitemap(), encoding='utf-8', newline='\n')
     (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n', encoding='utf-8', newline='\n')
     print(f'Built {2 + 2 * len(PROJECTS)} pages, sitemap.xml and robots.txt.')

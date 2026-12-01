@@ -18,7 +18,7 @@
 .tbl th{text-align:left;font-family:var(--mono);font-size:var(--fs-label);font-weight:500;color:var(--ink-2);letter-spacing:.04em;padding:0 16px 10px 0;border-bottom:1px solid var(--rule-strong);white-space:nowrap}
 .tbl td{padding:11px 16px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:#243F3B}
 .tbl th:last-child,.tbl td:last-child{padding-right:0}
-.tbl--wide table{min-width:560px}   /* 390 宽时第三列露半截，看得出右边还有 */
+.tbl--wide table{min-width:min(560px,160%)}   /* 320–390 宽时第三列都露半截，看得出右边还有 */
 /* 还没滑到头的那一侧有一道浅影，滑到头就没了：前两层底色跟着内容走，后两层影子钉在框边 */
 .tbl--wide{background:linear-gradient(90deg,var(--canvas) 40%,transparent) 0 0/36px 100%,linear-gradient(270deg,var(--canvas) 40%,transparent) 100% 0/36px 100%,linear-gradient(90deg,rgba(14,42,38,.11),transparent) 0 0/14px 100%,linear-gradient(270deg,rgba(14,42,38,.11),transparent) 100% 0/14px 100%;background-repeat:no-repeat;background-attachment:local,local,scroll,scroll}
 .tbl:not(.tbl--wide) td:first-child{white-space:nowrap}

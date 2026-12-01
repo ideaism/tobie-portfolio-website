@@ -57,7 +57,7 @@
     } else if (mk === 'held') {
       const t = div('mk mk-held' + (it.label && !tray ? ' low' : '') + (it.s === 0 && !tray ? ' l' : '') + (tray ? '' : ' short'), `有人要处理 · ${holdH(it)} 小时`);   // 最左一格：往右靠，别顶到内壁
       // 第二批 3：层板上地方小，只写“30 小时”，前面一个小钟；整句留在托盘、白卡和“查看处理”里
-      if (!tray) { t.innerHTML = `<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path d="M6 3.7V6l1.6 1.1"/></svg>${holdH(it)} 小时`; t.setAttribute('aria-label', `有人要处理 · ${holdH(it)} 小时`); }
+      if (!tray) { t.innerHTML = `<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path d="M6 3.7V6l1.6 1.1"/></svg>${holdH(it)}<i> 小时</i>`; t.setAttribute('aria-label', `有人要处理 · ${holdH(it)} 小时`); }
       t.style.rotate = (h % 2 ? 2.5 : -2) + 'deg';
       host.append(t);
     } else if (mk === 'offer') {
@@ -68,7 +68,7 @@
   }
   function sync(rec) {
     const it = rec.it, mk = markOf(rec);
-    const key = mk + '|' + (mk === 'held' ? holdH(it) : '') + '|' + (it.label ? 1 : 0);
+    const key = mk + '|' + (mk === 'held' ? holdH(it) : '') + '|' + (it.label ? 1 : 0) + (it.s === 0 ? 'l' : '');
     if (rec.el && !rec.hidden && (rec.mkK !== key || rec.mkEl !== rec.el)) { paint(rec.el, mk, it, false); rec.mkK = key; rec.mkEl = rec.el; }
     if (rec.tv && (rec.mkTK !== key || rec.mkTv !== rec.tv)) { paint(rec.tv.box, mk, it, true); rec.mkTK = key; rec.mkTv = rec.tv; }
     // 请吃：主人贴纸先收起来（app.js 的 setSticker 每次会重设 className，所以每帧看一眼）
@@ -102,6 +102,8 @@
     const F = K.cur, tr = K.tray;
     if (K.mode !== 'open' || tr.on || !F.popped) return;
     if (+document.getElementById('bubble').style.opacity < 0.5) return;
+    const ask = window.NUDGE && NUDGE.now(F);
+    if (ask) { AP.showItem(ask); return; }   // 有人托企鹅说的那件：直接打开它的卡
     let by = counted(F).by;
     if (!Object.keys(by).length) {
       by = {};
@@ -211,7 +213,8 @@
     if (s === 'paused') meta += `<span class="mkchip">已暂停</span>`;
     if (off) meta += `<span class="mkchip offer">谁想吃都可以拿 · ${it.offer}</span>`;
     const holdRow = held ? `<div class="mkhold"><span>有人打算处理它 · 还有 ${holdH(it)} 小时</span><button data-act="mk-release">先别动</button></div>` : '';
-    const canHold = (it.kind === 'unknown' || attn(s)) && !held;
+    const asked = !!window.NUDGE && NUDGE.asked(rec);   // 有人托企鹅说了这件：一定能“我打算处理它”
+    const canHold = (it.kind === 'unknown' || attn(s) || asked) && !held;
     if (it.kind === 'unknown') {
       return { meta, replace: true,   // 第四步：没人认的也能处理掉（不换鱼，掉进垃圾桶；留回执）
         btns: holdRow + `<button class="go" data-act="eat"><span>处理掉它</span></button><div class="row2${canHold ? '' : ' mkone'}"><button data-act="mk-claim">这是我的</button>${canHold ? '<button data-act="mk-hold">我打算处理它</button>' : ''}</div>` };
@@ -221,10 +224,11 @@
     if (canHold) b.push('<button data-act="mk-hold">我打算处理它</button>');
     if (mine && !off && M.pick !== rec) b.push('<button data-act="mk-offer">谁想吃都可以拿</button>');
     if (mine && off) b.push('<button data-act="mk-unoffer">收回</button>');
-    let btns = holdRow + (b.length ? `<div class="mkrow n${b.length}">${b.join('')}</div>` : '');
+    let btns = holdRow + (asked && M.pick !== rec ? NUDGE.strip(rec) : '') + (b.length ? `<div class="mkrow n${b.length}">${b.join('')}</div>` : '');
     if (mine && !off && M.pick === rec) {
       btns += `<div class="mkpick"><div class="mkq">开放多久？</div><div class="seg">${OFFERS.map(o => `<button data-act="mk-offer-d" data-d="${o}">${o}</button>`).join('')}</div></div>`;
     }
+    if (window.NUDGE) btns += NUDGE.row(rec);   // “托企鹅说一声”在最底下
     return { meta, btns, replace: false };
   }
   // 卡上记号那几个按钮。app.js 已经挡掉了卡刚换过内容时的连点（sheetLocked）
@@ -235,11 +239,12 @@
       it.kind = 'mine'; delete it.ask; K.restyle(rec); M.pick = null; tick(); K.openEdit(rec); K.toast('已标记为你的', K.aboveSheet());
     }
     else if (a === 'mk-resume') { M.resumed.add(it.id); done(); }
-    else if (a === 'mk-hold') { it.hold = 48; done('已挂起 48 小时'); }
+    else if (a === 'mk-hold') { it.hold = 48; if (window.NUDGE) NUDGE.answer(it.id); done('已挂起 48 小时'); }
     else if (a === 'mk-release') { delete it.hold; done('保持原样'); }
     else if (a === 'mk-offer') { M.pick = rec; K.refill(rec); }
-    else if (a === 'mk-offer-d') { if (OFFERS.includes(b.dataset.d)) it.offer = b.dataset.d; done('已开放取用'); }
+    else if (a === 'mk-offer-d') { if (OFFERS.includes(b.dataset.d)) it.offer = b.dataset.d; if (window.NUDGE) NUDGE.answer(it.id); done('已开放取用'); }
     else if (a === 'mk-unoffer') { delete it.offer; done('已收回'); }
+    else if (a.startsWith('mk-nudge') && window.NUDGE) return NUDGE.act(a, rec, b, done);   // 托企鹅说一声（nudge.js）
     else return false;
     return true;
   }
@@ -262,7 +267,7 @@
   function tick() {
     K.FR.forEach(F => {
       Object.values(F.recs).forEach(sync);
-      const html = bubbleHTML(counted(F).n);
+      const html = (window.NUDGE && NUDGE.line(F)) || bubbleHTML(counted(F).n);   // 有人托企鹅说的先说（nudge.js）
       if (M.bub.get(F) !== html) { M.bub.set(F, html); K.setBubble(F, html); }
     });
     if (M.pick && K.mode !== 'picked') M.pick = null;

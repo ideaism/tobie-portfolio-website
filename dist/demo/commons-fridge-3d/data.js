@@ -140,3 +140,7 @@ window.FRIDGE.magnets = [
 // 第四步（2026-11-19）：鸡蛋 5 / 7 天只在默认界面「冰箱贴」，旧界面 ?skin=0 和方向 B 还是 2 天，截图不变。
 { const q = new URLSearchParams(location.search).get('skin');
   if (q !== '0' && q !== 'b') window.FRIDGE.items.find(i => i.id === 't1-eggs').days = 5; }
+
+// 托企鹅说一声（nudge.js）：预先放一件“有人想起它了”。只在默认界面「冰箱贴」；?nudge=0 不放（功能还在），用来和改之前比
+{ const p = new URLSearchParams(location.search), q = p.get('skin');
+  if (q !== '0' && q !== 'b' && p.get('nudge') !== '0') window.FRIDGE.items.find(i => i.id === 't2-cheese').nudge = 'look'; }

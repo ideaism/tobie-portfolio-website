@@ -1,0 +1,9 @@
+/* 托企鹅说一声（nudge.js）。只有默认界面「冰箱贴」有。牛皮纸条照 .mkhold，小按钮照 .seg（看着 34 高，能点 44），字都用正文字体 */
+.skin-a #sheet .ng { margin-top: 14px; font-family: var(--font); font-size: 13px; color: var(--muted); }
+.skin-a #sheet .meta + .ng { margin-top: 0; }   /* 别人的卡：上面就是归属那行，它自己带着下边距 */
+.skin-a #sheet .ngq { margin-bottom: 8px; }
+.skin-a #sheet .ngq b { font-weight: 600; color: var(--ink); }
+.skin-a #sheet .ngdone { line-height: 34px; }
+.skin-a #sheet .ngask { margin: 8px 0 10px; }
+/* style.css 里顶栏的 .seg 自带药丸底、内边距和阴影，这里去掉 */
+.skin-a #sheet .ng .seg { height: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; }

@@ -11,7 +11,7 @@
 .skin-a .mk-tape.overdue .in { background: repeating-linear-gradient(90deg, rgba(255, 236, 220, .2) 0 2px, rgba(255, 236, 220, 0) 2px 6px), linear-gradient(180deg, #b4502f, #94391f); }
 .titem .tbox > .mk-tape { left: -10px; top: 2px; }
 
-/* ---------- 有人要处理：东西下沿挂一张牛皮纸小吊牌，左头打个孔穿根线 ---------- */
+/* ---------- 有人要处理：东西身上挂一张牛皮纸小吊牌，左头打个孔穿根线 ---------- */
 .skin-a .mk-held { position: absolute; left: 50%; top: calc(100% - 9px); translate: -50% 0; pointer-events: none; opacity: var(--mf, 1);
   height: 15px; line-height: 15px; padding: 0 4px 0 9px; border-radius: 2px 4px 4px 2px; white-space: nowrap;
   font-family: var(--font); font-size: 8.5px; font-weight: 700; letter-spacing: -.02em; color: #5f4527;
@@ -19,11 +19,15 @@
 .skin-a .mk-held::before { content: ""; position: absolute; left: 3px; top: 5.5px; width: 4px; height: 4px; border-radius: 50%; background: #fffaf0;
   box-shadow: inset 0 0 0 1px rgba(95, 69, 39, .35); }
 .skin-a .mk-held::after { content: ""; position: absolute; left: 5px; bottom: 100%; width: 1px; height: 7px; background: rgba(95, 69, 39, .55); rotate: 18deg; transform-origin: 50% 100%; }
-.skin-a .mk-held.low { top: calc(100% + 3px); }   /* 有名字小标签（75% 处）的东西：吊牌挂到下面去，不压字 */
 .skin-a .mk-held.l { left: -4px; translate: 0 0; }
 .titem .tbox > .mk-held { top: calc(100% - 10px); }
 /* 第二批 3：层板上的吊牌只写“30 小时”，前面一个小钟（线描，跟手提箱同一种笔画）；整句留在白卡和“查看处理”里 */
 .skin-a .mk-held.short { height: 17px; line-height: 17px; padding: 0 5px 0 10px; font-size: 11px; letter-spacing: 0; display: flex; align-items: center; gap: 2px; }
+.skin-a .mk-held.short { top: calc(100% - 22px); }   /* 卡 20261201-022：往上挪到东西身上，不压层名胶带 */
+.skin-a .mk-held.short.low { top: calc(75% - 27px); margin-left: -20px; }   /* 有名字小标签的：挂在标签上面，也不压层名；往左让开右上角的圆贴 */
+.skin-a .mk-held.short.low.l { margin-left: 0; }   /* 最左一格左边没地方让：只写数字 */
+.skin-a .mk-held.short i { font-style: normal; white-space: pre; margin-left: -2px; }
+.skin-a .mk-held.short.low.l i { display: none; }
 .skin-a .mk-held.short::before { top: 6.5px; }
 .skin-a .mk-held.short svg { flex: none; width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 

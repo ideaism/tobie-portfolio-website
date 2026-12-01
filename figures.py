@@ -449,7 +449,7 @@ FIGURES = {
    'label': ['九种失灵方式里的前三种', 'Three of the nine failures'],
    'items': [{'title': ['开封的东西被忘掉', 'Opened food is forgotten'], 'text': ['→ 到了计划的时候提醒，卡上写放了几天', '→ It surfaces as its plan comes due, and the card says how many days it has been in']},
              {'title': ['同样的包装没主人，占着好几个月', 'Identical packs with no owner sit for months'], 'text': ['→ 「发现东西」入口，归属锁成未知，留 48 小时', '→ A “found something” entry that locks ownership to unknown for 48 hours']},
-             {'title': ['该提醒的没提醒，怕像在抱怨', 'A reminder goes unsent for fear of complaining'], 'text': ['→ 不出现名字，只按区域说', '→ No names, only areas']}],
+             {'title': ['该提醒的没提醒，怕像在抱怨', 'A reminder goes unsent for fear of complaining'], 'text': ['→ 托企鹅说一声，不写是谁（3D 小样）', '→ Ask the penguin to pass it on, unnamed (3D prototype)']}],
    'caption': ['', '']},
   {'kind': 'fold', 'summary': ['看全部九种失灵方式', 'See all nine failures'], 'figs': [
    {'kind': 'image', 'src': 'fridge/sub-failures', 'prov': 'submission', 'project': 'fridge', 'bg': '#F6F0E3',

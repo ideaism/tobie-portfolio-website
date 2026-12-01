@@ -673,7 +673,7 @@ def fridge_3d(lang, anchor):
         (('点一样东西', 'Tap an item'), ('看它是谁的、放了几天、打算什么时候吃', 'See whose it is, how long it has been there, and the plan for it')),
         (('把自己的东西拖给企鹅', 'Drag something of yours to the penguin'), ('处理掉了，企鹅得一条鱼', 'It is dealt with, and the penguin gets a fish')),
         (('把自己的东西拖到别的层', 'Drag something of yours to another shelf'), ('换了位置，还是我的', 'It moves, and it is still yours')),
-        (('点二层「+2」里的果酱', 'Tap the jam inside “+2” on the second shelf'), ('小满的，放在我的层，没有处理按钮', 'Xiaoman’s, sitting on my shelf: no button to dispose of it')),
+        (('点二层「+2」里的果酱', 'Tap the jam inside “+2” on the second shelf'), ('小满的，放在我的层：不能处理，可以托企鹅说一声', 'Xiaoman’s, sitting on my shelf: you can’t dispose of it, but you can ask the penguin to pass it on')),
     ))
     return f'''<section class="proto frame-block" id="{anchor}" data-live="{FRIDGE_3D_URL}" data-component="Live prototype">
 {_frame_label(T('The Commons Fridge · 3D 小样', 'The Commons Fridge · 3D prototype'), T('可运行原型', 'Working prototype'), 'prov--live', 'fridge')}

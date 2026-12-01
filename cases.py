@@ -216,7 +216,7 @@ CASES = {
  {'label':['07 / 3D 小样','07 / 3D prototype'],'title':['把冰箱本身做成界面。','The fridge itself is the interface.'],'text':[
  ['我把下一版的首页做成一台能直接上手的冰箱：开门、拿起东西、拖到别的层、拖给企鹅吃掉。每个手势都对应产品里的一件事。','I turned the next version’s home screen into a fridge you handle directly: open the door, pick something up, drag it to another shelf, or feed it to the penguin. Every gesture maps to something the product already does.'],
  ['吃掉一样东西，企鹅得一条鱼；一周没有东西放坏，门上多一枚冰箱贴，可以随手挪、转。','Eat something and the penguin gets a fish. Go a week without anything spoiling and a new magnet appears on the door, free to move and turn.']],
- 'insight':['提醒不靠推送，靠企鹅和门上的冰箱贴。','Reminders come from the penguin and the magnets on the door, not from push notifications.']},
+ 'insight':['提醒不靠推送：托企鹅说一声，主人打开冰箱才听到。','No push notifications: ask the penguin, and the owner hears it when they open the fridge.']},
  {'label':['08 / 下一步','08 / Next iteration'],'title':['先观察人如何使用，再判断设计是否成立。','Observe use before claiming effectiveness.'],'text':[
  ['下一轮会优先验证“计划”式表达能否被首次使用者理解，再比较角色方向与 NFC 入口。比较用的材料已经印好。','The next iteration would test whether first-time users understand the plan-based framing, then compare character directions and NFC entry points. The comparison materials are printed and ready.'],
  ['我也希望寻找能够成功维护共享库存的反例家庭。现有样本对失败的描述更充分，反例能帮助判断哪些复杂度应该保留、哪些可以删去。','I would also seek a household that successfully maintains a shared inventory. The existing sample describes failure more fully; a counterexample could clarify which complexity is useful and which can be removed.']]}

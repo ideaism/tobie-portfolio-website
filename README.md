@@ -11,6 +11,7 @@ Design system **“Annotated”** (v3, 2026-09-19): the site is a working canvas
 | `cases.py` | Case study text (paired zh / en) |
 | `figures.py` | Evidence figures per case section, with provenance |
 | `prototypes.py` | Demos built on original screens: click-through flows, guided tour, SMT component replica, live Fridge prototype; and the three PlayBook Studio interactions rebuilt in code (`STUDIO`: free to operate inside limits, labelled as a 2026 rebuild) |
+| `writing.py`, `writing.css` | The article page `/writing/trust-levels/` (Chinese only). Off by default: `ARTICLE_LIVE = False` in `build.py`, so nothing lands in `dist/`. Local preview: `python tools/preview_writing.py <article.md> [port]` |
 | `tools/prepare_assets.py` | Exports original screens/photos to `dist/assets/work/` (+ `manifest.json`) |
 | `dist/styles.css` | Tokens and components |
 | `dist/site.js` · `dist/prototype.js` | Navigation, lightbox, reveal · demo engine |

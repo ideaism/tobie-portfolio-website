@@ -18,13 +18,13 @@
 .tbl th{text-align:left;font-family:var(--mono);font-size:var(--fs-label);font-weight:500;color:var(--ink-2);letter-spacing:.04em;padding:0 16px 10px 0;border-bottom:1px solid var(--rule-strong);white-space:nowrap}
 .tbl td{padding:11px 16px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:#243F3B}
 .tbl th:last-child,.tbl td:last-child{padding-right:0}
-.tbl--wide table{min-width:540px}   /* 390 宽时第三列露半截，看得出右边还有 */
+.tbl--wide table{min-width:560px}   /* 390 宽时第三列露半截，看得出右边还有 */
 /* 还没滑到头的那一侧有一道浅影，滑到头就没了：前两层底色跟着内容走，后两层影子钉在框边 */
-.tbl--wide{background:linear-gradient(90deg,var(--canvas) 40%,transparent) 0 0/36px 100%,linear-gradient(270deg,var(--canvas) 40%,transparent) 100% 0/36px 100%,linear-gradient(90deg,rgba(14,42,38,.16),transparent) 0 0/14px 100%,linear-gradient(270deg,rgba(14,42,38,.16),transparent) 100% 0/14px 100%;background-repeat:no-repeat;background-attachment:local,local,scroll,scroll}
+.tbl--wide{background:linear-gradient(90deg,var(--canvas) 40%,transparent) 0 0/36px 100%,linear-gradient(270deg,var(--canvas) 40%,transparent) 100% 0/36px 100%,linear-gradient(90deg,rgba(14,42,38,.11),transparent) 0 0/14px 100%,linear-gradient(270deg,rgba(14,42,38,.11),transparent) 100% 0/14px 100%;background-repeat:no-repeat;background-attachment:local,local,scroll,scroll}
 .tbl:not(.tbl--wide) td:first-child{white-space:nowrap}
 .tbl td a{white-space:nowrap}
 /* 手机上表滑到头接着拖，Chrome 会当成「上一页 / 下一页」。实测写在 .tbl 上拦不住，要写在 html 上、.tbl 不写才拦得住。
    只在触屏、表真的要滑的宽度里开：电脑上触控板两指返回照旧。 */
 @media (pointer:coarse) and (max-width:720px){html{overscroll-behavior-x:contain}.tbl{overscroll-behavior-x:auto}}
-@media (max-width:640px){.article{padding-top:40px}.article p,.article li{line-height:1.8}.article h2{text-wrap:wrap}.tbl:not(.tbl--wide) td:first-child{white-space:normal;min-width:4.6em}}
+@media (max-width:640px){.article{padding-top:40px}.article p,.article li{line-height:1.8}.article h2{text-wrap:wrap}.tbl:not(.tbl--wide) td:first-child{white-space:normal;min-width:calc(4.1em + 16px)}}
 @media print{.tbl{overflow:visible}.tbl--wide table{min-width:0}}

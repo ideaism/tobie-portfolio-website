@@ -679,3 +679,4 @@ PlayBook
 - **第 2 版又打回（卡 20261201-008）**，`VERSION` 是 `20261201b`，只在本机：冰箱、青桔、SMT 三页的放大圆钮挪到图下面（`build.py` 的 `ZOOM_BELOW`，`tests/test_zoom_below.py` 看着）。PlayBook、Agent Matrix 没动。曲线图重画等卡。
 - **第 3 版曲线（卡 20261201-013 选 C）**，`VERSION` 是 `20261201c`，只在本机：冰箱 01 曲线改成网页画（kind `'emotion'`）。24 个数照 `sub-L08-curves.png`，没改；短句的意思也都在那一页上（S4 有人开口、B 挪到公共桌）。线画成平滑的，节点在原位。人像用 `persona-b`、`persona-d`。`cut-curves` 不再用在页面上，文件和裁图写法留着。原稿整页仍在折叠里。
 - **冰箱两张图重截（卡 20261202-005 选 A，2026-12-02）**，`VERSION` 是 `20261202b`：04 `3d-other-on-my-shelf`（新小样，多「托企鹅说一声」那行）；06 `cut-owner` 裁切改成 `(0, 1212, 780, 1688)`；07 `3d-drag-shelf` 换短版 18.5 秒，源图改成无损动态 WebP（`sources/work/fridge/3d-drag-shelf.webp`，私有备份同名；旧的 `.gif` 留着没用）。无头 Chrome、模拟鼠标录的，没修图。同排另外两条、`3d-weekly-pass` 和封面里的旧果酱图没动。
+- **图片地址带内容号（2026-12-02，本人说「加上并部署」）**：`build.py` `save()` 给页面里的 `/assets/….webp` 等加 `?v=` 加这张图内容的前 8 位 sha1，图变号才变；`tests/test_image_version.py` 看着。没加的：`styles.css` 里直接写的 5 张、分享卡片、视频、PDF、`demo/` 里的小样。

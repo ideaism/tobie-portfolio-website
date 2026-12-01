@@ -8,7 +8,7 @@ Design system: docs/design-system.md, implemented in dist/styles.css.
 """
 from pathlib import Path
 from html import escape
-import json, re
+import hashlib, json, re
 
 from cases import CASES
 from figures import FIGURES, PROV
@@ -880,7 +880,24 @@ def case_page(slug, lang):
     return h + footer(lang)
 
 
+# 2026-12-02（本人说「加上并部署」）：线上图片缓存一年，同名换图老访客看不到新图。页面里的图片地址都带上这张图内容的号，
+# 图变了号才变，没变的图照旧用缓存。地址里有 {草案}{物品} 这种占位的算不出内容，用 VERSION。
+# 分享卡片（og:image，带域名的地址）不加；styles.css 里直接写的几张也没加。
+IMG_URL = re.compile(r'(?<![\w./-])/assets/([\w./{}-]+\.(?:webp|png|jpe?g|gif|svg))(?![\w?])')
+def img_version(m):
+    rel = m.group(1)
+    f = OUT / 'assets' / rel
+    if '{' in rel:
+        v = VERSION
+    elif f.is_file():
+        v = hashlib.sha1(f.read_bytes()).hexdigest()[:8]
+    else:
+        return m.group(0)      # 没有这张图：不加，交给 verify.py 报
+    return f'{m.group(0)}?v={v}'
+
+
 def save(route, html):
+    html = IMG_URL.sub(img_version, html)
     p = OUT / route / 'index.html'
     p.parent.mkdir(parents=True, exist_ok=True)
     # 明确写 UTF-8 和 \n：Windows 上不指定的话会按系统编码写、并把换行改成 \r\n

@@ -71,6 +71,8 @@ class Writing(unittest.TestCase):
 
     def test_wide_table_scroll_stays_inside(self):
         self.assertRegex(writing.CSS, r'\.tbl\{[^}]*overflow-x:auto;overscroll-behavior-x:contain')
+        # 触屏上要写在 html 上、表不写，滑到头才不会翻到上一页（无头 Chrome 实测）
+        self.assertIn('@media (pointer:coarse) and (max-width:720px){html{overscroll-behavior-x:contain}.tbl{overscroll-behavior-x:auto}}', writing.CSS)
 
     def test_drafts_are_refused(self):
         build.check_article_ready(MD)

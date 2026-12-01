@@ -21,5 +21,8 @@
 .tbl--wide table{min-width:640px}
 .tbl:not(.tbl--wide) td:first-child{white-space:nowrap}
 .tbl td a{white-space:nowrap}
+/* 手机上表滑到头接着拖，Chrome 会当成「上一页 / 下一页」。实测写在 .tbl 上拦不住，要写在 html 上、.tbl 不写才拦得住。
+   只在触屏、表真的要滑的宽度里开：电脑上触控板两指返回照旧。 */
+@media (pointer:coarse) and (max-width:720px){html{overscroll-behavior-x:contain}.tbl{overscroll-behavior-x:auto}}
 @media (max-width:640px){.article{padding-top:40px}.article p,.article li{line-height:1.8}}
 @media print{.tbl{overflow:visible}.tbl--wide table{min-width:0}}

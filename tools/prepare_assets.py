@@ -362,7 +362,7 @@ JOBS = {
 # name -> (源 GIF, 质量, 每几帧留一帧)。抽帧时被跳过的帧时长加到留下的那一帧上，总时长和播放速度不变
 ANIMS = {
     'fridge/3d-open-door': (SRC / 'work' / 'fridge' / '3d-open-door.gif', 70, 1),
-    'fridge/3d-drag-shelf': (SRC / 'work' / 'fridge' / '3d-drag-shelf.gif', 70, 1),
+    'fridge/3d-drag-shelf': (SRC / 'work' / 'fridge' / '3d-drag-shelf.webp', 70, 1),   # 2026-12-02 重录，源是无损动态 WebP
     'fridge/3d-magnet-drag-turn': (SRC / 'work' / 'fridge' / '3d-magnet-drag-turn.gif', 70, 1),
     'fridge/3d-weekly-pass': (SRC / 'work' / 'fridge' / '3d-weekly-pass.gif', 70, 1),
     'fridge/3d-penguin-cheer': (SRC / 'work' / 'fridge' / '3d-penguin-cheer.gif', 70, 1),
@@ -422,7 +422,7 @@ CROP = {
     **{f'fridge/persona-{k}': (x, 250, x + 440, 694) for k, x in zip('abcd', (58, 546, 1035, 1524))},   # 四张人像，格子里面
     'fridge/cut-curves': (150, 240, 1965, 880),        # 曲线和两条轴，四周的白边在 WHITEN 里补
     'fridge/round-3': (56, 258, 650, 652), 'fridge/round-4a': (714, 258, 1308, 652), 'fridge/round-4b': (1374, 261, 1964, 649),
-    'fridge/cut-owner': (0, 1333, 780, 1688),          # 底部物品卡
+    'fridge/cut-owner': (0, 1212, 780, 1688),          # 底部物品卡
     'fridge/cut-unknown': (0, 1112, 780, 1688),
     'smt/order-collateral': (20, 20, 364, 505),
     'smt/order-sell-repay': (384, 526, 728, 1012),
@@ -478,6 +478,7 @@ def export_anim(name, src, quality, step):
     frames, durations = [], []
     for i in range(im.n_frames):
         im.seek(i)
+        im.load()          # WebP 的每帧时长要 load 以后才有
         d = im.info.get('duration', 100)
         if i % step == 0:
             fr = im.convert('RGBA')

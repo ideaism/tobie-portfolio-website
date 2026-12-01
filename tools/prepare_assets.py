@@ -181,9 +181,9 @@ JOBS = {
     'playbook/campaign-mission-card': (SRC / 'work' / 'playbook' / 'campaign' / 'mission-card.png', 494, 86),
     'playbook/campaign-mission-create': (SRC / 'work' / 'playbook' / 'campaign' / 'mission-create.png', 498, 86),
     # 2026-11-26（第 2 批第 3 条）：「更多系统模块」三行折叠左边的关键屏缩略图，显示 72×96，导 2 倍；裁切见 CROP
-    'playbook/thumb-context': (V2 / 'app-search.png', 144, 84),
-    'playbook/thumb-showcase': (SRC / 'work' / 'playbook' / 'app-showcase-filled@2x.png', 144, 84),
-    'playbook/thumb-trading': (SRC / 'work' / 'playbook' / 'app-barter-request.png', 144, 84),
+    'playbook/thumb-context': (SRC / 'work' / 'playbook' / 'ui-search-global@2x.png', 144, 84),
+    'playbook/thumb-showcase': (SRC / 'work' / 'playbook' / 'ui-profile-filled@2x.png', 144, 84),
+    'playbook/thumb-trading': (SRC / 'work' / 'playbook' / 'ui-barter-1to1@2x.png', 144, 84),
     'playbook/app-missions': (V2 / 'app-missions.png', 390, 88),
     'playbook/app-owned': (V2 / 'app-owned.png', 390, 88),
     'playbook/app-unowned': (V2 / 'app-unowned.png', 390, 88),
@@ -398,9 +398,9 @@ CROP = {
     # 2026-11-23：录屏右边是米色画布上的演示按钮（快进到周日、重放）和鼠标圈；140 帧逐帧看过，结算卡和企鹅都在手机框里（框右边到 x=217），裁到框
     'fridge/3d-weekly-pass': (0, 0, 221, 449),
     # 2026-11-26：三张缩略图都裁成 3:4，取每屏最能认出来的上半截
-    'playbook/thumb-context': (0, 0, 390, 520),            # 搜索框和分类
-    'playbook/thumb-showcase': (0, 300, 780, 1340),        # 2 倍图：头像下半到摆满物品的展示架
-    'playbook/thumb-trading': (0, 0, 390, 520),            # 发起交换：会失去的物品那一栏
+    'playbook/thumb-context': (0, 0, 780, 1040),           # 搜索框、分类、第一条结果（2026-12-02 换成点开后那套界面）
+    'playbook/thumb-showcase': (0, 90, 780, 1130),         # 头像到摆满物品的展示架、页签
+    'playbook/thumb-trading': (0, 340, 780, 1380),         # 发起交换：会失去的一栏和会得到的一栏
     # 2026-11-28：Agent Matrix 折叠行横向小图（16:10），从「改之后」左上角裁
     'agent-matrix/thumb-ba-playbook': (0, 0, 600, 375),
     'agent-matrix/thumb-ba-playbook-en': (0, 0, 600, 375),

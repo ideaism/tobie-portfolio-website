@@ -681,3 +681,60 @@ PlayBook
 - **冰箱两张图重截（卡 20261202-005 选 A，2026-12-02）**，`VERSION` 是 `20261202b`：04 `3d-other-on-my-shelf`（新小样，多「托企鹅说一声」那行）；06 `cut-owner` 裁切改成 `(0, 1212, 780, 1688)`；07 `3d-drag-shelf` 换短版 18.5 秒，源图改成无损动态 WebP（`sources/work/fridge/3d-drag-shelf.webp`，私有备份同名；旧的 `.gif` 留着没用）。无头 Chrome、模拟鼠标录的，没修图。同排另外两条、`3d-weekly-pass` 和封面里的旧果酱图没动。
 - **图片地址带内容号（2026-12-02，本人说「加上并部署」）**：`build.py` `save()` 给页面里的 `/assets/….webp` 等加 `?v=` 加这张图内容的前 8 位 sha1，图变号才变；`tests/test_image_version.py` 看着。没加的：`styles.css` 里直接写的 5 张、分享卡片、视频、PDF、`demo/` 里的小样。
 - **PlayBook「更多系统模块」三张小图（2026-12-02，本人指出没换，卡 20261202-008 选 A）**，已上线：从旧线框换成各行点开后已有的那套界面。`thumb-context` 裁自 `ui-search-global@2x`，`thumb-showcase` 裁自 `ui-profile-filled@2x`，`thumb-trading` 裁自 `ui-barter-1to1@2x`，只裁没修图。旧小图和改前改后在 `04-shared/qa/walkthrough/2026-12-02-PlayBook小图/`。
+
+## 2026-12-04 PDF 作品集 v2：照网站改（只在本机，没部署）
+
+本人说「把 PDF 根据网站作品集的内容进行适当的修改，然后交给 codex 和 gemini 进行审查」。`dist/assets/Yucheng-Feng-Portfolio.pdf` 换成新版。网站代码、页面、`VERSION` 都没动。
+
+- Figma：投递稿文件里新建一页「PDF v2 · 2026-12」，从原来那页复制后改。原来那页没动。39 帧，每帧 1920×1080。
+- 顺序照网站：封面、总览、Agent Matrix 4 页（新加）、PlayBook 10 页、兴业 SMT 6 页、The Commons Fridge 8 页、青桔 8 页、联系页。旧 PDF 37 页。
+  - 青桔新加 1 页「Decide the metrics, then the rewards.」，配 `retro-metric-tree-en`。
+- 拿掉两页，两帧都留在 Figma，名字前加「[excluded]」：
+  - 旧 p07 版本谱系；
+  - 旧 p08，内容并进了搜索那页。
+- 换图：
+  - PlayBook 的线框全部换成网站上那套团队界面（`ui-*`），图名都标「TEAM UI」。
+  - 冰箱「Support the critical moment」那页：旧网页小样（这个小样网站已下线）换成 3D 小样两屏，`3d-home` 和 `3d-add-plan`。
+  - 冰箱「Location, ownership and permission」那页配 3D 小样的果酱和「不确定是谁的」两图。
+- 照网站改的字，主要的几处：
+  - 封面：一句话和项目列表。
+  - 总览：五张卡，标题改成「One approach, five projects as evidence.」。
+  - Agent Matrix：
+    - 181 张卡 / 203 张卡的范围写清楚；
+    - 信任等级注明来自 Lauren Tan 的分享，等级由 Claude 起草。
+  - PlayBook：
+    - 「Refract Labs」改成「Startup founding team」；
+    - 结果页改成投资人路演、拿到投资，去掉 NIJISANJI；
+    - 「Product reviews then made cross-creator collaboration a central goal」。
+  - 兴业 SMT：
+    - 用 Industrial Securities 全称，SMT 5.0「built and launched」；
+    - 本人一栏写「helped design trading screens」；
+    - Daton 适老化方案单独一句，不放在兴业的成果里；
+    - 13 个变体只指两融下单面板。
+  - 冰箱：
+    - 写「五人合租里试用多租户版」，去掉 2026 年 9 月；
+    - 加小满果酱的例子；
+    - 冰箱门上两张照片标「researcher demo」；
+    - 下一步是「tactile and motion feedback」。
+  - 青桔：
+    - Qingju（DiDi）商业命题，四人团队，2021 年两个月；
+    - 智群奖青桔赛道最佳方案奖；
+    - 藏龙岛湿地公园实地观察（投放多、骑行少）；
+    - 旅程图「骑行后没有成就感和反馈」；
+    - 「scenery card」。
+- 中文截图都在图名或小标题里注明。
+- 链接：
+  - 总览五张卡点开英文案例页 `www.tobiefeng.com/en/work/<slug>/`；
+  - 联系页的邮箱（mailto）和 `www.tobiefeng.com/en/` 能点。
+  - 旧 PDF 链的是旧 vercel 地址。
+- 导出：Figma 逐帧截 1920×1080 PNG，转 JPEG（质量 85）后用 PyMuPDF 拼成 PDF。39 页，8.5 MB；旧版 6.8 MB。
+- 审查：
+  - 另开一个 Claude 独立审了一遍，逐页对网站文字和本文件，提了 19 条。按网站核实后改了大部分。
+  - 没改的几条：
+    - 联系页 FCA 那句，PlayBook 的「also essential in payment journeys」：这两句是本人的求职定位，不是项目事实，留给本人定；
+    - 总览卡仍写「03 / SMT」：全称放不下一行；
+    - 两处图重复：16 页和 13 页的展示柜，30 页和 29 页的冰箱；
+    - 青桔低保真流程图上原稿带的青色连线。
+  - Codex、Gemini 没审：这台云端没有它们的 key，本人两次都没给。审查提示写好交给本人自己跑，结果回来再改。
+- 没做：中文版 PDF；打印和手机上看 PDF。PDF 地址不带内容号，部署后浏览器可能还拿旧的。
+- 交接约定第 6 条说 PDF 由本人在 Figma 投递稿里同步并重新导出。这次是 agent 在新的一页上改的，请本人在 Figma 里过一遍。

@@ -39,7 +39,7 @@ def _site_email():
     return v
 
 EMAIL = _site_email()
-VERSION = '20261202b'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
+VERSION = '20261205a'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
 SITE = 'https://www.tobiefeng.com'       # 线上地址，必须带 www；canonical、分享卡片、站点地图都用它
 
 def t(zh, en, lang): return zh if lang == 'zh' else en
@@ -565,8 +565,11 @@ def figure_html(f, lang):
             name = escape(T(f['label'], lang))
             return (f'<figure class="figure frame-block"{width}>{label}<div class="frame shot-scroll{" shot-scroll--fixed" if fixed else ""}" data-scroll-shot{style}>'
                     f'<div class="shot-scroll__view" tabindex="0" role="region" aria-label="{name}{t("（可上下滑动）", " (scroll to see more)", lang)}">{img(src, T(f["label"], lang))}</div>{extra}'
-                    f'{"" if hint_up and label else hint}'    # 没挪到图名行的，提示照旧在窗口左下角
-                    f'<button type="button" class="enlarge shot-scroll__zoom" data-enlarge{full} aria-label="{t("放大：", "Enlarge: ", lang)}{name}"></button></div>{cap}</figure>')
+                    f'{"" if hint_up and label else hint}</div>'    # 没挪到图名行的，提示照旧在窗口左下角
+                    # 放大按钮（2026-12-05，卡 20261204-006）：从窗口里挪到窗口后面，图注前面。窗口裁掉超出的部分（overflow:hidden），
+                    # 按钮留在里面圆钮就出不去。按钮本身 0 高、和窗口一样宽：不开 zoom-below 时圆钮照旧落在窗口右下角，
+                    # 开了（styles.css .zoom-below .shot-scroll__zoom）落在图注那一行右边，不压图。site.js 从 figure 里找图
+                    f'<button type="button" class="enlarge shot-scroll__zoom" data-enlarge{full} aria-label="{t("放大：", "Enlarge: ", lang)}{name}"></button>{cap}</figure>')
         # 'pins' / 'notes'（2026-11-30，整站减负第 3 批）：单图也能钉编号，编号说明在图下面、图注上面；没有这两个键的图一个字都不变。
         pins = pin_layer(f['pins']) if f.get('pins') else ''
         notes = pin_notes(f['notes'], lang) if f.get('notes') else ''
@@ -814,8 +817,9 @@ def case_layout(c, key, lang, anchor='section'):
 </div>'''
     return h
 
-# 放大圆钮挪到图下面、不压图上的字和编号的案例页（2026-12-01，卡 20261201-008 第 2 版打回）。PlayBook、Agent Matrix 不在这批，没动
-ZOOM_BELOW = ('commons-fridge', 'qingju', 'smt')
+# 放大圆钮挪到图下面、不压图上的字和编号的案例页（2026-12-01，卡 20261201-008 第 2 版打回）。
+# PlayBook、Agent Matrix 2026-12-05 补上（卡 20261204-006），五个案例页都在了
+ZOOM_BELOW = ('commons-fridge', 'qingju', 'smt', 'playbook', 'agent-matrix')
 
 
 def case_page(slug, lang):

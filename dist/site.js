@@ -136,7 +136,7 @@ if (box) {
     const btn = e.target.closest('[data-enlarge]');
     if (!btn) return;
     trigger = btn;
-    const pic = btn.querySelector('img') || btn.closest('.frame').querySelector('img');   // 'scroll' figures: the button sits beside the picture, not around it
+    const pic = btn.querySelector('img') || btn.closest('.frame, figure').querySelector('img');   // 'scroll' figures: the button sits beside the picture, not around it (2026-12-05: after the window, so the first img in the figure)
     img.src = btn.dataset.full || pic.currentSrc || pic.src; img.alt = pic.alt; link.href = img.src;   // data-full (2026-11-26): the page shows a smaller copy, the lightbox the full one
     cap.textContent = btn.closest('figure')?.querySelector('figcaption')?.textContent || pic.alt;
     box.showModal(); document.body.style.overflow = 'hidden';

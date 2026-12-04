@@ -1,5 +1,6 @@
-"""放大圆钮在图下面，不压图（2026-12-01，卡 20261201-008 第 2 版打回）：冰箱、青桔、兴业 SMT 三页。
-真页面上量压没压住的脚本：04-shared/qa/walkthrough/2026-11-30-理解成本优化-第3批/zoom-overlap.mjs（1440 / 390，中英）。
+"""放大圆钮在图下面，不压图（2026-12-01，卡 20261201-008 第 2 版打回）：冰箱、青桔、兴业 SMT 三页；
+2026-12-05 补上 PlayBook、Agent Matrix（卡 20261204-006）。
+真页面上量压没压住的脚本：04-shared/qa/walkthrough/2026-12-05-圆钮-AgentMatrix-PlayBook/zoom-overlap.mjs（1440 / 390，中英；带 all 量五页）。
 
 Run: python3 -m unittest discover tests
 """
@@ -15,7 +16,7 @@ from build import ZOOM_BELOW  # noqa: E402
 
 class ZoomBelow(unittest.TestCase):
     def test_pages_carry_the_class(self):
-        self.assertTrue({'commons-fridge', 'qingju', 'smt'} <= set(ZOOM_BELOW))
+        self.assertTrue({'commons-fridge', 'qingju', 'smt', 'playbook', 'agent-matrix'} <= set(ZOOM_BELOW))
         for slug in ZOOM_BELOW:
             for lang in ('', 'en/'):
                 html = (ROOT / 'dist' / lang / 'work' / slug / 'index.html').read_text(encoding='utf-8')

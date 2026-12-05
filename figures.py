@@ -418,7 +418,7 @@ FIGURES = {
    'notes': [('s4', ['S4，出了问题、得有人开口', 'S4: something is wrong, someone must say so'], ['B、C、D 落到自己的最低点，A 没掉到 0 以下', 'B, C and D hit their lowest; A stays at 0 or above']),
              ('b', ['B 回升得最高', 'B recovers the furthest'], ['把吃的挪到公共桌', 'Moves food to a shared table']),
              ('d', ['D 一直没有回升', 'D never recovers'], ['', ''])],
-   'caption': ['最低点是人与人之间的事，不是技术问题。', 'The lowest point is social, not technical.'],
+   'caption': ['最低点在 S4：出了问题、得有人开口。', 'The lowest point is S4: something is wrong and someone must say so.'],
    'more': {'summary': ['看原稿整页', 'See the full page'], 'fig':
     {'kind': 'image', 'src': 'fridge/sub-curves', 'prov': 'submission', 'project': 'fridge', 'bg': '#F6F0E3',
      'label': ['四条情绪曲线 · 原稿', 'Four emotional curves · original page'],

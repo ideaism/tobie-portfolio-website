@@ -134,7 +134,7 @@ def footer(lang):
   <div class="contact__grid">
    <div>
     <span class="label">{t('一起聊聊', 'Let’s talk', lang)}</span>
-    <h2>{t('好的合作，<br>从一次对话开始。', 'Good work starts<br>with a conversation.', lang)}</h2>
+    <h2>{t('写邮件，<br>或加微信。', 'Email me,<br>or find me on WeChat.', lang)}</h2>
     <a class="contact__mail" href="mailto:{EMAIL}">{EMAIL} <span aria-hidden="true">↗</span></a>
     <div class="contact__links">
      <span class="contact__wechat">{t('微信 beijixinfei', 'WeChat beijixinfei', lang)}</span>
@@ -172,25 +172,25 @@ PROJECTS = [
   'label': ['Agent Matrix · 四个模型交卡，一个人拍板', 'Agent Matrix · four models raise cards, one person decides'], 'prov': 'original'},
  {'slug': 'qingju', 'project': 'qingju', 'name': 'Qingju · 青桔', 'year': '2021',
   'type': ['青桔（滴滴）商业委托 · 训练营结项', 'Commercial brief from Qingju (DiDi) · Programme capstone'],
-  'title': ['让成长体系，回到骑行本身。', 'Make growth part of the ride.'],
+  'title': ['把成长奖励接到骑行上。', 'Make growth part of the ride.'],
   'summary': ['把“提高活跃度”的业务目标，变成围绕休闲骑行的发现、记录与奖励。我们从研究一路做到高保真方案，获大赛最佳方案奖。', 'An engagement brief turned into discovery, memories and rewards around leisure riding. We carried it from research to a high-fidelity proposal that won the competition’s Best Proposal Award.'],
   'chips': [['用户研究', '旅程图', '原型', '最佳方案奖'], ['User research', 'Journey mapping', 'Prototyping', 'Best Proposal Award']],
   'label': ['青桔 · 寻宝地图与路线讨论圈，2021', 'Qingju · treasure map and route discussion, 2021'], 'prov': 'cover-ill'},
  {'slug': 'playbook', 'project': 'playbook', 'name': 'PlayBook', 'year': '2023–24',
   'type': ['创业团队 · 创作者平台', 'Startup · creator platform'],
-  'title': ['把复杂规则，变成可参与的体验。', 'Turn creator rules into fan experiences.'],
+  'title': ['设计规则编辑器和粉丝 App。', 'A rule editor and a fan app.'],
   'summary': ['创作者在 Studio 里编辑规则，粉丝在 App 里参与、收集与合成。我让同一条规则在两端都能被理解。', 'Creators build rules in Studio; fans take part, collect and craft in the App. I made the same rule understandable on both sides.'],
   'chips': [['Studio UX/UI', 'App UX', '交互原型', '竞品分析'], ['Studio UX/UI', 'App UX', 'Prototyping', 'Competitive analysis']],
   'label': ['PlayBook · Studio 活动页 + App 首页与任务页', 'PlayBook · Studio campaign page + App home and missions'], 'prov': 'original'},
  {'slug': 'smt', 'project': 'smt', 'name': 'Industrial Securities · 兴业 SMT', 'year': '2022–23',
   'type': ['在职项目 · 证券桌面软件', 'In-house · securities software'],
-  'title': ['从业务单元，建立界面秩序。', 'Let business meaning set component boundaries.'],
+  'title': ['按业务拆分交易软件的组件。', 'Let business meaning set component boundaries.'],
   'summary': ['与同事一起拆分业务单元，我负责组件、状态与使用规范，再用它们参与绘制交易、行情等页面，让高密度的金融界面可以复用。同期做的适老化方案被公司采纳为通用投标提案。', 'With colleagues I broke the product into business units; I designed and maintained the components, states and usage rules, then used them to help design trading and market-data screens, so a dense financial interface could be reused. My age-friendly proposal from the same period became the company’s standard pitch for bids.'],
   'chips': [['业务拆分', '组件设计', '适老化方案', '需求对接'], ['Business decomposition', 'Components', 'Age-friendly design', 'Requirements liaison']],
   'label': ['兴业 SMT · 项目卡', 'Industrial Securities SMT · project card'], 'prov': 'cover-gen'},
  {'slug': 'commons-fridge', 'project': 'fridge', 'name': 'The Commons Fridge', 'year': '2026',
   'type': ['硕士毕业设计', 'MA final project'],
-  'title': ['共享一台冰箱，也共享清晰的边界。', 'Make shared care easier to negotiate.'],
+  'title': ['给合租的共用冰箱设计协调工具。', 'Coordinating a shared-flat fridge.'],
   'summary': ['五场习惯访谈，把“全量库存”转向更轻的共享协调：看见物品，了解归属，再决定能做什么。附可运行的原型。', 'Five habit interviews turned a full-inventory idea into lighter coordination: see the item, understand ownership, then decide what you may do. Comes with a working prototype.'],
   'chips': [['质性研究', 'NFC 入口', '功能原型'], ['Qualitative research', 'NFC touchpoints', 'Working prototype']],
   'label': ['The Commons Fridge · 黏土厨房与 3D 小样', 'The Commons Fridge · clay kitchen and the 3D prototype'], 'prov': 'cover-ill'},   # 2026-11-30 封面换成 CF-1（卡 20261130-007）
@@ -237,7 +237,7 @@ def collage(slug, lang):
         return ('<div class="collage collage--idcard" style="--bg:#EEF5FF">'
                 + f'<div class="cover-chips" aria-hidden="true">{chips}</div>'
                 + f'<p class="cover-title{long}" aria-hidden="true">{t("兴业 SMT", "Industrial Securities SMT", lang)}</p>'
-                + f'<p class="idcard__sub" aria-hidden="true">{t("从业务单元，建立界面秩序", "Let business meaning set component boundaries", lang)}</p>'
+                + f'<p class="idcard__sub" aria-hidden="true">{t("按业务拆分交易软件的组件", "Let business meaning set component boundaries", lang)}</p>'
                 + '<p class="idcard__credit" aria-hidden="true">' + img('tobie/face', t('冯渝程', 'Yucheng Feng', lang), 'idcard__face')
                 + t('组件设计、使用规范与维护', 'Component design, specifications & maintenance', lang) + '</p>'
                 + img('gen/smt-icon-window', t('插画：玻璃质感的交易窗口 3D 图标，里面是 K 线', 'Illustration: a glassy 3D trading-window icon with a candlestick chart', lang), 'idcard__icon')
@@ -343,7 +343,7 @@ def home(lang):
   <div class="reveal">
    <p class="label path"><span>{track_text(0, lang)}</span><span>{t('英国南安普顿', 'Southampton, UK', lang)}</span></p>
    <h1 class="hero__title">{t('把复杂的系统，<br>设计得<em>让人看得懂。</em>', 'I make complex systems <em>understandable.</em>', lang)}</h1>
-   <p class="lead hero__lead">{t('我把产品背后的结构，和人们在其中做出的决定连接起来——', 'I connect the structure behind a product to the decisions people make inside it — ', lang)}{track_text(1, lang)}</p>
+   <p class="lead hero__lead">{t('2021 年起，我把产品背后的结构，和人们在其中做出的决定连接起来——', 'Since 2021 I have connected the structure behind a product to the decisions people make inside it — ', lang)}{track_text(1, lang)}</p>
    <div class="hero__ctas"><a class="btn" href="#work">{t('看作品', 'See the work', lang)} <span aria-hidden="true">↓</span></a><a class="btn btn--ghost" href="/assets/Yucheng-Feng-Portfolio.pdf" target="_blank" rel="noopener">{t('PDF 作品集', 'Portfolio PDF', lang)}</a></div>
   </div>
   <figure class="portrait frame-block reveal" data-component="Annotated figure">
@@ -433,10 +433,10 @@ DECISION_LABELS = [['问题', 'Problem'], ['考虑过的方案', 'Alternative co
 
 CASE_TITLES = {   # conclusion headlines, aligned with the PDF deck
     'agent-matrix': ['我先设计 AI 怎么问我，再用它改这份作品集。', 'I designed how AI asks me. Then I used it to rework this portfolio.'],   # 2026-11-25 重讲，卡 20261124-012 选 A（原来是卡 20261115-002 选的 A）；PDF 里还没有这个案例
-    'qingju': ['让成长体系，回到骑行本身。', 'Connect cycling rewards to the reasons people ride.'],
-    'playbook': ['把复杂规则，变成可参与的体验。', 'Turn creator rules into fan experiences.'],
-    'smt': ['从业务单元，建立界面秩序。', 'Make a securities interface reusable.'],
-    'commons-fridge': ['共享一台冰箱，也共享清晰的边界。', 'Make shared care easier to negotiate.'],
+    'qingju': ['把成长奖励接到骑行上。', 'Connect cycling rewards to the reasons people ride.'],
+    'playbook': ['设计规则编辑器和粉丝 App。', 'A rule editor and a fan app.'],
+    'smt': ['按业务拆分交易软件的组件。', 'Make a securities interface reusable.'],
+    'commons-fridge': ['给合租的共用冰箱设计协调工具。', 'Coordinating a shared-flat fridge.'],
 }
 
 def pin_layer(pins):

@@ -745,3 +745,8 @@ PlayBook
 - 改了什么：`build.py` 的 `ZOOM_BELOW` 加 `playbook`、`agent-matrix`；PlayBook 06 节「二创与联名」三张上下滑动窗口的放大按钮从窗口里挪到窗口后面（`build.py` scroll 分支），`site.js` 放大时从 figure 里找图，`styles.css` 加了这个按钮的两种位置。`tests/test_zoom_below.py` 看着五页。
 - 量的：改前 PlayBook 76 处、Agent Matrix 18 处圆钮压在图上（中英 × 1440 / 390，含折叠里的图，`zoom-overlap.mjs`）；改后五个案例页 0 处。圆钮挪下来以后碰字、碰图、被裁 0 处（`dot-collide.mjs`，五页 448 个，切换面板逐个切出来量）。三张滑动窗口中英 × 1440 / 390 真点了 12 次，都打开了对应的大图。页长每页多 0.23–0.29 屏，键盘 Tab 到滑动窗口圆钮有焦点圈、回车能放大，横向溢出 0。
 - 证据：`04-shared/qa/walkthrough/2026-12-05-圆钮-AgentMatrix-PlayBook/`。
+
+## 2026-12-05：打分短板改字（只在本机，没部署、没推送）
+
+- Commons Fridge 事实卡「我的职责」加「独立完成」：本人 2026-12-05 在审核卡 20261205-004 上确认。
+- 兴业 SMT 简介新增「按业务划分的这套组件用于跨项目复用和日夜两套主题」：依据 `04-shared/SMT-交接单-存档-2026-11-17.md:314`（本人 2026-09 确认的「组件被用于跨项目复用与日夜主题适配」）。

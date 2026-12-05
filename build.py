@@ -178,7 +178,7 @@ PROJECTS = [
   'label': ['青桔 · 寻宝地图与路线讨论圈，2021', 'Qingju · treasure map and route discussion, 2021'], 'prov': 'cover-ill'},
  {'slug': 'playbook', 'project': 'playbook', 'name': 'PlayBook', 'year': '2023–24',
   'type': ['创业团队 · 创作者平台', 'Startup · creator platform'],
-  'title': ['设计规则编辑器和粉丝 App。', 'A rule editor and a fan app.'],
+  'title': ['规则编辑器，和粉丝 App 的交互。', 'A rule editor, and a fan app’s UX.'],
   'summary': ['创作者在 Studio 里编辑规则，粉丝在 App 里参与、收集与合成。我让同一条规则在两端都能被理解。', 'Creators build rules in Studio; fans take part, collect and craft in the App. I made the same rule understandable on both sides.'],
   'chips': [['Studio UX/UI', 'App UX', '交互原型', '竞品分析'], ['Studio UX/UI', 'App UX', 'Prototyping', 'Competitive analysis']],
   'label': ['PlayBook · Studio 活动页 + App 首页与任务页', 'PlayBook · Studio campaign page + App home and missions'], 'prov': 'original'},
@@ -434,7 +434,7 @@ DECISION_LABELS = [['问题', 'Problem'], ['考虑过的方案', 'Alternative co
 CASE_TITLES = {   # conclusion headlines, aligned with the PDF deck
     'agent-matrix': ['我先设计 AI 怎么问我，再用它改这份作品集。', 'I designed how AI asks me. Then I used it to rework this portfolio.'],   # 2026-11-25 重讲，卡 20261124-012 选 A（原来是卡 20261115-002 选的 A）；PDF 里还没有这个案例
     'qingju': ['把成长奖励接到骑行上。', 'Connect cycling rewards to the reasons people ride.'],
-    'playbook': ['设计规则编辑器和粉丝 App。', 'A rule editor and a fan app.'],
+    'playbook': ['规则编辑器，和粉丝 App 的交互。', 'A rule editor, and a fan app’s UX.'],
     'smt': ['按业务拆分交易软件的组件。', 'Make a securities interface reusable.'],
     'commons-fridge': ['给合租的共用冰箱设计协调工具。', 'Coordinating a shared-flat fridge.'],
 }

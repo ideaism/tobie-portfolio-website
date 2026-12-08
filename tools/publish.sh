@@ -26,7 +26,7 @@ if [[ "${2:-}" == "--assets" ]]; then
 fi
 echo "== 1/6 构建"; python3 build.py
 echo "== 2/6 单元测试"; python3 -m unittest discover tests
-echo "== 3/6 JS 语法"; node --check dist/site.js; node --check dist/prototype.js; echo "ok"
+echo "== 3/6 JS 语法"; node --check dist/site.js; node --check dist/prototype.js; node --check dist/home3d.js; echo "ok"
 echo "== 4/6 链接与结构校验"
 if port_in_use; then
   echo "   127.0.0.1:$PORT 已有服务器，直接复用"

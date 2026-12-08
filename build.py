@@ -39,7 +39,7 @@ def _site_email():
     return v
 
 EMAIL = _site_email()
-VERSION = '20261205a'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
+VERSION = '20261208a'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
 SITE = 'https://www.tobiefeng.com'       # 线上地址，必须带 www；canonical、分享卡片、站点地图都用它
 
 def t(zh, en, lang): return zh if lang == 'zh' else en
@@ -128,7 +128,8 @@ def topbar(lang, path, current=''):
 </div></header>
 '''
 
-def footer(lang):
+def footer(lang, top='#main'):
+    """top：「回到顶部」指向哪里。首页的 #main 在首屏后面，首页传 '#top'（修改单第 1 轮 F1），其他页面不变。"""
     return f'''<footer class="contact" id="contact" data-component="Contact">
  <div class="wrap">
   <div class="contact__grid">
@@ -140,7 +141,7 @@ def footer(lang):
      <span class="contact__wechat">{t('微信 beijixinfei', 'WeChat beijixinfei', lang)}</span>
      <a href="{LINKEDIN}" target="_blank" rel="noopener">LinkedIn ↗</a>
      <a href="/assets/Yucheng-Feng-Portfolio.pdf" target="_blank" rel="noopener">{t('PDF 作品集', 'Portfolio PDF', lang)} ↗</a>
-     <a href="#main">{t('回到顶部', 'Back to top', lang)} ↑</a>
+     <a href="{top}">{t('回到顶部', 'Back to top', lang)} ↑</a>
     </div>
    </div>
    <div class="contact__penguins">{img('fridge/penguin-duo', t('Commons Fridge 项目中我设计的两只企鹅角色', 'The two penguin characters I designed for The Commons Fridge', lang))}</div>
@@ -329,7 +330,8 @@ def track_text(i, lang):
 # ------------------------------------------------------------------ home（2026-12-08 试做「3D 首屏」版，预览分支 preview/3d-hero）
 # 做法单：worktrees/portfolio-3d-hero-brief/做法单.md。样式 dist/home3d.css、脚本 dist/home3d.js，只在首页引入；
 # 新样式全部挂在 <body class="home3d"> 下面，别的页面不受影响。页面上的字全部从下面原样搬，只有四个英文展示大字是新的（GIANT）。
-GIANT = {'hero': 'HI, I’M TOBIE', 'work': 'WORK', 'how': 'HOW I WORK', 'about': 'ABOUT ME'}
+# 首屏那个按正常大小写写、CSS 转大写（读屏不会逐字母念）；它不是标题，h1 是下面原首页那句话（修改单第 1 轮 A6）。
+GIANT = {'hero': 'Hi, I’m Tobie', 'work': 'WORK', 'how': 'HOW I WORK', 'about': 'ABOUT ME'}
 
 # 3D 半身像和五个小物件：换图只改这里。图先放进 sources/home3d/，在 tools/prepare_assets.py 的 JOBS 里已登记，
 # 跑 `python tools/prepare_assets.py tobie/bust home3d/prop-compass …` 导出后，manifest 里有了就自动用上；没有就先用旧头像顶着、小物件留空位。
@@ -366,15 +368,29 @@ def hero_bust(lang):
     return img(name, T(alt, lang), 'h3-bust__img h3-bust__img--placeholder', lazy=False).replace('<img ', '<img fetchpriority="high" ', 1)
 
 
-def giant(word, tag='p', cls=''):
-    """巨字：英文展示词。tag 是 h1 时它就是页面标题；其余是装饰，读屏跳过（旁边有真正的 h2）。"""
-    aria = '' if tag == 'h1' else ' aria-hidden="true"'
-    return f'<{tag} class="h3-giant{" " + cls if cls else ""}"{aria}><span lang="en">{word}</span></{tag}>'
+def giant(word, cls='', decorative=True):
+    """巨字：英文展示词，普通块（不是标题）。段标题旁边的是装饰，读屏跳过（旁边有真正的 h2）；首屏那个读屏照读。"""
+    aria = ' aria-hidden="true"' if decorative else ''
+    return f'<p class="h3-giant{" " + cls if cls else ""}"{aria}><span lang="en">{word}</span></p>'
+
+
+# 修改单第 1 轮 H4：半身像和五件小物件是 AI 生成的，用站里已有的来源标签原文（figures.py 的 cover-gen「生成插画 / AI illustration」）。
+def gen_prov(lang, cls):
+    return f'<span class="prov {cls}">{T(PROV["cover-gen"][0], lang)}</span>'
+
+
+def band_img(name):
+    """图带用小一档的图（tools/prepare_assets.py --band 导出的 band/…，高 560）；没导出时退回原图。"""
+    small = 'band/' + name
+    return img(small if small in MANIFEST else name, '').replace('<img ', '<img aria-hidden="true" ', 1)
 
 
 def home(lang):
     path = url('', lang)
-    extra = (f'<link rel="stylesheet" href="/home3d.css?v={VERSION}">\n'
+    bust_name = HERO_BUST if HERO_BUST in MANIFEST else HERO_BUST_FALLBACK[0]
+    # 首屏半身像预加载（修改单第 1 轮 H8）：地址和 <img> 一样，save() 时一起盖上同一个内容号
+    extra = (f'<link rel="preload" as="image" href="/assets/work/{bust_name}.webp" fetchpriority="high">\n'
+             f'<link rel="stylesheet" href="/home3d.css?v={VERSION}">\n'
              f'<script src="/home3d.js?v={VERSION}" defer></script>\n')
     h = head(t('Tobie 冯渝程 — 产品与体验设计', 'Tobie (Yucheng Feng) — Product & experience design', lang),
              t('把复杂的系统，设计得让人看得懂。精选 Agent Matrix、PlayBook、兴业 SMT、The Commons Fridge 与青桔项目，附基于原始界面的可操作原型。',
@@ -386,17 +402,18 @@ def home(lang):
         (t('关于', 'About', lang), '#about'), (t('联系', 'Contact', lang), '#contact')])
 
     # ---------- 3.1 首屏
-    h += f'''<a class="skip" href="#main">{t('跳到正文', 'Skip to content', lang)}</a>
-<header class="h3-hero" data-component="Hero 3D">
+    # 「跳到正文」在首页跳到首屏的介绍文字（修改单第 1 轮 F1），「回到顶部」到 #top
+    h += f'''<a class="skip" href="#intro">{t('跳到正文', 'Skip to content', lang)}</a>
+<header class="h3-hero" id="top" data-component="Hero 3D">
  <nav class="h3-nav h3-enter" aria-label="{t('主导航', 'Main', lang)}">{nav}<a class="h3-nav__lang" href="{other}" lang="{'en' if lang == 'zh' else 'zh-CN'}" hreflang="{'en' if lang == 'zh' else 'zh-CN'}">{t('EN', '中文', lang)}</a></nav>
- {giant(GIANT['hero'], 'h1', 'h3-hero__title h3-enter')}
+ {giant(GIANT['hero'], 'h3-hero__title h3-enter', decorative=False)}
  <div class="h3-hero__stage">
-  <div class="h3-bust h3-enter" data-magnet><span class="h3-bust__glow" aria-hidden="true"></span><div class="h3-bust__body">{hero_bust(lang)}</div></div>
+  <div class="h3-bust h3-enter" data-magnet><span class="h3-bust__glow" aria-hidden="true"></span><div class="h3-bust__body">{hero_bust(lang)}</div>{gen_prov(lang, 'h3-bust__prov') if HERO_BUST in MANIFEST else ''}</div>
  </div>
  <div class="h3-hero__foot">
-  <div class="h3-hero__copy h3-enter">
-   <p class="h3-hero__path"><span>{track_text(0, lang)}</span><span>{t('英国南安普顿', 'Southampton, UK', lang)}</span></p>
-   <p class="h3-hero__line">{t('把复杂的系统，<br>设计得让人看得懂。', 'I make complex systems understandable.', lang)}</p>
+  <div class="h3-hero__copy h3-enter" id="intro" tabindex="-1">
+   <p class="h3-hero__path"><span class="h3-hero__pathin"><span>{track_text(0, lang)}</span><span>{t('英国南安普顿', 'Southampton, UK', lang)}</span></span></p>
+   <h1 class="h3-hero__line">{t('把复杂的系统，<br>设计得让人看得懂。', 'I make complex systems understandable.', lang)}</h1>
    <p class="h3-hero__lead">{t('2021 年起，我把产品背后的结构，和人们在其中做出的决定连接起来——', 'Since 2021 I have connected the structure behind a product to the decisions people make inside it — ', lang)}{track_text(1, lang)}</p>
   </div>
   <div class="h3-hero__ctas h3-enter">
@@ -411,7 +428,7 @@ def home(lang):
     # ---------- 3.2 图带（装饰）
     rows = ''
     for n, row in enumerate(BAND):
-        one = ''.join(img(name.format(lang=lang), '').replace('<img ', '<img aria-hidden="true" ', 1) for name in row)
+        one = ''.join(band_img(name.format(lang=lang)) for name in row)
         rows += f'<div class="h3-band__row" data-dir="{1 if n == 0 else -1}">{one * 3}</div>'
     h += f'<section class="h3-band" aria-hidden="true" data-band>{rows}</section>\n'
 
@@ -427,31 +444,27 @@ def home(lang):
         h += f'''
   <div class="h3-stack__item" data-slug="{p['slug']}">
    <article class="h3-card h3-in" data-component="Work card">
-    <div class="h3-card__top">
-     <span class="h3-card__num" aria-hidden="true"></span>
-     <div class="h3-card__titles">
-      <p class="h3-card__meta"><span class="h3-card__name" style="--project:var(--p-{p['project']})">{p['name']}</span><span>{p['year']} · {T(p['type'], lang)}</span></p>
-      <h3><a href="{url(p['slug'], lang)}">{T(p['title'], lang)}</a></h3>
-     </div>
+    <div class="h3-card__main">
+     <div class="h3-card__head"><span class="h3-card__num" aria-hidden="true"></span><p class="h3-card__meta"><span class="h3-card__name" style="--project:var(--p-{p['project']})">{p['name']}</span><span>{p['year']} · {T(p['type'], lang)}</span></p></div>
+     <h3><a href="{url(p['slug'], lang)}">{T(p['title'], lang)}</a></h3>
+     <div class="h3-card__copy"><p>{T(p['summary'], lang)}</p><ul class="chips">{chips}</ul></div>
      <div class="h3-card__actions"><a class="h3-pill" href="{url(p['slug'], lang)}">{t('阅读案例', 'Read the case', lang)} <span aria-hidden="true">→</span></a>{try_link}</div>
     </div>
-    <div class="h3-card__body">
-     <div class="h3-card__visual work-item__visual frame-block">{frame_label(T(p['label'], lang), T(prov_text, lang), prov_cls, p['project'])}<a href="{url(p['slug'], lang)}" tabindex="-1" aria-label="{t('阅读案例：', 'Read the case: ', lang)}{p['name']}"><div class="frame">{cover(p['slug'], lang)}</div></a></div>
-     <div class="h3-card__copy"><p>{T(p['summary'], lang)}</p><ul class="chips">{chips}</ul></div>
-    </div>
+    <div class="h3-card__visual work-item__visual frame-block">{frame_label(T(p['label'], lang), T(prov_text, lang), prov_cls, p['project'])}<a href="{url(p['slug'], lang)}" tabindex="-1" aria-label="{t('阅读案例：', 'Read the case: ', lang)}{p['name']}"><div class="frame">{cover(p['slug'], lang)}</div></a></div>
    </article>
   </div>'''
     h += '\n </div>' + WORK_ORDER_JS + '\n</div></section>'
 
     # ---------- 3.4 我怎么工作
     steps = ''.join(f'''
-  <li class="h3-step h3-in" style="--d:{n * .1:.1f}s"><span class="h3-step__num" aria-hidden="true"></span><span class="h3-step__text"><b>{T(a, lang)}</b><small>{T(b, lang)}</small></span>{prop_img(METHOD_PROPS[n], 'h3-step__prop')}</li>'''
+  <li class="h3-step h3-in" style="--d:{n * .05:.2f}s"><span class="h3-step__num" aria-hidden="true"></span><span class="h3-step__text"><b>{T(a, lang)}</b><small>{T(b, lang)}</small></span>{prop_img(METHOD_PROPS[n], 'h3-step__prop')}</li>'''
                     for n, (a, b) in enumerate(METHOD))
     h += f'''
 <section class="h3-how" id="how"><div class="wrap">
  <div class="h3-head h3-head--left h3-in">{giant(GIANT['how'])}<h2>{t('我怎么工作', 'How I work', lang)}</h2></div>
  <ol class="h3-steps" data-component="Method list">{steps}
  </ol>
+ {f'<p class="h3-how__prov">{gen_prov(lang, "")}</p>' if all(PROPS[k] in MANIFEST for k in METHOD_PROPS) else ''}
 </div></section>'''
 
     # ---------- 3.5 关于
@@ -466,6 +479,7 @@ def home(lang):
    <p class="h3-chars" data-chars>{note}</p>
    <a class="h3-btn h3-in" href="#contact"><span>{t('一起聊聊', 'Let’s talk', lang)}</span></a>
   </div>
+  {gen_prov(lang, 'h3-about__prov') if all(PROPS[k] in MANIFEST for k, _ in ABOUT_PROPS) else ''}
  </div>
  <div class="wrap h3-about__more">
   <div class="h3-about__text h3-in">
@@ -501,7 +515,7 @@ def home(lang):
   <article class="explore h3-in"><a href="{link}" target="_blank" rel="noopener" class="frame-block">{frame_label(T(label, lang), T(kind, lang), '', 'explore')}<div class="frame">{legacy_img(image, T(title, lang))}</div></a>
    <h3>{T(title, lang)}</h3><p>{T(desc, lang)}</p><a class="link-arrow" href="{link}" target="_blank" rel="noopener">{t('打开', 'Open', lang)} <span aria-hidden="true">↗</span></a></article>'''
     h += '\n </div>\n</div></section>\n</main>\n'
-    return h + footer(lang)
+    return h + footer(lang, top='#top')
 
 
 # ------------------------------------------------------------------ case

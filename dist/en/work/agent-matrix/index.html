@@ -6,7 +6,7 @@
 <script>(function(){var m=/^(ai|ux|fin)\./.exec(location.hostname);if(m)document.documentElement.setAttribute('data-track',m[1])})()</script>
 <title>Agent Matrix — I designed how AI asks me. Then I used it to rework this portfolio. — Tobie</title>
 <meta name="description" content="I reworked this portfolio with a group of AI agents. Anything I need to look at or decide reaches me as a card, and only I can give the decision. Over ten days I received 181 of them. This case is about how I designed that card, and how using it every day changed the card itself.">
-<meta name="theme-color" content="#ECF0ED">
+<meta name="theme-color" content="#0C0C0C">
 <link rel="canonical" href="https://www.tobiefeng.com/en/work/agent-matrix/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tobie · Yucheng Feng">
@@ -23,11 +23,12 @@
 <link rel="alternate" hreflang="x-default" href="https://www.tobiefeng.com/en/work/agent-matrix/">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E2A27'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23F7775F'/%3E%3C/svg%3E">
 <link rel="preload" href="/assets/fonts/AtkinsonHyperlegibleNext-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=20261208b">
-<script src="/site.js?v=20261208b" defer></script>
-<script src="/prototype.js?v=20261208b" defer></script>
+<link rel="stylesheet" href="/styles.css?v=20261209a">
+<script src="/site.js?v=20261209a" defer></script>
+<script src="/prototype.js?v=20261209a" defer></script>
+<link rel="stylesheet" href="/case3d.css?v=20261209a">
 </head>
-<body>
+<body class="case3d">
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar" data-component="Top bar"><div class="wrap topbar__inner">
  <a class="brand" href="/en/" aria-label="Tobie — home"><span class="brand__dot" aria-hidden="true"></span>Tobie<span class="brand__sub">Yucheng Feng · 冯渝程</span></a>
@@ -35,6 +36,8 @@
  <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
 </div></header>
 <main id="main" class="wrap zoom-below">
+<div class="case-top"><div class="wrap">
+<p class="h3-giant case-giant" aria-hidden="true"><span lang="en">AGENT MATRIX</span></p>
 <header class="case-head">
  <a class="back" href="/en/#work">← All work</a>
  <p class="label path" style="--project:var(--p-matrix)"><span>Agent Matrix</span><span>2026</span><span>Personal project · Multi-agent workflow</span></p>
@@ -43,6 +46,8 @@
  <dl class="case-brief" data-component="Case brief"><div><dt>Problem</dt><dd>The agents change things faster than I can review them. Knowing something was waiting on me was not enough: I often could not tell what I was meant to review, and text alone did not let me judge.</dd></div><div><dt>Key decisions</dt><dd>I set a fixed format for asking, the review card. Every card answers five questions. I look at the images, annotate and decide on a web page, and my decision and my note go back to the agent that raised the card.</dd></div><div><dt>Outcome</dt><dd>Over ten days, 181 portfolio cards went through it, with a median of 38 minutes from a card arriving to my first response. The PlayBook demos, the home-page covers, the split SMT page and the 3D fridge prototype each came from one line I wrote on a card. Cards are now checked by a second model before they reach me, and web pages and small tools no longer ask before every step.</dd></div></dl>
  <dl class="case-spec" data-component="Spec table"><div><dt>Context</dt><dd>Personal project · a multi-agent workflow first built for a game I am making, now used to rework this portfolio</dd></div><div><dt>My role</dt><dd>Requirements, trade-off decisions and acceptance; documentation and development in collaboration with Claude</dd></div><div><dt>Timeline</dt><dd>Oct 2026 – ongoing</dd></div><div><dt>Deliverables</dt><dd>Review centre (live), Feishu board, session renewal, decision dispatch, daily retrospective, AI first review, project timelines</dd></div></dl>
 </header>
+</div></div>
+<div class="case-paper"><div class="wrap">
 <div class="case-hero frame-block reveal"><div class="frame-label" style="--project:var(--p-matrix)"><span class="frame-label__name"><span>Agent Matrix · four models raise cards, one person decides</span></span></div><div class="frame"><div class="collage" style="--bg:#F1F3F8;aspect-ratio:2400/1575"><img style="left:0;top:0;width:100%;border-radius:0;box-shadow:none" src="/assets/work/agent-matrix/cover-flow-en.webp?v=44553838" width="2400" height="1575" alt="Diagram: four models — Claude, Gemini, Codex and DeepSeek — each send a card to the review center open on a phone in the middle; its Approve button is wired to one person on the right, labelled “One person decides”" loading="lazy" decoding="async"></div></div>
  <div class="case-hero__actions"><a class="btn" href="#try">Try the prototype <span aria-hidden="true">↓</span></a><a class="btn btn--ghost" href="#section-1">Read from the start</a></div></div>
 <div class="case-layout">
@@ -96,7 +101,8 @@
 <section class="case-section" id="section-5"><p class="label label--teal">05 · Next</p><h2>Fewer things that need me at all.</h2><div class="prose"><p>Everything above makes waiting for me smoother. Two rules now work on having fewer things wait for me.</p><p><b>The first covers the times I am away.</b> After three days, a non-urgent choice proceeds on the option the card recommends, and I can reverse it when I am back. Of six cards that were waiting on me during the game work, it covers three. The two blocking acceptance cards and the one that needs me to act in person still wait.</p><p><b>The second covers which kinds of work I can look at less.</b> It is a set of trust levels, four of them, set per type of task. At the lowest level the AI states its plan at every step and acts only after I agree. It moves up a level after several consecutive results I did not need to change. Only at the top level can that type of task go into scheduled or batch runs. The approach follows a talk by Lauren Tan; the levels themselves were added by Claude.</p><p>Each time I correct something, the correction has to become a rule or a check. Closing an acceptance card writes to the trust ledger on its own: passed first time counts as a pass, sent back counts as a correction. For web-page work, Claude delivered three results in a row that I did not change, and went from “ask before every step” to “act, then show the evidence.” By 29 November its small-tool work was one level higher than that, where I only spot-check. Its visual-design and design-research work are still at the lowest. Codex and DeepSeek each have a cell, also at the lowest.</p><p>Three things here carry over to another project: a fixed format for asking, a ledger that hands work over one task type at a time, and turning each correction into a check. Two things stand between this and a team using it: the scheduled tasks depend on my laptop being awake, and I am the only one who decides, with no roles and no way to pass a card to someone else. One thing left to watch: whether the number of cards I decide each day falls as more work is handed over.</p></div><div class="note" data-component="Tobie’s note"><span class="note__face" aria-hidden="true"></span><div><div class="note__who">Tobie’s note</div><p class="note__text">Trust is handed over one task type, one level at a time.</p></div></div><figure class="figure frame-block"><div class="frame-label" style="--project:var(--p-matrix)"><span class="frame-label__name"><span>Six cards waiting during the game work</span></span><span class="prov ">Drawn from project records</span></div><div class="frame"><button type="button" class="enlarge" data-enlarge aria-label="Enlarge: Six cards waiting during the game work"><div><img src="/assets/work/agent-matrix/fig-who-waits-en.webp?v=f8ecf42d" width="1800" height="948" alt="Six cards waiting during the game work" loading="lazy" decoding="async"></div></button></div><figcaption class="frame-caption">Non-urgent cards with a recommended option can go ahead; what I must see or do myself still waits.</figcaption></figure><figure class="figure frame-block"><div class="frame-label" style="--project:var(--p-matrix)"><span class="frame-label__name"><span>Four trust levels and the ledger</span></span><span class="prov ">Drawn from project records</span></div><div class="frame"><button type="button" class="enlarge" data-enlarge aria-label="Enlarge: Four trust levels and the ledger"><div><img src="/assets/work/agent-matrix/fig-trust-en.webp?v=cb1fab8f" width="1800" height="1542" alt="Four trust levels and the ledger" loading="lazy" decoding="async"></div></button></div><figcaption class="frame-caption">Every task type starts at the lowest level.</figcaption></figure></section>
  </article>
 </div>
-<a class="next" href="/en/work/playbook/"><span><span class="label">Next project</span><span class="next__name">PlayBook</span></span><span class="next__arrow" aria-hidden="true">→</span></a>
+</div></div>
+<div class="case-next"><div class="wrap"><a class="next" href="/en/work/playbook/"><span><span class="label">Next project</span><span class="next__name">PlayBook</span></span><span class="next__arrow" aria-hidden="true">→</span></a></div></div>
 </main>
 <footer class="contact" id="contact" data-component="Contact">
  <div class="wrap">

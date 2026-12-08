@@ -1915,3 +1915,34 @@ button.lp-b:hover{border-color:var(--teal)}
   .emo__note{position:relative;padding-left:32px;counter-increment:n}
   .emo__note::before{content:counter(n);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--teal-deep);color:#fff;font:700 12px/1 var(--mono)}
 }
+
+/* ---------- 21. 首页 3D 首屏和案例页共用（2026-12-08，预览分支） ----------
+   原来写在 home3d.css 里的 .home3d …，案例页（body.case3d，dist/case3d.css）也要用同一套，就挪到这里、写成 :is(.home3d,.case3d)。
+   :is() 的特指度取里面最高的一个（一个类），和原来的 .home3d 一样；放在 styles.css 最后，仍在原来那些 .contact、.btn 规则之后，首页渲染不变。 */
+:is(.home3d,.case3d){
+  --h3-bg:#0C0C0C;--h3-fg:#D7E2EA;--h3-dim:rgba(215,226,234,.7);--h3-line:rgba(215,226,234,.18);
+  --h3-accent:#F7775F;--h3-ease:cubic-bezier(.25,.1,.25,1);
+  --h3-r:28px;--h3-pad:20px;--h3-top:96px;--h3-step:28px
+}
+@media (min-width:768px){:is(.home3d,.case3d){--h3-r:50px;--h3-pad:24px;--h3-top:128px}}
+@media (min-width:1024px){:is(.home3d,.case3d){--h3-r:60px;--h3-pad:32px}}
+/* 矮窗口：叠卡吸得更靠上、层距更小，好让整张卡放得进（首页修改单第 1 轮 C1、C4；案例页不用这两个） */
+@media (min-width:768px) and (max-height:940px){:is(.home3d,.case3d){--h3-top:96px;--h3-step:20px}}
+@media (min-width:768px) and (max-height:780px){:is(.home3d,.case3d){--h3-top:72px;--h3-step:16px;--h3-pad:24px}}
+/* 巨字：银灰渐变裁成字 */
+:is(.home3d,.case3d) .h3-giant{margin:0;font-family:'Atkinson Hyperlegible Next',var(--sans);font-weight:800;text-transform:uppercase;letter-spacing:-.02em;line-height:1;white-space:nowrap;
+  background:linear-gradient(180deg,#646973 0%,#BBCCD7 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+:is(.home3d,.case3d) .h3-giant span{display:inline-block;padding-bottom:.04em}   /* 渐变裁字时给下沿留一点，逗号尾巴不被切 */
+/* 珊瑚橙胶囊按钮（首页修改单 A5）：首页的 .h3-btn；案例页封面下面的主按钮（.case-hero__actions 里不带 --ghost 的那颗） */
+.h3-btn,.case3d .case-hero__actions .btn:not(.btn--ghost){position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 30px;border-radius:999px;
+  background:linear-gradient(100deg,#F7775F 0%,#FF9B45 100%);color:#0C0C0C;font-weight:800;font-size:1rem;line-height:1.2;white-space:nowrap;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 10px 24px -14px rgba(247,119,95,.6);
+  transition:transform .2s var(--h3-ease),filter .2s}
+.h3-btn:hover,.case3d .case-hero__actions .btn:not(.btn--ghost):hover{transform:translateY(-2px);filter:brightness(1.06)}
+/* 页脚 */
+:is(.home3d,.case3d) .contact{background:#151617;margin-top:0;border-radius:var(--h3-r) var(--h3-r) 0 0;box-shadow:inset 0 1px 0 rgba(215,226,234,.12)}
+:is(.home3d,.case3d) .contact .label{color:var(--h3-accent)}
+:is(.home3d,.case3d) .contact__links a{color:var(--h3-fg);border-bottom-color:rgba(215,226,234,.35)}
+:is(.home3d,.case3d) .contact__mail:hover{color:var(--h3-accent)}
+/* 首页修改单 F2：窄屏上四个链接排成两列，「回到顶部」不再单独掉一行 */
+@media (max-width:639px){:is(.home3d,.case3d) .contact__links{display:grid;grid-template-columns:repeat(2,max-content);gap:14px 28px;align-items:baseline}}

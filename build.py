@@ -39,7 +39,7 @@ def _site_email():
     return v
 
 EMAIL = _site_email()
-VERSION = '20261208b'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
+VERSION = '20261209a'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
 SITE = 'https://www.tobiefeng.com'       # 线上地址，必须带 www；canonical、分享卡片、站点地图都用它
 
 def t(zh, en, lang): return zh if lang == 'zh' else en
@@ -533,6 +533,10 @@ CASE_HERO = {
     'commons-fridge': ('cover-ill', ['The Commons Fridge · 黏土厨房与 3D 小样', 'The Commons Fridge · clay kitchen and the 3D prototype']),
 }
 
+# 案例页页头顶上那行渐变巨字（2026-12-08，做法单-子页面第 3 条）：项目的英文短名，纯装饰（aria-hidden），兴业 SMT 的大通 tab 不另加。
+# 这是案例页唯一新增的可见文字。
+CASE_GIANT = {'agent-matrix': 'AGENT MATRIX', 'playbook': 'PLAYBOOK', 'smt': 'SMT', 'commons-fridge': 'COMMONS FRIDGE', 'qingju': 'QINGJU'}
+
 BRIEF_LABELS = [['问题', 'Problem'], ['我的关键决定', 'Key decisions'], ['结果', 'Outcome']]   # 案例开头三行摘要（2026-11-16）
 # 决策块（2026-11-16）：section 上的可选键 'decision'，四行，每行 [zh, en]；沿用开头摘要的细线表格样式，放在正文之后、图之前
 DECISION_LABELS = [['问题', 'Problem'], ['考虑过的方案', 'Alternative considered'], ['为什么没选', 'Why not'], ['结果', 'Outcome']]
@@ -933,7 +937,12 @@ def case_page(slug, lang):
     path = url(slug, lang)
     p = next(x for x in PROJECTS if x['slug'] == slug)
     title = T(CASE_TITLES[slug], lang)
-    h = head(f"{p['name']} — {title} — Tobie", c['deck'][i], lang, path) + topbar(lang, path, 'work')
+    # 2026-12-08（预览分支 preview/3d-subpages，做法单 worktrees/portfolio-3d-subpages-brief/做法单-子页面.md）：
+    # 案例页的「壳」接上首页的 3D 首屏：深色顶栏、深色页头（上面一行渐变巨字）、正文装进一张圆角浅色纸、深色「下一个项目」和页脚。
+    # 样式在 dist/case3d.css，全部挂在 body.case3d 下面；纸里面的东西原样不动。main 仍带 .wrap（test_zoom_below 认这串），case3d.css 把它放宽成整屏，宽度交给里面的 .wrap。
+    extra = f'<link rel="stylesheet" href="/case3d.css?v={VERSION}">\n'
+    h = head(f"{p['name']} — {title} — Tobie", c['deck'][i], lang, path, theme='#0C0C0C', extra=extra, body_cls='case3d') + topbar(lang, path, 'work')
+    top = giant(CASE_GIANT[slug], 'case-giant')
     facts = ''.join(f'<div><dt>{f[i]}</dt><dd>{f[i + 2]}</dd></div>' for f in c['facts'])
     brief = ''.join(f'<div><dt>{T(k, lang)}</dt><dd>{v[i]}</dd></div>' for k, v in zip(BRIEF_LABELS, c['brief']))
     prov_key, hero_label = CASE_HERO[slug]
@@ -948,14 +957,20 @@ def case_page(slug, lang):
         # 后面的 tab 各有自己的开头和章节。没开 JS 时 tab 是跳到各块的链接，几块从上往下排着都能读；site.js 把它变成真正的 tab。
         links = ''.join(f'<a class="case-tabs__tab" id="tab-{tb["id"]}" href="#{tb["id"]}" data-tab="{tb["id"]}">{T(tb["name"], lang)}</a>' for tb in tabs)
         h += f'''<main id="main" class="wrap{" zoom-below" if slug in ZOOM_BELOW else ""}">
+<div class="case-top case-top--tabs"><div class="wrap">
+{top}
 <div class="case-tabs" data-component="Case tabs">
  {back}
  <div class="case-tabs__list" data-tablist>{links}</div>
 </div>
+</div></div>
 <div class="case-tab" id="{tabs[0]['id']}" data-tabpanel>
+<div class="case-top"><div class="wrap">
 <header class="case-head">'''
     else:
         h += f'''<main id="main" class="wrap{" zoom-below" if slug in ZOOM_BELOW else ""}">
+<div class="case-top"><div class="wrap">
+{top}
 <header class="case-head">
  {back}'''
     h += f'''
@@ -965,9 +980,11 @@ def case_page(slug, lang):
  <dl class="case-brief" data-component="Case brief">{brief}</dl>
  <dl class="case-spec" data-component="Spec table">{facts}</dl>
 </header>
+</div></div>
+<div class="case-paper"><div class="wrap">
 <div class="case-hero frame-block reveal">{frame_label(T(hero_label, lang), T(prov_text, lang), prov_cls, p['project'])}<div class="frame">{cover(slug, lang)}</div>
  <div class="case-hero__actions">{actions}</div></div>'''
-    h += case_layout(c, slug, lang)
+    h += case_layout(c, slug, lang) + '\n</div></div>'
     for tb in (tabs or [])[1:]:
         # 后面的 tab：开头和第一个 tab 同样的样子（标题、导语、三行摘要、事实卡），不放封面。
         # 一页只能有一个 h1，所以标题用 h2，样式和 h1 一样。各节锚点带 tab id 前缀，节号从 01 重新数。
@@ -976,18 +993,21 @@ def case_page(slug, lang):
         h += f'''
 </div>
 <div class="case-tab" id="{tb['id']}" data-tabpanel>
+<div class="case-top"><div class="wrap">
 <header class="case-head">
  <h2 class="case-head__title">{tb['title'][i]}</h2>
  <p class="lead">{tb['deck'][i]}</p>
  <dl class="case-brief" data-component="Case brief">{tbrief}</dl>
  <dl class="case-spec" data-component="Spec table">{tfacts}</dl>
-</header>''' + case_layout(tb, tb['id'], lang, f"{tb['id']}-section")
+</header>
+</div></div>
+<div class="case-paper"><div class="wrap">''' + case_layout(tb, tb['id'], lang, f"{tb['id']}-section") + '\n</div></div>'
     if tabs:
         h += '\n</div>'
     idx = [x['slug'] for x in PROJECTS].index(slug)
     nxt = PROJECTS[(idx + 1) % len(PROJECTS)]
     h += f'''
-<a class="next" href="{url(nxt['slug'], lang)}"><span><span class="label">{t('下一个项目', 'Next project', lang)}</span><span class="next__name">{nxt['name']}</span></span><span class="next__arrow" aria-hidden="true">→</span></a>
+<div class="case-next"><div class="wrap"><a class="next" href="{url(nxt['slug'], lang)}"><span><span class="label">{t('下一个项目', 'Next project', lang)}</span><span class="next__name">{nxt['name']}</span></span><span class="next__arrow" aria-hidden="true">→</span></a></div></div>
 </main>
 '''
     return h + footer(lang)

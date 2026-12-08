@@ -1,0 +1,84 @@
+/* 案例页接上首页「3D 首屏」的壳（2026-12-08，预览分支 preview/3d-subpages）。
+   做法单：worktrees/portfolio-3d-subpages-brief/做法单-子页面.md（下面注释里的「第 N 条」就是它的条目号）。
+   只在案例页引入，全部挂在 body.case3d 下面。颜色、圆角变量（--h3-*）、巨字、珊瑚橙按钮、页脚和首页共用，写在 styles.css 末尾第 21 节。
+   只换「壳」：顶栏、页头、页尾、过渡。浅色纸里面（封面、按钮、目录、各节、图、原型）一律不碰，主按钮除外（第 7 条）。 */
+
+.case3d{background:var(--h3-bg);overflow-x:clip}
+/* main 仍带 .wrap（结构测试认这串）：放宽成整屏，宽度交给里面每一块自己的 .wrap，这样深色页头和浅色纸都能通到屏幕两边 */
+.case3d main.wrap{width:auto;margin-inline:0}
+
+/* 深色区里的焦点圈：白描边 + 珊瑚光晕（同首页）；浅色纸里照旧用墨色描边 */
+.case3d :is(.topbar,.case-top,.case-next,.contact) :focus-visible{outline-color:#fff}
+
+/* ---------- 第 1 条：顶栏变深色（结构、高度 68px 不变，照样吸顶） ---------- */
+/* 近黑 82% 不透明加模糊：压在浅色纸上时底下透出的是 #39 左右的深灰，浅灰蓝字对比度仍在 7:1 以上 */
+.case3d .topbar{background:rgba(12,12,12,.82);color:var(--h3-fg)}
+.case3d .topbar.is-scrolled{border-color:var(--h3-line)}
+.case3d .brand{color:#fff}
+.case3d .brand__dot{box-shadow:0 0 0 2px var(--h3-bg),0 0 0 3px var(--h3-fg)}
+.case3d .brand__sub{color:var(--h3-dim)}
+.case3d .nav a:hover{background:rgba(215,226,234,.1)}
+.case3d .nav a[aria-current="page"]{background:rgba(215,226,234,.12);box-shadow:inset 0 0 0 1px var(--h3-line)}
+.case3d .nav .nav__lang{box-shadow:inset 0 0 0 1px rgba(215,226,234,.35)}
+.case3d .menu-btn{box-shadow:inset 0 0 0 1px rgba(215,226,234,.35);color:var(--h3-fg)}
+@media (max-width:860px){
+  .case3d .nav.is-open{background:var(--h3-bg);border-bottom-color:var(--h3-line)}
+  .case3d .nav.is-open a{border-bottom-color:var(--h3-line)}
+}
+
+/* ---------- 第 2、3 条：页头是通到两边的深色块，顶上一行渐变巨字 ---------- */
+.case3d .case-top{color:var(--h3-fg)}
+.case3d .case-top>.wrap{container-type:inline-size}
+.case3d main>.case-top{padding-top:24px}
+/* 巨字：字体、渐变同首页 .h3-giant（styles.css 第 21 节）。一行不折、靠左；五个词用同一个字号，
+   按最长的 COMMONS FRIDGE 实测的「字宽 ÷ 字号」= 9.04，取 9.4 留余量（--k），跟着栏宽走，封顶 6rem，所以哪个词都不出栏 */
+.case3d .case-giant{--k:9.4;font-size:min(6rem,calc(100cqw / var(--k)));margin:0 0 8px}
+.case3d .case-head{padding:0 0 var(--s-6)}
+.case3d .case-head .back,.case3d .case-tabs .back{margin-bottom:20px}
+.case3d .case-tab .case-head{padding-top:var(--s-4)}          /* 原来 .case-tab>.case-head 上边距 32px（多套了一层 .case-top 后选不中了）；收到 16px 换巨字的高度，封面下移才不超 60px */
+.case3d .back{color:var(--h3-dim)}
+.case3d .back:hover{color:#fff}
+.case3d .case-head .label{color:var(--h3-dim)}
+.case3d .case-head .path>span+span::before{color:rgba(215,226,234,.35)}
+.case3d .case-head :is(h1,.case-head__title){color:#fff}
+.case3d .case-head .lead{color:var(--h3-dim)}
+.case3d .case-brief{margin-top:var(--s-6);border-top-color:var(--h3-fg)}
+.case3d .case-brief>div,.case3d .case-spec>div{border-bottom-color:var(--h3-line)}
+.case3d .case-spec>div+div{border-left-color:var(--h3-line)}
+.case3d .case-brief dt,.case3d .case-spec dt{color:var(--h3-dim)}
+.case3d .case-brief dd,.case3d .case-spec dd{color:var(--h3-fg)}
+/* 兴业 SMT 的 tab */
+.case3d .case-tabs{padding-top:0}
+.case3d .case-tabs__list{border-bottom-color:var(--h3-line)}
+.case3d .case-tabs__tab{color:var(--h3-dim)}
+.case3d .case-tabs__tab:hover{color:#fff}
+.case3d .case-tabs__tab[aria-selected="true"]{color:#fff;border-bottom-color:var(--h3-accent)}
+html:not(.js) .case3d .case-tab+.case-tab{border-top-color:var(--h3-line)}   /* 没开脚本时几个 tab 从上往下排，中间那条分隔线换成深色底上的细线 */
+
+/* ---------- 第 4 条：正文装进一张圆角浅色「大纸」（纸的底色 = 原来的页面底色），里面原样不动 ---------- */
+/* 不加 overflow:hidden：目录、折叠标题的吸顶靠它不裁 */
+.case3d .case-paper{background:var(--canvas);color:var(--ink);border-radius:var(--h3-r);padding:40px 0 var(--s-6)}
+@media (max-width:767px){.case3d .case-paper{padding-top:28px}}
+.case3d .case-paper .case-hero{margin-top:0}
+
+/* ---------- 第 7 条：封面下面的主按钮是珊瑚橙胶囊 —— 规则和首页 .h3-btn 写在一起（styles.css 第 21 节） ---------- */
+
+/* ---------- 第 5 条：「下一个项目」在深色区 ---------- */
+.case3d .case-next{padding:clamp(48px,6vw,88px) 0 clamp(56px,7vw,104px);color:var(--h3-fg)}
+.case3d .next{border-top:0;margin:0;padding:0;gap:24px}
+.case3d .next .label{color:var(--h3-dim)}
+.case3d .next__name{color:#fff;font-size:clamp(2rem,1.2rem + 3.2vw,4.5rem);letter-spacing:-.02em;margin-top:12px;transition:color var(--t-fast)}
+.case3d .next__arrow{flex:none;width:clamp(56px,6vw,88px);height:clamp(56px,6vw,88px);font-size:clamp(22px,2.2vw,32px);font-weight:800;
+  background:linear-gradient(100deg,#F7775F 0%,#FF9B45 100%);color:#0C0C0C;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+.case3d .next:hover .next__arrow{background:linear-gradient(100deg,#F7775F 0%,#FF9B45 100%);filter:brightness(1.06)}
+.case3d .next:hover .next__name{color:var(--h3-accent)}
+
+/* ---------- 第 6 条：页脚和首页一样（styles.css 第 21 节）；案例页的「显示页面结构」开关留着 ---------- */
+
+/* ---------- 第 8 条：首页和案例页之间的跳转淡入淡出（浏览器自带的跨页面过渡；首页那边写在 home3d.css 末尾） ----------
+   「封面飞过去」试过、撤了：案例页的封面在 1440×900 等桌面尺寸上都在第一屏以下（起始位置 900–1280px），
+   飞过去的封面一路往下滑出屏幕，看着像卡片掉下去（连拍见证据 frames/vt-fly-slow4）。所以只留淡入淡出。
+   系统开了「减少动态效果」不生效；不支持的浏览器照常跳转。 */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+}

@@ -95,5 +95,85 @@ class Case3D(unittest.TestCase):
             self.assertEqual(no_version(new), no_version(old), rel)
 
 
+# ---------- 修改单第 1 轮 A1、A2：壳的样式不许写到浅色纸里面去 ----------
+SHELL_ANCESTOR = re.compile(r'\.(?:topbar|case-top|case-next|contact)(?![\w-])|\.contact__[\w-]+')   # 页脚自己的 .contact__* 子类，下面另查 HTML 不在纸里
+SHELL_ITSELF = {'.case3d', '.case3d main.wrap', '.case3d .case-paper', ':is(.home3d,.case3d)',
+                'html:not(.js) .case3d .case-tab+.case-tab'}   # .case-tab 是 SMT 每个 tab 的外壳，纸在它里面
+INTO_PAPER_OK = {   # 只有这几条可以写到纸里面：封面块上边距（第 4 条）、封面下面的主按钮（第 7 条，含 B4）
+    '.case3d .case-paper .case-hero',
+    '.case3d .case-hero__actions .btn:not(.btn--ghost)',
+    '.case3d .case-hero__actions .btn:not(.btn--ghost):hover',
+    '.case3d .case-paper .case-hero__actions .btn:not(.btn--ghost):hover',
+    '.case3d .case-paper .case-hero__actions .btn:not(.btn--ghost)',
+}
+GIANT_ONLY = {':is(.home3d,.case3d) .h3-giant', ':is(.home3d,.case3d) .h3-giant span'}   # 巨字的类只在页头里用，下面另查 HTML
+
+
+def css_selectors(css):
+    """所有样式规则的选择器（@media 里的也算），逗号拆开、压掉空白。"""
+    css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+    out, buf, depth_rule = [], '', 0
+    for ch in css:
+        if depth_rule:
+            depth_rule += (ch == '{') - (ch == '}')
+            continue
+        if ch == '{':
+            pre = buf.strip()
+            buf = ''
+            if not pre.startswith('@'):
+                parts, cur, par = [], '', 0
+                for c in pre:
+                    par += (c == '(') - (c == ')')
+                    if c == ',' and par == 0:
+                        parts.append(cur); cur = ''
+                    else:
+                        cur += c
+                parts.append(cur)
+                out += [re.sub(r'\s+', ' ', x).strip() for x in parts]
+                depth_rule = 1
+        elif ch in ';}':
+            buf = ''
+        else:
+            buf += ch
+    return out
+
+
+class Case3DScope(unittest.TestCase):
+    def check(self, sels):
+        bad = []
+        for sel in sels:
+            if sel in SHELL_ITSELF or sel in INTO_PAPER_OK or sel in GIANT_ONLY:
+                continue
+            if '.case-paper' in sel or not SHELL_ANCESTOR.search(sel):
+                bad.append(sel)
+        self.assertEqual(bad, [], '这些选择器没带壳的祖先，可能选中纸里面的东西')
+
+    def test_case3d_css_selectors_stay_in_shell(self):
+        sels = css_selectors((DIST / 'case3d.css').read_text(encoding='utf-8'))
+        self.assertGreater(len(sels), 40)
+        self.check(sels)
+
+    def test_styles_section21_case3d_selectors_stay_in_shell(self):
+        css = (DIST / 'styles.css').read_text(encoding='utf-8')
+        i = css.find('21. 首页 3D 首屏和案例页共用')
+        self.assertGreater(i, 0)
+        sels = [x for x in css_selectors(css[css.rfind('/*', 0, i):]) if '.case3d' in x]
+        self.assertGreater(len(sels), 5)
+        self.check(sels)
+
+    def test_checker_catches_the_old_leak(self):
+        with self.assertRaises(AssertionError):
+            self.check(css_selectors('.case3d .case-brief dt,.case3d .case-spec dt{color:red}'))
+
+    def test_giant_and_footer_classes_never_inside_paper(self):
+        for key, p in PAGES.items():
+            h = p.read_text(encoding='utf-8')
+            for part in re.split(r'class="case-paper"', h)[1:]:
+                part = part.split('class="case-next"')[0].split('class="case-tab"')[0]
+                self.assertNotIn('h3-giant', part, key)
+                self.assertNotIn('case-giant', part, key)
+                self.assertNotIn('contact__', part, key)
+
+
 if __name__ == '__main__':
     unittest.main()

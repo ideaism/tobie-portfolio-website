@@ -77,7 +77,7 @@ def prov_shown(key):
 
 
 # ------------------------------------------------------------------ shell
-def head(title, desc, lang, path, pair=True):
+def head(title, desc, lang, path, pair=True, theme='#ECF0ED', extra='', body_cls=''):
     other = ('/en' + path) if lang == 'zh' else (path[3:] or '/')
     zh_path, en_path = (path, other) if lang == 'zh' else (other, path)
     # pair=False（2026-12-02）：只有一种语言的页，不写指向另一种语言的 hreflang
@@ -93,7 +93,7 @@ def head(title, desc, lang, path, pair=True):
 <script>(function(){{var m=/^(ai|ux|fin)\\./.exec(location.hostname);if(m)document.documentElement.setAttribute('data-track',m[1])}})()</script>
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(desc)}">
-<meta name="theme-color" content="#ECF0ED">
+<meta name="theme-color" content="{theme}">
 <link rel="canonical" href="{SITE}{path}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tobie · Yucheng Feng">
@@ -110,8 +110,8 @@ def head(title, desc, lang, path, pair=True):
 <link rel="stylesheet" href="/styles.css?v={VERSION}">
 <script src="/site.js?v={VERSION}" defer></script>
 <script src="/prototype.js?v={VERSION}" defer></script>
-</head>
-<body>
+{extra}</head>
+<body{f' class="{body_cls}"' if body_cls else ''}>
 '''
 
 def topbar(lang, path, current=''):
@@ -326,83 +326,152 @@ WORK_ORDER_JS = ('<script>(function(){var o=' + json.dumps(TRACK_ORDER, separato
 def track_text(i, lang):
     return ''.join(f'<span class="trk" data-t="{k}">{T(v[i], lang)}</span>' for k, v in TRACKS.items())
 
+# ------------------------------------------------------------------ home（2026-12-08 试做「3D 首屏」版，预览分支 preview/3d-hero）
+# 做法单：worktrees/portfolio-3d-hero-brief/做法单.md。样式 dist/home3d.css、脚本 dist/home3d.js，只在首页引入；
+# 新样式全部挂在 <body class="home3d"> 下面，别的页面不受影响。页面上的字全部从下面原样搬，只有四个英文展示大字是新的（GIANT）。
+GIANT = {'hero': 'HI, I’M TOBIE', 'work': 'WORK', 'how': 'HOW I WORK', 'about': 'ABOUT ME'}
+
+# 3D 半身像和五个小物件：换图只改这里。图先放进 sources/home3d/，在 tools/prepare_assets.py 的 JOBS 里已登记，
+# 跑 `python tools/prepare_assets.py tobie/bust home3d/prop-compass …` 导出后，manifest 里有了就自动用上；没有就先用旧头像顶着、小物件留空位。
+HERO_BUST = 'tobie/bust'
+HERO_BUST_FALLBACK = ('tobie/avatar', ['Tobie 的插画自画像：戴眼镜、穿牛仔外套，周围是指南针、问号、灯泡、Figma 与 ChatGPT 图标',
+                                       'Tobie’s illustrated self-portrait: glasses and a denim jacket, surrounded by a compass, a question mark, a light bulb and the Figma and ChatGPT logos'])
+PROPS = {'compass': 'home3d/prop-compass', 'question': 'home3d/prop-question', 'bulb': 'home3d/prop-bulb',
+         'pen': 'home3d/prop-pen', 'sparkle': 'home3d/prop-sparkle'}
+METHOD_PROPS = ['compass', 'question', 'bulb', 'pen', 'sparkle']          # 「我怎么工作」五行，顺序同 METHOD
+ABOUT_PROPS = [('compass', 'tl'), ('bulb', 'tr'), ('question', 'bl'), ('sparkle', 'br')]   # 「关于」四角
+
+# 图带（做法单 3.2）：五个项目各 4 张，两行各一半，相邻两张不是同一个项目。{lang} 换成当前语言。
+# 封面里有 AI 生成插画的（冰箱、青桔两张）不进图带：图带是装饰、不带来源标签，那两张只在下面的作品卡里出现（带「生成插画」标签）。
+BAND = [
+    ['agent-matrix/cover-flow-{lang}', 'playbook/ui-craft-quick', 'smt/screen-asset-home', 'fridge/3d-home', 'qingju/team-route',
+     'agent-matrix/review-demo-poster-phone', 'playbook/studio-campaign', 'smt/daton-holdings-standard', 'fridge/photo-fridge', 'qingju/hifi-phone-map'],
+    ['playbook/studio-remix-fan-challenges-1200', 'qingju/team-memory-list', 'smt/screen-quick-order', 'fridge/3d-other-on-my-shelf', 'agent-matrix/review-demo-poster',
+     'playbook/ui-market-search', 'qingju/team-treasure-map', 'smt/daton-order-limit', 'fridge/photo-touch', 'agent-matrix/fig-daily-cards-{lang}'],
+]
+
+
+def prop_img(key, cls):
+    """3D 小物件：图到位前是一个同尺寸的空位（装饰，读屏跳过）。"""
+    name = PROPS[key]
+    if name in MANIFEST:
+        return img(name, '', f'h3-prop {cls}').replace('<img ', '<img aria-hidden="true" ', 1)
+    return f'<span class="h3-prop h3-prop--empty {cls}" aria-hidden="true"></span>'
+
+
+def hero_bust(lang):
+    if HERO_BUST in MANIFEST:
+        return img(HERO_BUST, '', 'h3-bust__img', lazy=False).replace('<img ', '<img aria-hidden="true" fetchpriority="high" ', 1)
+    name, alt = HERO_BUST_FALLBACK
+    return img(name, T(alt, lang), 'h3-bust__img h3-bust__img--placeholder', lazy=False).replace('<img ', '<img fetchpriority="high" ', 1)
+
+
+def giant(word, tag='p', cls=''):
+    """巨字：英文展示词。tag 是 h1 时它就是页面标题；其余是装饰，读屏跳过（旁边有真正的 h2）。"""
+    aria = '' if tag == 'h1' else ' aria-hidden="true"'
+    return f'<{tag} class="h3-giant{" " + cls if cls else ""}"{aria}><span lang="en">{word}</span></{tag}>'
+
+
 def home(lang):
     path = url('', lang)
+    extra = (f'<link rel="stylesheet" href="/home3d.css?v={VERSION}">\n'
+             f'<script src="/home3d.js?v={VERSION}" defer></script>\n')
     h = head(t('Tobie 冯渝程 — 产品与体验设计', 'Tobie (Yucheng Feng) — Product & experience design', lang),
              t('把复杂的系统，设计得让人看得懂。精选 Agent Matrix、PlayBook、兴业 SMT、The Commons Fridge 与青桔项目，附基于原始界面的可操作原型。',
-               'I make complex systems understandable. Selected work — Agent Matrix, PlayBook, Industrial Securities SMT, The Commons Fridge and Qingju — with prototypes you can try, built from the original screens.', lang), lang, path)
-    h += topbar(lang, path)
-    spots = ''.join(f'<button type="button" class="hot__spot" data-key="{n+1}" data-x="{x}" data-y="{y}" data-r="{r}" data-side="{side}" style="left:{x}%;top:{y}%;--r:{r}%" aria-label="{escape(T(METHOD[n][1], lang))}: {escape(T(METHOD[n][0], lang))}"><i></i></button>'
-                    for n, (x, y, r, side) in enumerate(PORTRAIT_SPOTS))
-    spots += ''.join(f'<button type="button" class="hot__spot hot__spot--extra" data-key="{key}" data-x="{x}" data-y="{y}" data-r="{r}" data-side="{side}" data-title="{escape(title)}" data-sub="{escape(T(sub, lang))}" style="left:{x}%;top:{y}%;--r:{r}%" aria-label="MBTI: {escape(title)}"><i></i></button>'
-                     for key, x, y, r, side, title, sub in PORTRAIT_MBTI)
-    method = ''.join(f'<button type="button" class="method__step" data-key="{n+1}"><span class="thumb" style="--x:{PORTRAIT_SPOTS[n][0]};--y:{PORTRAIT_SPOTS[n][1]};--r:{PORTRAIT_SPOTS[n][2]}" aria-hidden="true"></span><span><b>{T(a, lang)}</b><small>{T(b, lang)}</small></span></button>' for n, (a, b) in enumerate(METHOD))
-    h += f'''<main id="main">
-<section class="hero"><div class="wrap">
- <div class="hero__grid">
-  <div class="reveal">
-   <p class="label path"><span>{track_text(0, lang)}</span><span>{t('英国南安普顿', 'Southampton, UK', lang)}</span></p>
-   <h1 class="hero__title">{t('把复杂的系统，<br>设计得<em>让人看得懂。</em>', 'I make complex systems <em>understandable.</em>', lang)}</h1>
-   <p class="lead hero__lead">{t('2021 年起，我把产品背后的结构，和人们在其中做出的决定连接起来——', 'Since 2021 I have connected the structure behind a product to the decisions people make inside it — ', lang)}{track_text(1, lang)}</p>
-   <div class="hero__ctas"><a class="btn" href="#work">{t('看作品', 'See the work', lang)} <span aria-hidden="true">↓</span></a><a class="btn btn--ghost" href="/assets/Yucheng-Feng-Portfolio.pdf" target="_blank" rel="noopener">{t('PDF 作品集', 'Portfolio PDF', lang)}</a></div>
-  </div>
-  <figure class="portrait frame-block reveal" data-component="Annotated figure">
-   <div class="frame hot">{img('tobie/avatar', t('Tobie 的插画自画像：戴眼镜、穿牛仔外套，周围是指南针、问号、灯泡、Figma 与 ChatGPT 图标', 'Tobie’s illustrated self-portrait: glasses and a denim jacket, surrounded by a compass, a question mark, a light bulb and the Figma and ChatGPT logos', lang), lazy=False)}<div class="hot__dim" aria-hidden="true"></div>{spots}<div class="hot__note" aria-live="polite"><b></b><span></span></div></div>
-   <figcaption class="hot__hint">{t('图上的小物件可以碰一碰：五件是我工作的五步，两个小人是我的 MBTI。', 'Hover or tap the objects in the picture — five are steps in how I work, and the two little figures are my MBTI types.', lang)}</figcaption>
-  </figure>
- </div>
- <div class="method" data-component="Method strip"><p class="method__title label">{t('我怎么工作', 'How I work', lang)}</p>{method}</div>
-</div></section>
+               'I make complex systems understandable. Selected work — Agent Matrix, PlayBook, Industrial Securities SMT, The Commons Fridge and Qingju — with prototypes you can try, built from the original screens.', lang),
+             lang, path, theme='#0C0C0C', extra=extra, body_cls='home3d')
+    other = '/en/' if lang == 'zh' else '/'
+    nav = ''.join(f'<a href="{href}">{label}</a>' for label, href in [
+        (t('作品', 'Work', lang), '#work'), (t('探索', 'Explorations', lang), '#explorations'),
+        (t('关于', 'About', lang), '#about'), (t('联系', 'Contact', lang), '#contact')])
 
-<section class="section" id="work"><div class="wrap">
- <div class="section-head"><h2>{t('精选作品', 'Selected work', lang)}</h2><p>{t('2021–2026 年的五个项目：一套 AI 协作系统、一个创作者平台、一款证券交易软件、一个毕业设计和一次商业委托。封面上的插画是 AI 生成的，已标注。', 'Five projects, 2021–2026: an AI collaboration system, a creator platform, securities trading software, an MA final project and a commercial brief. Cover illustrations are AI-generated and labelled.', lang)}</p></div>
- <div class="work">'''
+    # ---------- 3.1 首屏
+    h += f'''<a class="skip" href="#main">{t('跳到正文', 'Skip to content', lang)}</a>
+<header class="h3-hero" data-component="Hero 3D">
+ <nav class="h3-nav h3-enter" aria-label="{t('主导航', 'Main', lang)}">{nav}<a class="h3-nav__lang" href="{other}" lang="{'en' if lang == 'zh' else 'zh-CN'}" hreflang="{'en' if lang == 'zh' else 'zh-CN'}">{t('EN', '中文', lang)}</a></nav>
+ {giant(GIANT['hero'], 'h1', 'h3-hero__title h3-enter')}
+ <div class="h3-hero__stage">
+  <div class="h3-bust h3-enter" data-magnet><span class="h3-bust__glow" aria-hidden="true"></span><div class="h3-bust__body">{hero_bust(lang)}</div></div>
+ </div>
+ <div class="h3-hero__foot">
+  <div class="h3-hero__copy h3-enter">
+   <p class="h3-hero__path"><span>{track_text(0, lang)}</span><span>{t('英国南安普顿', 'Southampton, UK', lang)}</span></p>
+   <p class="h3-hero__line">{t('把复杂的系统，<br>设计得让人看得懂。', 'I make complex systems understandable.', lang)}</p>
+   <p class="h3-hero__lead">{t('2021 年起，我把产品背后的结构，和人们在其中做出的决定连接起来——', 'Since 2021 I have connected the structure behind a product to the decisions people make inside it — ', lang)}{track_text(1, lang)}</p>
+  </div>
+  <div class="h3-hero__ctas h3-enter">
+   <a class="h3-btn" href="#work"><span>{t('看作品', 'See the work', lang)} <span aria-hidden="true">↓</span></span></a>
+   <a class="h3-ghost" href="/assets/Yucheng-Feng-Portfolio.pdf" target="_blank" rel="noopener">{t('PDF 作品集', 'Portfolio PDF', lang)}</a>
+  </div>
+ </div>
+</header>
+<main id="main">
+'''
+
+    # ---------- 3.2 图带（装饰）
+    rows = ''
+    for n, row in enumerate(BAND):
+        one = ''.join(img(name.format(lang=lang), '').replace('<img ', '<img aria-hidden="true" ', 1) for name in row)
+        rows += f'<div class="h3-band__row" data-dir="{1 if n == 0 else -1}">{one * 3}</div>'
+    h += f'<section class="h3-band" aria-hidden="true" data-band>{rows}</section>\n'
+
+    # ---------- 3.3 作品：叠卡
+    h += f'''
+<section class="h3-work" id="work"><div class="wrap">
+ <div class="h3-head h3-in">{giant(GIANT['work'])}<h2>{t('精选作品', 'Selected work', lang)}</h2><p>{t('2021–2026 年的五个项目：一套 AI 协作系统、一个创作者平台、一款证券交易软件、一个毕业设计和一次商业委托。封面上的插画是 AI 生成的，已标注。', 'Five projects, 2021–2026: an AI collaboration system, a creator platform, securities trading software, an MA final project and a commercial brief. Cover illustrations are AI-generated and labelled.', lang)}</p></div>
+ <div class="h3-stack" data-stack>'''
     for p in PROJECTS:
         prov_text, prov_cls = prov_shown(p['prov'])
         chips = ''.join(f'<li class="chip">{c}</li>' for c in T(p['chips'], lang))
-        try_link = f'<a class="link" href="{url(p["slug"], lang)}#try">{T(try_text(p['slug']), lang)}</a>' if has_try(p['slug']) else ''
+        try_link = f'<a class="h3-card__try" href="{url(p["slug"], lang)}#try">{T(try_text(p["slug"]), lang)}</a>' if has_try(p['slug']) else ''
         h += f'''
-  <article class="work-item reveal" data-component="Work item" data-slug="{p['slug']}">
-   <div class="work-item__visual frame-block">{frame_label(T(p['label'], lang), T(prov_text, lang), prov_cls, p['project'])}<a href="{url(p['slug'], lang)}" aria-label="{t('阅读案例：', 'Read the case: ', lang)}{p['name']}"><div class="frame">{cover(p['slug'], lang)}</div></a></div>
-   <div class="work-item__copy">
-    <p class="work-item__name" style="--project:var(--p-{p['project']})">{p['name']}</p>
-    <p class="label work-item__meta">{p['year']} · {T(p['type'], lang)}</p>
-    <h3><a href="{url(p['slug'], lang)}">{T(p['title'], lang)}</a></h3>
-    <p class="work-item__summary">{T(p['summary'], lang)}</p>
-    <ul class="chips">{chips}</ul>
-    <div class="work-item__actions"><a class="link-arrow" href="{url(p['slug'], lang)}">{t('阅读案例', 'Read the case', lang)} <span aria-hidden="true">→</span></a>{try_link}</div>
-   </div>
-  </article>'''
+  <div class="h3-stack__item" data-slug="{p['slug']}">
+   <article class="h3-card h3-in" data-component="Work card">
+    <div class="h3-card__top">
+     <span class="h3-card__num" aria-hidden="true"></span>
+     <div class="h3-card__titles">
+      <p class="h3-card__meta"><span class="h3-card__name" style="--project:var(--p-{p['project']})">{p['name']}</span><span>{p['year']} · {T(p['type'], lang)}</span></p>
+      <h3><a href="{url(p['slug'], lang)}">{T(p['title'], lang)}</a></h3>
+     </div>
+     <div class="h3-card__actions"><a class="h3-pill" href="{url(p['slug'], lang)}">{t('阅读案例', 'Read the case', lang)} <span aria-hidden="true">→</span></a>{try_link}</div>
+    </div>
+    <div class="h3-card__body">
+     <div class="h3-card__visual work-item__visual frame-block">{frame_label(T(p['label'], lang), T(prov_text, lang), prov_cls, p['project'])}<a href="{url(p['slug'], lang)}" tabindex="-1" aria-label="{t('阅读案例：', 'Read the case: ', lang)}{p['name']}"><div class="frame">{cover(p['slug'], lang)}</div></a></div>
+     <div class="h3-card__copy"><p>{T(p['summary'], lang)}</p><ul class="chips">{chips}</ul></div>
+    </div>
+   </article>
+  </div>'''
     h += '\n </div>' + WORK_ORDER_JS + '\n</div></section>'
 
-    explorations = [
-        ('cctv', ['批判性设计', 'Critical design'], ['让看不见的监控被看见', 'Making the invisible visible'],
-         ['用伦敦与温彻斯特的交互地图，探索“被看见”与“看回去”的权力关系。', 'An interactive map of London and Winchester exploring the power of being watched — and of looking back.'], 'https://project2-yuchengfeng.vercel.app/', ['可访问网页', 'Live site']),
-        ('quantified-card', ['数据可视化', 'Data visualisation'], ['情绪，也有自己的地理', 'The geography of a feeling'],
-         ['把个人状态、城市与时间连起来，用 28 种状态的虚拟形象重新阅读一年的情绪记录。', 'Linking personal states, cities and time, with a 28-state avatar as a way to reread a year of mood records.'], 'https://macd-yuchengfeng-kmiz.vercel.app/', ['可访问网页', 'Live site']),
-        ('wuhan', ['城市研究', 'Urban research'], ['重新阅读江汉路', 'Reading Jianghan Road'],
-         ['从建筑、城市记忆与人的行为出发，绘制一条街道在不同时代留下的痕迹。', 'A counter-map of one Wuhan street: its architecture, its memory and the everyday behaviour it holds.'], '/assets/Jianghan-Road-Study.pdf', ['PDF', 'PDF']),
-    ]
+    # ---------- 3.4 我怎么工作
+    steps = ''.join(f'''
+  <li class="h3-step h3-in" style="--d:{n * .1:.1f}s"><span class="h3-step__num" aria-hidden="true"></span><span class="h3-step__text"><b>{T(a, lang)}</b><small>{T(b, lang)}</small></span>{prop_img(METHOD_PROPS[n], 'h3-step__prop')}</li>'''
+                    for n, (a, b) in enumerate(METHOD))
     h += f'''
-<section class="section section--tight" id="explorations"><div class="wrap">
- <div class="section-head"><h2>{t('课程与实验', 'Explorations', lang)}</h2><p>{t('硕士课程里的交互与数据实验。三个都和“地图”有关——我习惯把系统画成可以走进去的地方。', 'Interaction and data experiments from my MA. All three are maps — I tend to draw a system as a place you can walk into.', lang)}</p></div>
- <div class="explore-grid">'''
-    for image, label, title, desc, link, kind in explorations:
-        h += f'''
-  <article class="explore reveal"><a href="{link}" target="_blank" rel="noopener" class="frame-block">{frame_label(T(label, lang), T(kind, lang), '', 'explore')}<div class="frame">{legacy_img(image, T(title, lang))}</div></a>
-   <h3>{T(title, lang)}</h3><p>{T(desc, lang)}</p><a class="link-arrow" href="{link}" target="_blank" rel="noopener">{t('打开', 'Open', lang)} <span aria-hidden="true">↗</span></a></article>'''
-    h += '\n </div>\n</div></section>'
+<section class="h3-how" id="how"><div class="wrap">
+ <div class="h3-head h3-head--left h3-in">{giant(GIANT['how'])}<h2>{t('我怎么工作', 'How I work', lang)}</h2></div>
+ <ol class="h3-steps" data-component="Method list">{steps}
+ </ol>
+</div></section>'''
 
+    # ---------- 3.5 关于
+    corners = ''.join(prop_img(key, f'h3-corner h3-corner--{pos}') for key, pos in ABOUT_PROPS)
+    note = t('我喜欢从人的行为出发，把模糊的需求拆开，再把它们变成人能理解、能掌控的系统。', 'I start from how people actually behave, untangle what they need, and give complex systems a shape people can understand and control.', lang)
     h += f'''
-<section class="section" id="about"><div class="wrap about">
- <div class="about__intro reveal">
-  <span class="label">{t('关于我', 'About', lang)}</span>
-  <h2>{t('好奇，<br>也在意细节。', 'Curious by nature.<br>Careful by design.', lang)}</h2>
-  <div class="note"><span class="note__face" aria-hidden="true"></span><div><div class="note__who">Tobie · 冯渝程</div><p class="note__text">{t('我喜欢从人的行为出发，把模糊的需求拆开，再把它们变成人能理解、能掌控的系统。', 'I start from how people actually behave, untangle what they need, and give complex systems a shape people can understand and control.', lang)}</p></div></div>
+<section class="h3-about" id="about">
+ <div class="h3-about__hero">
+  {corners}
+  <div class="h3-about__center">
+   <div class="h3-head h3-in">{giant(GIANT['about'])}<h2>{t('好奇，<br>也在意细节。', 'Curious by nature.<br>Careful by design.', lang)}</h2></div>
+   <p class="h3-chars" data-chars>{note}</p>
+   <a class="h3-btn h3-in" href="#contact"><span>{t('一起聊聊', 'Let’s talk', lang)}</span></a>
+  </div>
  </div>
- <div class="about__text reveal">
+ <div class="wrap h3-about__more">
+  <div class="h3-about__text h3-in">
   <p>{t('我是冯渝程，也叫 Tobie。2021 年起做过法律类 App、证券交易软件和创作者平台的交互与产品设计，直接对接过券商客户和创业团队。现在在南安普顿大学读 MA Communication Design，2026 年 12 月毕业。我会用研究、线框、组件规范和可运行的原型，把一个决定讲清楚。', 'I’m Yucheng Feng, also known as Tobie. Since 2021 I have designed interactions and product flows for a legal services app, securities trading software and a creator platform, working directly with brokerage clients and a startup team. I am finishing an MA in Communication Design at the University of Southampton in December 2026. I use research, wireframes, component specs and working prototypes to make a decision clear.', lang)}</p>
-  <dl class="spec">
+  </div>
+  <dl class="spec h3-in">
    <div><dt>{t('关注方向', 'Focus', lang)}</dt><dd>{t('需求分析与拆解、用户研究、交互与原型 · 证券交易软件、创作者工具、AI 协作流程', 'Requirements analysis, user research, interaction & prototyping · Securities trading software, creator tools, AI collaboration workflows', lang)}</dd></div>
    <div><dt>{t('经历', 'Experience', lang)}</dt><dd>{t('2023.10 – 2024.05 · PlayBook · 产品设计（远程兼职）<br>2022.02 – 2023.03 · 武汉优品楚鼎科技有限公司 · 交互设计师<br>2021.06 – 2021.09 · 武汉牛晓法科技有限公司 · UX 设计师', 'Oct 2023 – May 2024 · PlayBook · Product Designer (part-time, remote)<br>Feb 2022 – Mar 2023 · Wuhan Youpin Chuding Technology · Interaction Designer<br>Jun – Sep 2021 · Wuhan Niuxiaofa Technology · UX Designer', lang)}</dd></div>
    <div><dt>{t('教育', 'Education', lang)}</dt><dd>{t('南安普顿大学 · MA Communication Design（2025.09 – 2026.12）<br>湖北美术学院 · 产品设计 本科（2017.09 – 2021.06）', 'University of Southampton · MA Communication Design (Sep 2025 – Dec 2026, expected)<br>Hubei Institute of Fine Arts · BA Product Design (Sep 2017 – Jun 2021)', lang)}</dd></div>
@@ -412,9 +481,26 @@ def home(lang):
    <div><dt>{t('到岗', 'Availability', lang)}</dt><dd>{t('2026 年 12 月 31 日起', 'From 31 December 2026', lang)}</dd></div>
   </dl>
  </div>
-</div></section>
-</main>
-'''
+</section>'''
+
+    # ---------- 3.6 课程与实验
+    explorations = [
+        ('cctv', ['批判性设计', 'Critical design'], ['让看不见的监控被看见', 'Making the invisible visible'],
+         ['用伦敦与温彻斯特的交互地图，探索“被看见”与“看回去”的权力关系。', 'An interactive map of London and Winchester exploring the power of being watched — and of looking back.'], 'https://project2-yuchengfeng.vercel.app/', ['可访问网页', 'Live site']),
+        ('quantified-card', ['数据可视化', 'Data visualisation'], ['情绪，也有自己的地理', 'The geography of a feeling'],
+         ['把个人状态、城市与时间连起来，用 28 种状态的虚拟形象重新阅读一年的情绪记录。', 'Linking personal states, cities and time, with a 28-state avatar as a way to reread a year of mood records.'], 'https://macd-yuchengfeng-kmiz.vercel.app/', ['可访问网页', 'Live site']),
+        ('wuhan', ['城市研究', 'Urban research'], ['重新阅读江汉路', 'Reading Jianghan Road'],
+         ['从建筑、城市记忆与人的行为出发，绘制一条街道在不同时代留下的痕迹。', 'A counter-map of one Wuhan street: its architecture, its memory and the everyday behaviour it holds.'], '/assets/Jianghan-Road-Study.pdf', ['PDF', 'PDF']),
+    ]
+    h += f'''
+<section class="h3-explore" id="explorations"><div class="wrap">
+ <div class="h3-explore__head h3-in"><h2>{t('课程与实验', 'Explorations', lang)}</h2><p>{t('硕士课程里的交互与数据实验。三个都和“地图”有关——我习惯把系统画成可以走进去的地方。', 'Interaction and data experiments from my MA. All three are maps — I tend to draw a system as a place you can walk into.', lang)}</p></div>
+ <div class="explore-grid">'''
+    for image, label, title, desc, link, kind in explorations:
+        h += f'''
+  <article class="explore h3-in"><a href="{link}" target="_blank" rel="noopener" class="frame-block">{frame_label(T(label, lang), T(kind, lang), '', 'explore')}<div class="frame">{legacy_img(image, T(title, lang))}</div></a>
+   <h3>{T(title, lang)}</h3><p>{T(desc, lang)}</p><a class="link-arrow" href="{link}" target="_blank" rel="noopener">{t('打开', 'Open', lang)} <span aria-hidden="true">↗</span></a></article>'''
+    h += '\n </div>\n</div></section>\n</main>\n'
     return h + footer(lang)
 
 

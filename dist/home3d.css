@@ -1,0 +1,239 @@
+/* 首页试做「3D 首屏」版（2026-12-08，预览分支 preview/3d-hero）。
+   做法单：worktrees/portfolio-3d-hero-brief/做法单.md。只在首页引入，全部挂在 body.home3d 下面，别的页面不受影响。
+   参考的动效（Framer Motion）全部用原生 CSS + home3d.js 重写；不引外部字体和 CDN，巨字用站点自托管的 Atkinson Hyperlegible Next。 */
+
+.home3d{
+  --h3-bg:#0C0C0C;--h3-fg:#D7E2EA;--h3-dim:rgba(215,226,234,.7);--h3-line:rgba(215,226,234,.18);
+  --h3-accent:#F7775F;--h3-ease:cubic-bezier(.25,.1,.25,1);
+  --h3-r:40px;--h3-pad:16px;--h3-top:96px;
+  background:var(--h3-bg);color:var(--h3-fg);overflow-x:clip
+}
+@media (min-width:768px){.home3d{--h3-r:50px;--h3-pad:24px;--h3-top:128px}}
+@media (min-width:1024px){.home3d{--h3-r:60px;--h3-pad:32px}}
+.home3d ::selection{background:rgba(247,119,95,.35);color:#fff}
+
+/* 焦点圈：深色底上用白描边 + 珊瑚光晕；白色段里换回墨色描边 */
+.home3d :focus-visible{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px rgba(247,119,95,.6);border-radius:6px}
+.home3d .h3-how :focus-visible{outline-color:#0C0C0C}
+.h3-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- 巨字：银灰渐变裁成字 ---------- */
+.home3d .h3-giant{margin:0;font-family:'Atkinson Hyperlegible Next',var(--sans);font-weight:800;text-transform:uppercase;letter-spacing:-.02em;line-height:1;white-space:nowrap;
+  background:linear-gradient(180deg,#646973 0%,#BBCCD7 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.home3d .h3-giant span{display:inline-block;padding-bottom:.04em}   /* 渐变裁字时给下沿留一点，逗号尾巴不被切 */
+
+/* ---------- 入场（首屏）：opacity 0→1 加位移，0.7s ---------- */
+@keyframes h3-up{from{opacity:0;transform:translateY(var(--y,24px))}to{opacity:1;transform:none}}
+.h3-enter{animation:h3-up .7s var(--h3-ease) var(--d,0s) both}
+/* 进视口触发一次（home3d.js 加 .is-in） */
+.js .h3-in{opacity:0;transform:translateY(var(--y,28px));transition:opacity .7s var(--h3-ease) var(--d,0s),transform .7s var(--h3-ease) var(--d,0s)}
+.js .h3-in.is-in{opacity:1;transform:none}
+
+/* ---------- 按钮 ---------- */
+.h3-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 30px;border-radius:999px;
+  background:linear-gradient(100deg,#F7775F 0%,#FF9B45 100%);color:#0C0C0C;font-weight:800;font-size:1rem;line-height:1.2;white-space:nowrap;
+  box-shadow:inset 0 0 16px rgba(255,255,255,.55),inset 0 -6px 14px rgba(180,60,30,.25),0 12px 30px -12px rgba(247,119,95,.85);
+  transition:transform .2s var(--h3-ease),filter .2s}
+.h3-btn::after{content:'';position:absolute;inset:3px;border:2px solid rgba(255,255,255,.92);border-radius:inherit;pointer-events:none}
+.h3-btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.h3-btn>span{position:relative;z-index:1}
+.h3-ghost{font-size:.875rem;color:var(--h3-fg);border-bottom:1px solid rgba(215,226,234,.45);padding-bottom:2px;white-space:nowrap}
+.h3-ghost:hover{color:#fff;border-color:#fff}
+.h3-pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--h3-fg);color:var(--h3-fg);font-weight:700;font-size:.9375rem;white-space:nowrap;transition:background .2s,color .2s}
+.h3-pill:hover{background:var(--h3-fg);color:#0C0C0C}
+
+/* ================= 3.1 首屏 ================= */
+.h3-hero{--bust:280px;position:relative;container-type:inline-size;min-height:max(560px,100svh);display:flex;flex-direction:column;padding:0 var(--margin) 28px;overflow:clip}
+@media (min-width:640px){.h3-hero{--bust:min(360px,46svh)}}
+@media (min-width:768px){.h3-hero{--bust:min(440px,46svh)}}
+@media (min-width:1024px){.h3-hero{--bust:min(520px,60svh);padding-bottom:36px}}
+
+.h3-nav{--y:-20px;--d:0s;position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 0 10px;
+  font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+.h3-nav a{color:var(--h3-fg);padding:6px 2px;white-space:nowrap;transition:color .2s}
+.h3-nav a:hover{color:#fff}
+.h3-nav .h3-nav__lang{font-size:.75em;letter-spacing:.04em;padding:4px 10px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(215,226,234,.4)}
+:lang(zh-CN) .h3-nav{letter-spacing:.14em}
+@media (max-width:419px){.h3-nav:lang(en){font-size:.75rem;letter-spacing:.02em}}  /* 英文 EXPLORATIONS 较长，窄屏收一点才放得下五项 */
+@media (min-width:420px){.h3-nav{font-size:.875rem}}
+@media (min-width:768px){.h3-nav{font-size:1.125rem;letter-spacing:.12em;padding-top:24px}}
+@media (min-width:1024px){.h3-nav{font-size:1.4rem}}
+
+/* 巨字一行不换行，宽度约等于「首屏内容宽」：按实测的字宽比例写（Atkinson 800 大写 + -0.02em，见回执） */
+.home3d .h3-hero__title{--y:40px;--d:.15s;position:relative;z-index:1;font-size:calc(100cqw / 6.5);margin-top:2px;text-align:center}
+
+.h3-hero__stage{position:relative;z-index:2;flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:0;padding:12px 0}
+.h3-bust{--y:30px;--d:.6s;position:relative;width:var(--bust);flex:none}
+.h3-bust__body{position:relative;transition:transform .6s ease-in-out;transform-style:preserve-3d}
+.h3-bust__body.is-near{transition:transform .3s ease-out}
+.h3-bust__img{width:100%;height:auto;display:block;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55));pointer-events:none;user-select:none}
+.h3-bust__img--placeholder{border-radius:50%;aspect-ratio:1;object-fit:cover}   /* 3D 半身像到位前的旧头像：白底，裁成圆 */
+.h3-bust__glow{position:absolute;left:-18%;right:-18%;top:-10%;bottom:-6%;z-index:-1;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(247,119,95,.20),rgba(187,204,215,.07) 55%,transparent 75%);transition:transform .6s ease-in-out}
+@keyframes h3-float{0%,100%{transform:translateY(-6px)}50%{transform:translateY(6px)}}
+@media (hover:none),(pointer:coarse){.h3-bust__body{animation:h3-float 6s ease-in-out infinite}}
+
+.h3-hero__foot{position:relative;z-index:3;display:flex;flex-direction:column;gap:20px}
+.h3-hero__copy{--d:.35s;max-width:560px}
+.h3-hero__path{display:flex;flex-wrap:wrap;gap:4px 10px;font-family:var(--mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--h3-dim);margin-bottom:10px}
+.h3-hero__path>span+span::before{content:'/';margin-right:10px;opacity:.5}
+.h3-hero__line{font-size:clamp(1rem,1.6vw,1.6rem);line-height:1.3;font-weight:700;color:#fff;margin-bottom:10px}
+:lang(zh-CN) .h3-hero__line{line-height:1.45}
+.h3-hero__lead{font-size:.8125rem;line-height:1.6;opacity:.7;max-width:360px}
+.h3-hero__ctas{--d:.5s;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+
+/* 手机（<640）：半身像在剩下的空间里垂直居中 */
+/* 640–1023：半身像贴在下面那块文字的上沿（贴首屏下部） */
+@media (min-width:640px){.h3-hero__stage{align-items:flex-end;padding-bottom:10px}  /* 10px 给触屏上下浮动留位 */
+  .h3-hero__foot{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:24px}
+  .h3-hero__ctas{justify-content:flex-end}}
+/* ≥1024：半身像绝对定位，贴首屏底边，压在巨字上；左下文字、右下按钮放在它两边，宽度按半身像让开，彼此不压字 */
+@media (min-width:1024px){
+  .h3-hero__stage{position:static;flex:1 1 auto;padding:0}
+  .h3-bust{position:absolute;left:50%;bottom:0;translate:-50% 0;z-index:2}
+  .h3-hero__copy{width:min(400px,calc((100cqw - var(--bust)) / 2 - 24px))}
+  .h3-hero__lead{max-width:360px}
+  .h3-hero__ctas{flex-direction:column;align-items:flex-end;width:min(360px,calc((100cqw - var(--bust)) / 2 - 24px))}
+}
+
+/* ================= 3.2 图带 ================= */
+.h3-band{display:grid;gap:16px;padding:96px 0 40px;overflow:hidden}
+@media (min-width:768px){.h3-band{padding-top:160px}}
+.h3-band__row{display:flex;gap:16px;width:max-content}
+.js .h3-band__row{will-change:transform}
+.h3-band__row img{flex:none;height:168px;width:auto;max-width:none;border-radius:16px;background:#1A1B1D}
+@media (min-width:768px){.h3-band__row img{height:270px}}
+
+/* ================= 共用：段标题（巨字 + 真正的 h2） ================= */
+.h3-head{display:grid;justify-items:center;text-align:center;gap:10px;margin-bottom:48px;width:100%;container-type:inline-size}
+/* 大字按所在栏宽算字号：除数 = 这个词的宽÷字号（实测 Atkinson 800）再留一点余量，整词不出栏 */
+.h3-work .h3-head .h3-giant{font-size:min(13rem,calc(100cqw / 2.98))}
+.h3-how .h3-head .h3-giant{font-size:min(13rem,calc(100cqw / 6.28))}
+.h3-head h2{font-size:clamp(1.375rem,1.1rem + 1vw,2.25rem);color:#fff}
+.h3-head p:not(.h3-giant){max-width:560px;font-size:.9375rem;line-height:1.65;color:var(--h3-dim)}
+.h3-head--left{justify-items:start;text-align:left}
+
+/* ================= 3.3 作品：叠卡 ================= */
+.h3-work{padding:72px 0 96px}
+.h3-stack{counter-reset:card}
+.h3-stack__item{counter-increment:card;margin-bottom:24px}
+.h3-card{position:relative;background:var(--h3-bg);border:2px solid var(--h3-fg);border-radius:var(--h3-r);padding:var(--h3-pad);transform-origin:50% 0}
+.h3-card__top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:center;margin-bottom:16px}
+.h3-card__num{font-weight:800;font-size:clamp(3rem,10vw,140px);line-height:.9;letter-spacing:-.03em;color:var(--h3-fg);font-family:'Atkinson Hyperlegible Next',var(--sans);padding-left:.04em}
+.h3-card__num::before{content:counter(card,decimal-leading-zero)}
+.h3-card__meta{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-family:var(--mono);font-size:.75rem;line-height:1.4;color:var(--h3-dim);margin-bottom:6px}
+.h3-card__name{display:inline-flex;align-items:center;gap:8px;font-family:var(--sans);font-weight:700;font-size:.9375rem;color:#fff}
+.h3-card__name::before{content:'';width:9px;height:9px;border-radius:3px;background:var(--project)}
+.h3-card h3{font-size:clamp(1.2rem,.9rem + 1.1vw,2rem);line-height:1.2;color:#fff}
+.h3-card h3 a:hover{color:var(--h3-accent)}
+.h3-card__actions{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.h3-card__try{font-size:.875rem;color:var(--h3-fg);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.h3-card__try:hover{color:var(--h3-accent)}
+.h3-card__body{display:grid;gap:16px}
+.h3-card__body>.h3-card__visual{grid-column:auto;grid-row:auto} /* 盖掉 styles.css 里旧作品行的 span 8 */
+.h3-card__copy p{font-size:.9375rem;line-height:1.65;color:var(--h3-dim);margin-bottom:14px}
+:lang(zh-CN) .h3-card__copy p{line-height:1.8}
+/* 现有封面原样复用：只把画框圆角放大，标签换成深色底上的颜色 */
+.home3d .h3-card .frame{border-radius:20px;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.home3d .h3-card .collage{border-radius:20px}
+.home3d .frame-label{color:var(--h3-dim)}
+.home3d .chip{background:transparent;color:var(--h3-fg);box-shadow:inset 0 0 0 1px rgba(215,226,234,.35)}
+
+@media (min-width:768px){
+  .h3-card__top{grid-template-columns:auto minmax(0,1fr) auto;gap:8px 28px}
+  .h3-card__actions{grid-column:auto;flex-direction:column;align-items:flex-end;gap:10px}
+}
+@media (min-width:1024px){
+  .h3-card__body{grid-template-columns:minmax(0,1fr) minmax(240px,.62fr);gap:32px;align-items:end}
+}
+
+/* 叠卡：只在视口宽 ≥768 且高 ≥700 时启用；更小的屏幕正常往下排、只淡入 */
+@media (min-width:768px) and (min-height:700px) and (prefers-reduced-motion:no-preference){
+  .h3-stack__item{position:sticky;top:calc(var(--h3-top) + var(--i,0) * 28px);height:85vh;margin:0}
+  .h3-stack__item:nth-child(1){--i:0}.h3-stack__item:nth-child(2){--i:1}.h3-stack__item:nth-child(3){--i:2}
+  .h3-stack__item:nth-child(4){--i:3}.h3-stack__item:nth-child(5){--i:4}
+  .h3-stack__item:last-child{height:auto;margin-bottom:12vh}
+  .js .h3-card.h3-in,.js .h3-card.h3-in.is-in{will-change:transform;transform:scale(var(--s,1));opacity:1;transition:none}
+  /* 卡片整张要在一屏里放得下：封面宽度按剩下的高度算（封面比例约 1.52） */
+  .h3-card__visual{width:min(100%,calc((100vh - var(--h3-top) - 112px - clamp(3rem,10vw,140px) - 150px) * 1.52))}
+}
+@media (min-width:768px) and (max-width:1023px) and (min-height:700px) and (prefers-reduced-motion:no-preference){
+  .h3-card__visual{width:min(100%,calc((100vh - var(--h3-top) - 112px - clamp(3rem,10vw,140px) - 330px) * 1.52));margin-inline:auto}
+}
+
+/* ================= 3.4 我怎么工作（白底） ================= */
+.h3-how{background:#fff;color:#0C0C0C;border-radius:var(--h3-r) var(--h3-r) 0 0;padding:72px 0 calc(96px + var(--h3-r))}
+@media (min-width:768px){.h3-how{padding-top:96px}}
+@media (min-width:1024px){.h3-how{padding-top:120px}}
+.h3-how .h3-giant{background-image:linear-gradient(180deg,#0C0C0C 0%,#646973 100%)}
+.h3-how .h3-head h2{color:#0C0C0C}
+.h3-steps{list-style:none;margin:0;padding:0;counter-reset:step;border-bottom:1px solid rgba(12,12,12,.15)}
+.h3-step{counter-increment:step;display:grid;grid-template-columns:clamp(3.2rem,9vw,8.5rem) minmax(0,1fr) auto;align-items:center;gap:16px;padding:22px 0;border-top:1px solid rgba(12,12,12,.15)}
+.h3-step__num{font-weight:800;font-size:clamp(2.4rem,7vw,6rem);line-height:1;letter-spacing:-.03em;font-family:'Atkinson Hyperlegible Next',var(--sans)}
+.h3-step__num::before{content:counter(step,decimal-leading-zero)}
+.h3-step__text b{display:block;font-size:clamp(1rem,2.2vw,2.1rem);font-weight:500;line-height:1.25}
+.h3-step__text small{display:block;margin-top:6px;font-size:clamp(.8125rem,.75rem + .3vw,1rem);opacity:.6}
+.h3-step .h3-prop{width:72px;animation:h3-bob 5s ease-in-out infinite;animation-delay:calc(var(--d,0s) * -8)}
+@media (min-width:768px){.h3-step{padding:30px 0;gap:28px}.h3-step .h3-prop{width:120px}}
+@keyframes h3-bob{0%,100%{translate:0 -4px}50%{translate:0 4px}}
+.h3-prop{display:block;height:auto;aspect-ratio:1;object-fit:contain;transition:transform .35s var(--h3-ease)}
+.h3-step:hover .h3-prop{transform:scale(1.12) rotate(-8deg)}
+/* 小物件到位前的空位 */
+.h3-prop--empty{border:1.5px dashed rgba(215,226,234,.28);border-radius:50%}
+.h3-how .h3-prop--empty{border-color:rgba(12,12,12,.2)}
+
+/* ================= 3.5 关于 ================= */
+.h3-about{position:relative;z-index:1;margin-top:calc(-1 * var(--h3-r));background:var(--h3-bg);border-radius:var(--h3-r) var(--h3-r) 0 0}
+.h3-about__hero{position:relative;min-height:100vh;display:grid;place-items:center;padding:120px var(--margin);overflow:hidden}
+.h3-about__center{position:relative;z-index:2;display:grid;justify-items:center;text-align:center;width:100%;max-width:760px}
+.h3-about .h3-head{margin-bottom:28px}
+.h3-about .h3-head .h3-giant{font-size:min(12rem,calc(100cqw / 5.15))}
+.h3-chars{max-width:560px;font-size:clamp(1rem,2vw,1.35rem);line-height:1.6;font-weight:500;color:#fff;margin:0 auto 36px}
+:lang(zh-CN) .h3-chars{line-height:1.85}
+.h3-chars .c{opacity:.2}
+.h3-chars .w{white-space:nowrap}
+.h3-corner{position:absolute;z-index:1;width:72px;transition:opacity .9s var(--h3-ease),translate .9s var(--h3-ease)}
+.h3-corner--tl{top:4%;left:4%;--sx:-80px;transition-delay:.1s}
+.h3-corner--tr{top:4%;right:4%;--sx:80px;transition-delay:.15s}
+.h3-corner--bl{bottom:8%;left:3%;--sx:-80px;transition-delay:.25s}
+.h3-corner--br{bottom:8%;right:3%;--sx:80px;transition-delay:.3s}
+@media (min-width:640px){.h3-corner{width:120px}.h3-corner--tl{left:6%}.h3-corner--tr{right:10%}.h3-corner--bl{left:9%}.h3-corner--br{right:1%}}
+@media (min-width:1024px){.h3-corner{width:160px}}
+@media (min-width:1280px){.h3-corner{width:210px}}
+.js .h3-about__hero:not(.is-in) .h3-corner{opacity:0;translate:var(--sx) 0}
+
+.h3-about__more{display:grid;gap:40px;padding-bottom:96px}
+@media (min-width:860px){.h3-about__more{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:64px;align-items:start}}
+.h3-about__text p{font-size:1.0625rem;line-height:1.75;color:var(--h3-fg)}
+.home3d .spec{border-top-color:var(--h3-fg)}
+.home3d .spec>div{border-bottom-color:var(--h3-line)}
+.home3d .spec dt{color:var(--h3-dim)}
+.home3d .spec dd{color:var(--h3-fg)}
+
+/* ================= 3.6 课程与实验、联系 ================= */
+.h3-explore{padding:32px 0 112px}
+.h3-explore__head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px;margin-bottom:32px}
+.h3-explore__head h2{font-size:clamp(1.5rem,1.2rem + 1vw,2.25rem);color:#fff}
+.h3-explore__head p{max-width:32em;font-size:.9375rem;color:var(--h3-dim)}
+.home3d .explore{background:#151617;border-radius:24px;padding:16px 16px 24px;box-shadow:inset 0 0 0 1px rgba(215,226,234,.1)}
+.home3d .explore .frame{border-radius:14px;box-shadow:none}
+.home3d .explore h3{color:#fff}
+.home3d .explore p{color:var(--h3-dim)}
+.home3d .explore .link-arrow{color:var(--h3-fg)}
+.home3d .explore .link-arrow:hover{color:var(--h3-accent)}
+
+.home3d .contact{background:#151617;margin-top:0;border-radius:var(--h3-r) var(--h3-r) 0 0;box-shadow:inset 0 1px 0 rgba(215,226,234,.12)}
+.home3d .contact .label{color:var(--h3-accent)}
+.home3d .contact__links a{color:var(--h3-fg);border-bottom-color:rgba(215,226,234,.35)}
+.home3d .contact__mail:hover{color:var(--h3-accent)}
+/* 「显示页面结构」开关：新首页的叠卡、裁切会把虚线框和标签切掉，首页先藏起来（案例页照旧） */
+.home3d .structure-toggle{display:none}
+
+/* ================= 减少动态效果：全部直接显示最终样子 ================= */
+@media (prefers-reduced-motion:reduce){
+  .h3-enter,.h3-bust__body,.h3-step .h3-prop{animation:none}
+  .js .h3-in{opacity:1;transform:none;transition:none}
+  .js .h3-about__hero:not(.is-in) .h3-corner{opacity:1;translate:none}
+  .h3-bust__body,.h3-bust__glow,.h3-band__row,.h3-card{transform:none!important;transition:none}
+  .h3-chars .c{opacity:1}
+}

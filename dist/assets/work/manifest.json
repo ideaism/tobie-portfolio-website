@@ -415,6 +415,26 @@
   900,
   900
  ],
+ "home3d/prop-bulb": [
+  420,
+  571
+ ],
+ "home3d/prop-compass": [
+  420,
+  593
+ ],
+ "home3d/prop-pen": [
+  420,
+  565
+ ],
+ "home3d/prop-question": [
+  420,
+  582
+ ],
+ "home3d/prop-sparkle": [
+  420,
+  403
+ ],
  "playbook/app-barter-consume": [
   390,
   868
@@ -1298,6 +1318,10 @@
  "tobie/avatar": [
   500,
   500
+ ],
+ "tobie/bust": [
+  1040,
+  1448
  ],
  "tobie/face": [
   160,

@@ -55,6 +55,14 @@ JOBS = {
     'playbook/ui-barter-done': (SRC / 'work' / 'playbook' / 'ui-barter-done@2x.png', 780, 86),
     # identity
     'tobie/avatar': (SRC / 'tobie-avatar.png', 500, 90),
+    # 2026-12-08 首页试做「3D 首屏」版（预览分支）：3D 半身像和五个小物件，透明底 PNG。没导出时 build.py 用旧头像顶着、小物件留空位。
+    # 半身像首屏最大显示 520 宽，导 1040（2 倍），≤ 250KB；小物件最大显示 210 宽，导 420，每个 ≤ 80KB。
+    'tobie/bust': (SRC / 'home3d' / 'bust.png', 1040, 82),
+    'home3d/prop-compass': (SRC / 'home3d' / 'prop-compass.png', 420, 82),
+    'home3d/prop-question': (SRC / 'home3d' / 'prop-question.png', 420, 82),
+    'home3d/prop-bulb': (SRC / 'home3d' / 'prop-bulb.png', 420, 82),
+    'home3d/prop-pen': (SRC / 'home3d' / 'prop-pen.png', 420, 82),
+    'home3d/prop-sparkle': (SRC / 'home3d' / 'prop-sparkle.png', 420, 82),
     # Qingju — 2021
     'qingju/cover': (SRC / 'qingju-cover.png', 1920, 82),
     'qingju/research': (SRC / 'work' / 'qingju' / 'research-2021.png', 1920, 82),

@@ -320,6 +320,12 @@ TRACK_ORDER = {
     'fin': ['smt', 'playbook', 'commons-fridge', 'agent-matrix', 'qingju'],
 }
 assert all(sorted(v) == sorted(PROJECT_ORDER) for v in TRACK_ORDER.values())
+# 只给首页作品卡 h3 用：没有标点的中文标题在词和词之间放 <wbr>，配合 keep-all 只在这里折行；别处（案例页标题、aria-label、meta）仍用 PROJECTS 里的原字符串
+CARD_TITLE_ZH = {
+    'smt': '按业务拆分<wbr>交易软件的组件。',
+    'commons-fridge': '给合租的共用冰箱<wbr>设计协调工具。',
+    'qingju': '把成长奖励<wbr>接到骑行上。',
+}
 # 紧跟在作品列表后面的一小段脚本：页面一边读一边执行，所以在第一次画出来之前就排好了，读屏和 Tab 顺序也跟着变。
 WORK_ORDER_JS = ('<script>(function(){var o=' + json.dumps(TRACK_ORDER, separators=(',', ':')) +
                  "[document.documentElement.getAttribute('data-track')],w=document.currentScript.previousElementSibling;"
@@ -446,7 +452,7 @@ def home(lang):
    <article class="h3-card h3-in" data-component="Work card">
     <div class="h3-card__main">
      <div class="h3-card__head"><span class="h3-card__num" aria-hidden="true"></span><p class="h3-card__meta"><span class="h3-card__name" style="--project:var(--p-{p['project']})">{p['name']}</span><span>{p['year']} · {T(p['type'], lang)}</span></p></div>
-     <h3><a href="{url(p['slug'], lang)}">{T(p['title'], lang)}</a></h3>
+     <h3><a href="{url(p['slug'], lang)}">{CARD_TITLE_ZH.get(p['slug'], T(p['title'], lang)) if lang == 'zh' else T(p['title'], lang)}</a></h3>
      <div class="h3-card__copy"><p>{T(p['summary'], lang)}</p><ul class="chips">{chips}</ul></div>
      <div class="h3-card__actions"><a class="h3-pill" href="{url(p['slug'], lang)}">{t('阅读案例', 'Read the case', lang)} <span aria-hidden="true">→</span></a>{try_link}</div>
     </div>

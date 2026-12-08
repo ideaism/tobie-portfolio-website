@@ -53,10 +53,10 @@
 .h3-pill:hover{background:var(--h3-fg);color:#0C0C0C}
 
 /* ================= 3.1 首屏 ================= */
-.h3-hero{--bust:min(320px,82vw);--giant:calc(100cqw / 6.5);--sink:0px;position:relative;container-type:inline-size;min-height:max(560px,100svh);display:flex;flex-direction:column;padding:0 var(--margin) 28px;overflow:clip}
+.h3-hero{--bust:min(320px,82vw);--giant:calc(100cqw / 6.5);--sink:0px;--fade:0px;position:relative;container-type:inline-size;min-height:max(560px,100svh);display:flex;flex-direction:column;padding:0 var(--margin) 28px;overflow:clip}
 @media (min-width:640px){.h3-hero{--bust:min(400px,46svh)}}
 @media (min-width:768px){.h3-hero{--bust:min(500px,50svh)}}
-@media (min-width:1024px){.h3-hero{--bust:min(460px,56svh);padding-bottom:36px}}
+@media (min-width:1024px){.h3-hero{--bust:min(460px,56svh);padding-bottom:36px;--fade:calc(var(--sink) + 28px)}}   /* --fade：渐隐在图底往上多少就淡完＝沉到首屏外的 sink + 磁吸最大下移 28px，免得被首屏底边裁出硬边 */
 /* ≥1280（A8）：半身像放大，按高度算到头顶压进巨字下半截（导航约 70px、巨字下半截约在 0.55 倍字号处），贴底、往下沉 40px（底边本来就渐隐了） */
 @media (min-width:1280px){.h3-hero{--sink:40px;--bust:clamp(420px,calc((max(560px,100svh) + var(--sink) - 70px - var(--giant) * .55) / .97 * .718),640px)}}
 
@@ -83,12 +83,12 @@
 .h3-bust__body.is-near{transition:transform .3s ease-out}
 /* A1：底部约 14% 渐隐到透明，所有宽度都加 */
 .h3-bust__img{width:100%;height:auto;display:block;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55));pointer-events:none;user-select:none;
-  -webkit-mask-image:linear-gradient(to bottom,#000 86%,transparent 100%);mask-image:linear-gradient(to bottom,#000 86%,transparent 100%)}
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(86% - var(--fade)),transparent calc(100% - var(--fade)));mask-image:linear-gradient(to bottom,#000 calc(86% - var(--fade)),transparent calc(100% - var(--fade)))}
 .h3-bust__img--placeholder{border-radius:50%;aspect-ratio:1;object-fit:cover;-webkit-mask-image:none;mask-image:none}   /* 3D 半身像到位前的旧头像：白底，裁成圆 */
 /* A3：背后柔光去掉暖色，只留极淡的冷色 */
 .h3-bust__glow{position:absolute;left:-18%;right:-18%;top:-10%;bottom:-6%;z-index:-1;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,rgba(187,204,215,.06),transparent 75%);transition:transform .6s ease-in-out}
-.h3-bust__prov{position:absolute;right:0;bottom:calc(2% + var(--sink));z-index:3}
+.h3-bust__prov{position:absolute;right:0;bottom:calc(2% + var(--fade));z-index:3}
 @keyframes h3-float{0%,100%{transform:translateY(-6px)}50%{transform:translateY(6px)}}
 @media (hover:none),(pointer:coarse){.h3-bust__body{animation:h3-float 6s ease-in-out infinite}}
 
@@ -157,6 +157,7 @@
 .h3-card__name{word-break:keep-all;display:inline-flex;align-items:center;gap:8px;font-family:var(--sans);font-weight:700;font-size:.9375rem;color:#fff}
 .h3-card__name::before{content:'';width:9px;height:9px;border-radius:3px;background:var(--project)}
 .h3-card h3{font-size:clamp(1.25rem,.9rem + 1.1vw,2rem);line-height:1.2;color:#fff;text-wrap:balance}
+:lang(zh-CN) .h3-card h3{word-break:keep-all;overflow-wrap:anywhere}   /* 中文标题只在标点、空格处折行，不把词拆开 */
 .h3-card h3 a:hover{color:var(--h3-accent)}
 .h3-card__try{display:inline-flex;align-items:center;min-height:44px;font-size:.875rem;color:var(--h3-fg);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .h3-card__try:hover{color:var(--h3-accent)}
@@ -239,7 +240,7 @@
 .h3-corner--tl{top:24px;left:4%;--sx:-24px}
 .h3-corner--tr{top:24px;right:4%;--sx:24px;transition-delay:.08s}
 .h3-corner--bl{bottom:24px;left:4%;--sx:-24px}
-.h3-corner--br{bottom:56px;right:4%;--sx:24px;transition-delay:.08s}
+.h3-corner--br{bottom:76px;right:4%;--sx:24px;transition-delay:.08s}   /* 手机：比右下「生成插画」标签高出一截，留空隙 */
 @media (min-width:640px){.h3-corner{width:120px}.h3-corner--tl,.h3-corner--bl{--sx:-80px}.h3-corner--tr,.h3-corner--br{--sx:80px}.h3-corner--tl{top:4%;left:6%}.h3-corner--tr{top:4%;right:10%}.h3-corner--bl{bottom:8%;left:9%}.h3-corner--br{bottom:8%;right:1%}}
 @media (min-width:1024px){.h3-corner{width:160px}}
 @media (min-width:1280px){.h3-corner{width:210px}}

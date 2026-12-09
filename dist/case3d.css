@@ -28,8 +28,7 @@
 .case3d .topbar .nav .nav__lang{box-shadow:inset 0 0 0 1px rgba(215,226,234,.35)}
 .case3d .topbar .menu-btn{box-shadow:inset 0 0 0 1px rgba(215,226,234,.35);color:var(--h3-fg)}
 @media (max-width:860px){
-  .case3d .topbar .nav.is-open{background:var(--h3-bg);border-bottom-color:var(--h3-line)}
-  .case3d .topbar .nav.is-open a{border-bottom-color:var(--h3-line)}
+  .case3d .topbar .nav.is-open{background:var(--h3-bg);border-bottom-color:var(--h3-line)}   /* 行的样子见本段末尾「手机菜单展开」 */
 }
 
 /* ---------- 顶栏压在浅色纸上：白玻璃胶囊（2026-12-09，卡 20261209-003 选「白玻璃 · 松开并加宽」，小样代号 G3w3） ----------
@@ -57,8 +56,7 @@
 .case3d .topbar.is-pill :focus-visible{outline-color:var(--ink);box-shadow:0 0 0 6px rgba(247,119,95,.55)}
 /* 手机菜单展开的面板用不透明的白（评审：小样里是 97% 白，后面纸上的字和按钮隐约透出来） */
 @media (max-width:860px){
-  .case3d .topbar.is-pill .nav.is-open{pointer-events:auto;left:12px;right:12px;top:66px;border:1px solid var(--rule);border-radius:20px;background:#fff;color:var(--ink);box-shadow:0 20px 40px -18px rgba(14,42,39,.35)}
-  .case3d .topbar.is-pill .nav.is-open a{border-bottom-color:var(--rule)}
+  .case3d .topbar.is-pill .nav.is-open{pointer-events:auto;left:12px;right:12px;top:66px;padding:8px;border:1px solid var(--rule);border-radius:20px;background:#fff;color:var(--ink);box-shadow:0 20px 40px -18px rgba(14,42,39,.35)}
 }
 /* 「松开并加宽」只在电脑宽度：胶囊 820 → 900px；导航字之间 18px；当前页的灰块变矮（30px）、去掉描边；语言按钮变小，和导航隔开 34px，离胶囊右边 14px */
 @media (min-width:861px){
@@ -70,6 +68,34 @@
 }
 /* 当前页去掉描边以后，键盘焦点的那圈珊瑚光照样要有（这一条要比上面去描边的那条特指度高） */
 .case3d .topbar.is-pill .nav a[aria-current="page"]:focus-visible{box-shadow:0 0 0 6px rgba(247,119,95,.55)}
+
+/* ---------- 手机菜单展开（860 以下；2026-12-09 口味卡第 6 件，用户打回「手机端这里有点生硬」） ----------
+   原来每行是直角、行间硬分隔线，当前页那行是一圈描边的灰方块，像输入框。改成：去掉分隔线，每行一个 12px 圆角的可点区
+   （上下 12、左右 14，行间 2px）；当前页只有一层很淡的底色、不描边；按下（有鼠标的设备加悬停）给一层更淡的底。
+   两种状态形状统一，只换颜色：深色状态用浅灰蓝，胶囊状态用墨绿（和电脑上胶囊里当前页的灰底同一个值）。
+   盖过 styles.css 第 19 节 .nav.is-open 那三条基础规则；电脑宽度（861 以上）一条都不生效。 */
+@media (max-width:860px){
+  /* 深色状态：面板左右内边距比页边距少 14px，行的圆角底向两边各伸出 14px，字仍和顶栏品牌圆点左边对齐；面板底线照旧 */
+  .case3d .topbar .nav.is-open{gap:2px;padding-left:calc(var(--margin) - 14px);padding-right:calc(var(--margin) - 14px)}
+  .case3d .topbar .nav.is-open a:not(.nav__lang){padding:12px 14px;border-radius:12px;border-bottom:0}
+  /* 语言钮左边和上面几行字的左边对齐；和上一行隔 8px（行间 2 + 6），下面留 6px */
+  .case3d .topbar .nav.is-open .nav__lang{margin:6px 0 6px 14px}
+  .case3d .topbar .nav.is-open a[aria-current="page"]{background:rgba(215,226,234,.12);box-shadow:none}
+  /* 触屏上点过的行 :hover 会一直粘着：菜单里不认悬停，只认按下；有鼠标的设备下面再把悬停加回来 */
+  .case3d .topbar .nav.is-open a:not(.nav__lang,[aria-current="page"]):hover{background:transparent}
+  .case3d .topbar .nav.is-open a:not(.nav__lang,[aria-current="page"]):active{background:rgba(215,226,234,.08)}
+  /* 胶囊状态：白卡片四周内边距 8px（见上面 .is-pill .nav.is-open），12px 圆角的行和卡片 20px 圆角同心 */
+  .case3d .topbar.is-pill .nav.is-open a[aria-current="page"]{background:rgba(14,42,39,.07);box-shadow:none}
+  .case3d .topbar.is-pill .nav.is-open a:not(.nav__lang,[aria-current="page"]):hover{background:transparent}
+  .case3d .topbar.is-pill .nav.is-open a:not(.nav__lang,[aria-current="page"]):active{background:rgba(14,42,39,.05)}
+  /* 键盘焦点：描边跟着 12px 圆角走（全站 :focus-visible 的 4px 圆角压不过上面的行），当前页那行去了描边以后珊瑚光晕照样要有 */
+  .case3d .topbar .nav.is-open a:focus-visible{box-shadow:0 0 0 6px rgba(247,119,95,.55)}
+  .case3d .topbar.is-pill .nav.is-open a:focus-visible{box-shadow:0 0 0 6px rgba(247,119,95,.55)}
+}
+@media (max-width:860px) and (hover:hover){
+  .case3d .topbar .nav.is-open a:not(.nav__lang,[aria-current="page"]):hover{background:rgba(215,226,234,.08)}
+  .case3d .topbar.is-pill .nav.is-open a:not(.nav__lang,[aria-current="page"]):hover{background:rgba(14,42,39,.05)}
+}
 
 /* ---------- 第 2、3 条：页头是通到两边的深色块，顶上一行渐变巨字 ---------- */
 .case3d .case-top{color:var(--h3-fg)}

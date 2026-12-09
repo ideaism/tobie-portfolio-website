@@ -225,6 +225,55 @@ async function tasteChecks(p, label, s) {
       rows:[...new Set(rows.map(c=>c.paddingTop+'/'+c.paddingBottom))]}})()`);
   const want5 = s.w <= 520 ? { top: 12, back: 12, brief: 24, rows: ['12px/12px'] } : { top: 24, back: 20, brief: 32, rows: ['16px/16px'] };
   check(label, '口味 5：手机上页头间距收紧（电脑不变）', t5.top === want5.top && t5.back === want5.back && (t5.brief === null || t5.brief === want5.brief) && JSON.stringify(t5.rows) === JSON.stringify(want5.rows), JSON.stringify(t5));
+  await menuChecks(p, label, s);
+}
+
+// 第 6 处：手机菜单（860 以下）。深色状态（页面顶部）和胶囊状态（纸中间）各开一次：行是 12px 圆角、上下 12 左右 14、行间 2、没有分隔线；
+// 当前页只有淡底、不描边；按下给更淡的底；胶囊白卡片内边距 8；字和语言钮左边对齐（深色状态还要和品牌圆点对齐）。电脑宽度顶栏当前页的样子不变。
+const MENU = `(()=>{const n=document.querySelector('.nav'),cs=getComputedStyle(n),bar=document.querySelector('.topbar');
+  const tx=e=>{const r=document.createRange();r.selectNodeContents(e);return Math.round(r.getBoundingClientRect().left)};
+  const rows=[...n.querySelectorAll('a:not(.nav__lang)')].map(a=>{const c=getComputedStyle(a),b=a.getBoundingClientRect();return {cur:a.getAttribute('aria-current')==='page',top:b.top,bottom:b.bottom,x:tx(a),
+    r:c.borderTopLeftRadius,pad:[c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].join(' '),bb:c.borderBottomWidth,bg:c.backgroundColor,sh:c.boxShadow}});
+  const lang=n.querySelector('.nav__lang'),lb=lang.getBoundingClientRect(),last=rows[rows.length-1];
+  return {open:n.classList.contains('is-open'),pill:bar.classList.contains('is-pill'),pad:cs.padding,
+    gaps:[...new Set(rows.slice(1).map((r,i)=>Math.round(r.top-rows[i].bottom)))],shape:[...new Set(rows.map(r=>r.r+'|'+r.pad+'|'+r.bb))],
+    cur:rows.filter(r=>r.cur).map(r=>r.bg+'|'+r.sh),other:[...new Set(rows.filter(r=>!r.cur).map(r=>r.bg))],xs:[...new Set(rows.map(r=>r.x))],
+    langX:Math.round(lb.left),langTop:Math.round(lb.top-last.bottom),dot:Math.round(document.querySelector('.brand__dot').getBoundingClientRect().left),
+    hs:document.documentElement.scrollWidth>innerWidth+1}})()`;
+async function menuChecks(p, label, s) {
+  if (s.w > 860) {
+    // 电脑宽度：菜单钮不出现；顶栏里当前页的样子和原来一样（深色：12% 底加一圈细线；胶囊：7% 底不描边）
+    const d = await p.ev(`(()=>{const a=document.querySelector('.nav a[aria-current="page"]'),c=getComputedStyle(a);return {menu:getComputedStyle(document.querySelector('.menu-btn')).display,bg:c.backgroundColor,sh:c.boxShadow,r:c.borderTopLeftRadius,pad:c.padding}})()`);
+    await p.wheelTo(await p.ev(`(()=>{const r=${PAPER}.getBoundingClientRect();return r.top+scrollY+r.height/2-innerHeight/2})()`));
+    const q = await p.ev(`(()=>{const a=document.querySelector('.nav a[aria-current="page"]'),c=getComputedStyle(a);return {pill:document.querySelector('.topbar').classList.contains('is-pill'),bg:c.backgroundColor,sh:c.boxShadow,pad:c.padding}})()`);
+    check(label, '口味 6：电脑宽度顶栏当前页样子不变（深色、胶囊两种状态）', d.menu === 'none' && d.bg === 'rgba(215, 226, 234, 0.12)' && d.sh === 'rgba(215, 226, 234, 0.18) 0px 0px 0px 1px inset' && d.r === '999px' && d.pad === '8px 12px'
+      && q.pill && q.bg === 'rgba(14, 42, 39, 0.07)' && q.sh === 'none' && q.pad === '4px 12px', JSON.stringify({ d, q }));
+    return;
+  }
+  const toggle = async () => { await p.ev(`document.querySelector('.menu-btn').click()`); await p.ev('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(1))))'); await new Promise(r => setTimeout(r, 400)); };
+  for (const st of ['dark', 'pill']) {
+    if (st === 'dark') await p.wheelTo(0);
+    else await p.wheelTo(await p.ev(`(()=>{const r=${PAPER}.getBoundingClientRect();return r.top+scrollY+r.height/2-innerHeight/2})()`));
+    await toggle();
+    await p.ev(`document.activeElement&&document.activeElement.blur()`);
+    const m = await p.ev(MENU);
+    const c = st === 'pill' ? { cur: 'rgba(14, 42, 39, 0.07)|none', press: 'rgba(14, 42, 39, 0.05)' } : { cur: 'rgba(215, 226, 234, 0.12)|none', press: 'rgba(215, 226, 234, 0.08)' };
+    const okShape = m.open && m.pill === (st === 'pill') && JSON.stringify(m.shape) === JSON.stringify(['12px|12px 14px|0px']) && JSON.stringify(m.gaps) === '[2]'
+      && JSON.stringify(m.cur) === JSON.stringify([c.cur]) && JSON.stringify(m.other) === JSON.stringify(['rgba(0, 0, 0, 0)']) && m.xs.length === 1 && m.langX === m.xs[0] && m.langTop === 8 && !m.hs
+      && (st === 'pill' ? m.pad === '8px' : m.xs[0] === m.dot);
+    check(label, `口味 6：手机菜单（${st === 'pill' ? '胶囊' : '深色'}状态）圆角行、当前页淡底不描边、对齐`, okShape, JSON.stringify(m));
+    // 按下第二行（按住时量，移开再松手，不跳转）
+    const xy = await p.ev(`(()=>{const r=document.querySelectorAll('.nav a:not(.nav__lang)')[1].getBoundingClientRect();return [Math.round(r.left+40),Math.round(r.top+r.height/2)]})()`);
+    await p.cmd('Input.dispatchMouseEvent', { type: 'mouseMoved', x: xy[0], y: xy[1] });
+    await p.cmd('Input.dispatchMouseEvent', { type: 'mousePressed', x: xy[0], y: xy[1], button: 'left', clickCount: 1 });
+    await new Promise(r => setTimeout(r, 400));
+    const pressed = await p.ev(`getComputedStyle(document.querySelectorAll('.nav a:not(.nav__lang)')[1]).backgroundColor`);
+    await p.cmd('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: p.H - 5, buttons: 1 });
+    await p.cmd('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 5, y: p.H - 5, button: 'left', clickCount: 1 });
+    check(label, `口味 6：手机菜单（${st === 'pill' ? '胶囊' : '深色'}状态）按下一行有更淡的底`, pressed === c.press, pressed);
+    if (await p.ev(`document.querySelector('.nav').classList.contains('is-open')`)) await toggle();
+    check(label, `口味 6：手机菜单（${st === 'pill' ? '胶囊' : '深色'}状态）能收起`, !(await p.ev(`document.querySelector('.nav').classList.contains('is-open')`)));
+  }
 }
 
 // 顶栏压在浅色纸上变白玻璃胶囊（2026-12-09，卡 20261209-003；case3d.js 加 .is-pill）：页面顶部是深色、滚到纸中间是胶囊、滚过纸底又是深色

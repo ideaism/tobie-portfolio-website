@@ -203,6 +203,37 @@ class Case3DScope(unittest.TestCase):
         self.assertIn('.case3d .case-top :is(.case-brief,.case-spec)>div{padding-top:12px;padding-bottom:12px}', m.group(1))
         self.assertNotIn(':is(.case-head,.case-tabs) .back', css)   # 旧结构的选择器选不中了，不该留着
 
+    def test_mobile_menu_rows(self):
+        """口味卡第 6 件（2026-12-09，用户打回「手机端这里有点生硬」）：860 以下展开的菜单是圆角行、不描边、无分隔线；
+        这些规则只在 860 以下的媒体查询里，电脑宽度的顶栏一条都不动。"""
+        css = (DIST / 'case3d.css').read_text(encoding='utf-8')
+        i = css.find('手机菜单展开（860 以下')
+        self.assertGreater(i, 0)
+        block = css[i:]
+        for rule in ('.case3d .topbar .nav.is-open{gap:2px;padding-left:calc(var(--margin) - 14px);padding-right:calc(var(--margin) - 14px)}',
+                     '.case3d .topbar .nav.is-open a:not(.nav__lang){padding:12px 14px;border-radius:12px;border-bottom:0}',
+                     '.case3d .topbar .nav.is-open a[aria-current="page"]{background:rgba(215,226,234,.12);box-shadow:none}',
+                     '.case3d .topbar.is-pill .nav.is-open a[aria-current="page"]{background:rgba(14,42,39,.07);box-shadow:none}',
+                     ':active{background:rgba(215,226,234,.08)}', ':active{background:rgba(14,42,39,.05)}'):
+            self.assertIn(rule, block, rule)
+        self.assertIn('.case3d .topbar.is-pill .nav.is-open{pointer-events:auto;left:12px;right:12px;top:66px;padding:8px;', css)
+        # 每条带 .nav.is-open 的规则都在 860 以下的媒体查询里
+        depth, media, bad = 0, [], []
+        for m in re.finditer(r'@media([^{]*)\{|\{|\}|([^{}]+)', re.sub(r'/\*.*?\*/', '', css, flags=re.S)):
+            if m.group(1) is not None:
+                media.append((m.group(1), depth)); depth += 1
+            elif m.group(0) == '{':
+                depth += 1
+            elif m.group(0) == '}':
+                depth -= 1
+                if media and media[-1][1] == depth:
+                    media.pop()
+            elif '.nav.is-open' in (m.group(2) or '') and depth == len(media):
+                if not any('max-width:860px' in q for q, _ in media):
+                    bad.append(m.group(2).strip()[:80])
+        self.assertEqual(bad, [])
+        self.assertNotIn('.nav.is-open a{border-bottom-color', css)   # 分隔线去掉了，换色的两条不该留着
+
     def test_checker_catches_the_old_leak(self):
         with self.assertRaises(AssertionError):
             self.check(css_selectors('.case3d .case-brief dt,.case3d .case-spec dt{color:red}'))

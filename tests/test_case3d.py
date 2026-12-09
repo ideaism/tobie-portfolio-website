@@ -161,6 +161,12 @@ class Case3DScope(unittest.TestCase):
         self.assertGreater(len(sels), 5)
         self.check(sels)
 
+    def test_giant_capped_at_72(self):
+        """口味卡第 1 件（2026-12-09）：巨字封顶 4.5rem（72px），算法不变。"""
+        css = (DIST / 'case3d.css').read_text(encoding='utf-8')
+        self.assertIn('.case3d .case-top .case-giant{--k:9.4;font-size:min(4.5rem,calc(100cqw / var(--k)))', css)
+        self.assertNotIn('min(6rem', css)
+
     def test_checker_catches_the_old_leak(self):
         with self.assertRaises(AssertionError):
             self.check(css_selectors('.case3d .case-brief dt,.case3d .case-spec dt{color:red}'))

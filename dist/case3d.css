@@ -76,8 +76,9 @@
 .case3d .case-top>.wrap{container-type:inline-size}
 .case3d main>.case-top{padding-top:24px}
 /* 巨字：字体、渐变同首页 .h3-giant（styles.css 第 21 节）。一行不折、靠左；五个词用同一个字号，
-   按最长的 COMMONS FRIDGE 实测的「字宽 ÷ 字号」= 9.04，取 9.4 留余量（--k），跟着栏宽走，封顶 6rem，所以哪个词都不出栏 */
-.case3d .case-top .case-giant{--k:9.4;font-size:min(6rem,calc(100cqw / var(--k)));margin:0 0 8px;-webkit-user-select:none;user-select:none}   /* 装饰，拖选正文时不跟着被复制（B5） */
+   按最长的 COMMONS FRIDGE 实测的「字宽 ÷ 字号」= 9.04，取 9.4 留余量（--k），跟着栏宽走，所以哪个词都不出栏。
+   封顶 4.5rem（72px）：2026-12-09 口味卡第 1 件从 6rem（96px）降下来，压过下面 56px 的大标题太多；算法不变，768 以下本来就不到 72，不受影响 */
+.case3d .case-top .case-giant{--k:9.4;font-size:min(4.5rem,calc(100cqw / var(--k)));margin:0 0 8px;-webkit-user-select:none;user-select:none}   /* 装饰，拖选正文时不跟着被复制（B5） */
 .case3d .case-top .case-head{padding:0 0 var(--s-6)}
 .case3d .case-top :is(.case-head,.case-tabs) .back{margin-bottom:20px}
 .case3d .case-tab>.case-top .case-head{padding-top:var(--s-4)}          /* 原来 .case-tab>.case-head 上边距 32px（多套了一层 .case-top 后选不中了）；收到 16px 换巨字的高度，封面下移才不超 60px */

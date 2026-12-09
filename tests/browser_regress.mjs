@@ -191,6 +191,15 @@ async function caseChecks(p, label, s) {
   check(label, '往下滚 1600px 后顶栏还贴在屏幕顶上', bar.y > 1000 && bar.top === 0 && bar.h > 40, JSON.stringify(bar));
   check(label, '往下滚以后仍没有横向滚动条', await p.ev(NO_HSCROLL));
   await pillChecks(p, label, s);
+  await tasteChecks(p, label, s);
+}
+
+// 口味卡（2026-12-09，案例页深色壳 6 处）：每处一组，改回去就查得出
+async function tasteChecks(p, label, s) {
+  await p.wheelTo(0);
+  // 第 1 处：巨字封顶 72px（原来 96）；手机上跟着栏宽走、远小于 72
+  const g = await p.ev(`parseFloat(getComputedStyle(document.querySelector('.case-giant')).fontSize)`);
+  check(label, '口味 1：巨字封顶 72px', s.w >= 768 ? g === 72 : g > 30 && g < 45, 'font-size=' + g);
 }
 
 // 顶栏压在浅色纸上变白玻璃胶囊（2026-12-09，卡 20261209-003；case3d.js 加 .is-pill）：页面顶部是深色、滚到纸中间是胶囊、滚过纸底又是深色

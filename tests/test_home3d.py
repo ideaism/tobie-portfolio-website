@@ -67,6 +67,12 @@ class Home3D(unittest.TestCase):
         band = re.search(r'^\.h3-band\{[^}]*\}', css, re.M).group(0)
         self.assertIn('mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)', band)
 
+    def test_phone_caption_keeps_its_width(self):
+        """手机上来源标签太长时掉到图注下面一行，图注不被挤成一竖条（真浏览器里的宽度由 tests/browser_regress.mjs 再量）。"""
+        css = (DIST / 'home3d.css').read_text(encoding='utf-8')
+        self.assertIn('@media (max-width:520px){.home3d .frame-label{flex-wrap:wrap;gap:6px 16px}'
+                      '.home3d .frame-label__name{flex:1 1 12em}}', css)
+
     def test_bust_is_eager_and_preloaded_with_same_url(self):
         if HERO_BUST not in MANIFEST:
             self.skipTest('半身像还没导出')

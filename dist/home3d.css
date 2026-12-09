@@ -156,6 +156,10 @@
 .home3d .h3-card .frame{border-radius:20px;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
 .home3d .h3-card .collage{border-radius:20px}
 .home3d .frame-label{color:var(--h3-dim)}
+/* 2026-12-09: on a 390px phone the English source badge ("Original UI + AI illustration", 225px, never wraps) left the caption
+   47px, so it broke into 9-10 lines. Under 520px the badge may drop to its own line once the caption would get narrower than 12em;
+   short badges (cards 1-3, all Chinese cards) still fit beside it and stay where they were. */
+@media (max-width:520px){.home3d .frame-label{flex-wrap:wrap;gap:6px 16px}.home3d .frame-label__name{flex:1 1 12em}}
 .home3d .chip{background:transparent;color:var(--h3-fg);box-shadow:inset 0 0 0 1px rgba(215,226,234,.35)}
 
 @media (min-width:768px){.h3-card__num{font-size:4rem}}

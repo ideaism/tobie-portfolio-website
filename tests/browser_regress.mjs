@@ -159,6 +159,9 @@ async function homeChecks(p, label, s) {
     }
     check(label, `${allCards} 张作品卡逐张滚到都看得见`, allCards >= 5 && bad.length === 0, bad.length ? '没出来：第 ' + bad.join('、') + ' 张' : '');
     check(label, '手机上不叠卡', !(await p.ev(`document.querySelector('[data-stack]').classList.contains('can-stack')`)));
+    // 图注不被来源标签挤窄（2026-12-09）：英文第 4、5 张的标签有 225px 宽，原来把图注挤到 47px、折 9 到 10 行
+    const caps = await p.ev(`[...document.querySelectorAll('.h3-stack .h3-card .frame-label__name')].map(e=>Math.round(e.getBoundingClientRect().width))`);
+    check(label, '手机上每张作品卡的图注至少 140px 宽（来源标签太长就掉到下一行）', caps.length >= 5 && caps.every(w => w >= 140), JSON.stringify(caps));
   }
   // 图带（在作品上面）：滚到它，看两行都动起来了（有 transform）且图看得见
   const bandTop = await p.ev(`document.querySelector('[data-band]').getBoundingClientRect().top+scrollY`);

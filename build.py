@@ -327,9 +327,10 @@ def track_text(i, lang):
 
 # ------------------------------------------------------------------ home（2026-12-08 试做「3D 首屏」版，预览分支 preview/3d-hero）
 # 做法单：worktrees/portfolio-3d-hero-brief/做法单.md。样式 dist/home3d.css、脚本 dist/home3d.js，只在首页引入；
-# 新样式全部挂在 <body class="home3d"> 下面，别的页面不受影响。页面上的字全部从下面原样搬，只有四个英文展示大字是新的（GIANT）。
+# 新样式全部挂在 <body class="home3d"> 下面，别的页面不受影响。页面上的字全部从下面原样搬，只有这几个英文展示大字是新的（GIANT）。
 # 首屏那个按正常大小写写、CSS 转大写（读屏不会逐字母念）；它不是标题，h1 是下面原首页那句话（修改单第 1 轮 A6）。
-GIANT = {'hero': 'Hi, I’m Tobie', 'work': 'WORK', 'how': 'HOW I WORK', 'about': 'ABOUT ME'}
+# explore：2026-12-09 口味第 6 件（用户选的），「课程与实验」段头也用巨字；中英文页都用英文导航里的 Explorations。
+GIANT = {'hero': 'Hi, I’m Tobie', 'work': 'WORK', 'how': 'HOW I WORK', 'about': 'ABOUT ME', 'explore': 'EXPLORATIONS'}
 
 # 3D 半身像和五个小物件：换图只改这里。图先放进 sources/home3d/，在 tools/prepare_assets.py 的 JOBS 里已登记，
 # 跑 `python tools/prepare_assets.py tobie/bust home3d/prop-compass …` 导出后，manifest 里有了就自动用上；没有就先用旧头像顶着、小物件留空位。
@@ -506,7 +507,7 @@ def home(lang):
     ]
     h += f'''
 <section class="h3-explore" id="explorations"><div class="wrap">
- <div class="h3-explore__head h3-in"><h2>{t('课程与实验', 'Explorations', lang)}</h2><p>{t('硕士课程里的交互与数据实验。三个都和“地图”有关——我习惯把系统画成可以走进去的地方。', 'Interaction and data experiments from my MA. All three are maps — I tend to draw a system as a place you can walk into.', lang)}</p></div>
+ <div class="h3-explore__head h3-head h3-head--left h3-in">{giant(GIANT['explore'])}<h2>{t('课程与实验', 'Explorations', lang)}</h2><p>{t('硕士课程里的交互与数据实验。三个都和“地图”有关——我习惯把系统画成可以走进去的地方。', 'Interaction and data experiments from my MA. All three are maps — I tend to draw a system as a place you can walk into.', lang)}</p></div>
  <div class="explore-grid">'''
     for image, label, title, desc, link, kind in explorations:
         h += f'''

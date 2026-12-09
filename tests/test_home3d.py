@@ -45,6 +45,28 @@ class Home3D(unittest.TestCase):
             for word in GIANT.values():
                 self.assertIn(f'<span lang="en">{word}</span>', h, (lang, word))
 
+    def test_explore_head_has_decorative_giant(self):
+        """口味第 6 件：「课程与实验」段头 = 巨字 EXPLORATIONS（装饰、读屏跳过、中英文页同一个英文词）→ h2 → 说明，靠左段标题。"""
+        for lang in PAGES:
+            sec = re.search(r'<section class="h3-explore".*?</section>', self.html(lang), re.S).group(0)
+            head = re.search(r'<div class="h3-explore__head h3-head h3-head--left h3-in">(.*?)</div>', sec, re.S)
+            self.assertIsNotNone(head, lang)
+            self.assertRegex(head.group(1), r'^<p class="h3-giant" aria-hidden="true"><span lang="en">EXPLORATIONS</span></p><h2>[^<]+</h2><p>', lang)
+
+    def test_taste_round_css(self):
+        """口味第 3、4、6、8 件的样式值（真浏览器里的样子由 tests/browser_regress.mjs 再查一遍）。"""
+        css = (DIST / 'home3d.css').read_text(encoding='utf-8')
+        shared = (DIST / 'styles.css').read_text(encoding='utf-8')
+        card = re.search(r'^\.h3-card\{[^}]*\}', css, re.M).group(0)
+        for v in ('background:#111214', 'border:1px solid rgba(215,226,234,.22)', 'box-shadow:0 -24px 48px rgba(0,0,0,.65)'):
+            self.assertIn(v, card)
+        giant = re.search(r'^:is\(\.home3d,\.case3d\) \.h3-giant\{[^}]*\}', shared, re.M).group(0)
+        self.assertIn('linear-gradient(180deg,#E8EFF5 0%,#98A6B3 65%,#5C646E 100%)', giant)
+        self.assertIn('.h3-how .h3-giant{background-image:linear-gradient(180deg,#0C0C0C 0%,#646973 100%)}', css)
+        self.assertIn('.h3-explore .h3-head .h3-giant{font-size:min(13rem,calc(100cqw / 7.56))}', css)
+        band = re.search(r'^\.h3-band\{[^}]*\}', css, re.M).group(0)
+        self.assertIn('mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)', band)
+
     def test_bust_is_eager_and_preloaded_with_same_url(self):
         if HERO_BUST not in MANIFEST:
             self.skipTest('半身像还没导出')

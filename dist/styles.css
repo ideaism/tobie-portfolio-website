@@ -1885,9 +1885,10 @@ button.lp-b:hover{border-color:var(--teal)}
 /* 矮窗口：叠卡吸得更靠上、层距更小，好让整张卡放得进（首页修改单第 1 轮 C1、C4；案例页不用这两个） */
 @media (min-width:768px) and (max-height:940px){:is(.home3d,.case3d){--h3-top:96px;--h3-step:20px}}
 @media (min-width:768px) and (max-height:780px){:is(.home3d,.case3d){--h3-top:72px;--h3-step:16px;--h3-pad:24px}}
-/* 巨字：银灰渐变裁成字 */
+/* 巨字：银灰渐变裁成字。2026-12-09 口味第 4 件（用户选的）：上暗下亮（#646973 → #BBCCD7）反过来，上沿近白、往下变暗，像银色金属高光；
+   首页深色底上的巨字和案例页页头的巨字（.case-giant）都用这一条，一起变。白底「HOW I WORK」在 home3d.css 里另有一条深色渐变，不变。 */
 :is(.home3d,.case3d) .h3-giant{margin:0;font-family:'Atkinson Hyperlegible Next',var(--sans);font-weight:800;text-transform:uppercase;letter-spacing:-.02em;line-height:1;white-space:nowrap;
-  background:linear-gradient(180deg,#646973 0%,#BBCCD7 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+  background:linear-gradient(180deg,#E8EFF5 0%,#98A6B3 65%,#5C646E 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 :is(.home3d,.case3d) .h3-giant span{display:inline-block;padding-bottom:.04em}   /* 渐变裁字时给下沿留一点，逗号尾巴不被切 */
 /* 珊瑚橙胶囊按钮（首页修改单 A5）：首页的 .h3-btn；案例页封面下面的主按钮（.case-hero__actions 里不带 --ghost 的那颗） */
 .h3-btn,.case3d .case-hero__actions .btn:not(.btn--ghost){position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 30px;border-radius:999px;

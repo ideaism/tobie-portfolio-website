@@ -89,8 +89,14 @@
 .case3d .case-top .case-head .path>span+span::before{color:rgba(215,226,234,.55)}   /* A3：原来 .35 只有 2.68:1 */
 .case3d .case-top .case-head :is(h1,.case-head__title){color:#fff}
 .case3d .case-top .case-head .lead{color:rgba(215,226,234,.88)}   /* B2：原来 70%，比下面摘要正文还暗 */
-.case3d .case-top .case-brief{margin-top:var(--s-6);border-top-color:var(--h3-fg)}
+/* 摘要顶上那条线 2026-12-09 口味卡第 4 件从 100% 浅灰蓝压到 28%（原来是页头里最亮的一条线，抢眼） */
+.case3d .case-top .case-brief{margin-top:var(--s-6);border-top-color:rgba(215,226,234,.28)}
 .case3d .case-top :is(.case-brief,.case-spec)>div{border-bottom-color:var(--h3-line)}
+/* 事实卡底下那条线去掉（同一件）：电脑一行四格，四格的底线都去掉；861 以下排成两行两格，只去掉第二行的（两行之间的线留着）；
+   520 以下排成一列，只去掉最后一格的（格与格之间的线留着）。每个案例的事实卡都是 4 格 */
+@media (min-width:861px){.case3d .case-top .case-spec>div{border-bottom:0}}
+@media (min-width:521px) and (max-width:860px){.case3d .case-top .case-spec>div:nth-child(n+3){border-bottom:0}}
+@media (max-width:520px){.case3d .case-top .case-spec>div:last-child{border-bottom:0}}
 .case3d .case-top .case-spec>div+div{border-left-color:var(--h3-line)}
 .case3d .case-top :is(.case-brief,.case-spec) dt{color:var(--h3-dim)}
 .case3d .case-top :is(.case-brief,.case-spec) dd{color:var(--h3-fg)}

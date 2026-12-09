@@ -213,6 +213,11 @@ async function tasteChecks(p, label, s) {
       arrow:Math.round(a.getBoundingClientRect().width)}})()`);
   const w3 = s.w >= 1440 ? { pb: 64, name: [50, 52], arrow: 65 } : { pb: 56, name: [28, 28], arrow: 48 };
   check(label, '口味 3：下一个项目缩小（留白、项目名、箭头）', n3.pt === 48 && n3.pb === w3.pb && n3.name >= w3.name[0] && n3.name <= w3.name[1] && n3.lines === 1 && n3.arrow === w3.arrow, JSON.stringify(n3));
+  // 第 4 处：摘要顶线压到 28%；事实卡底下不画线（1440 四格都没有；390 一列只有最后一格没有）
+  const l4 = await p.ev(`(()=>{const t=document.querySelector('main .case-top');return {top:getComputedStyle(t.querySelector('.case-brief')).borderTopColor,
+    sp:[...t.querySelectorAll('.case-spec>div')].map(d=>parseFloat(getComputedStyle(d).borderBottomWidth))}})()`);
+  const want4 = s.w >= 861 ? [0, 0, 0, 0] : [1, 1, 1, 0];
+  check(label, '口味 4：摘要顶线压暗、事实卡底线去掉', l4.top === 'rgba(215, 226, 234, 0.28)' && JSON.stringify(l4.sp) === JSON.stringify(want4), JSON.stringify(l4));
 }
 
 // 顶栏压在浅色纸上变白玻璃胶囊（2026-12-09，卡 20261209-003；case3d.js 加 .is-pill）：页面顶部是深色、滚到纸中间是胶囊、滚过纸底又是深色

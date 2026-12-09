@@ -185,6 +185,14 @@ class Case3DScope(unittest.TestCase):
         self.assertIn('font-size:clamp(1.75rem,1rem + 2.4vw,3.25rem)', css)
         self.assertIn('width:clamp(48px,4.5vw,68px);height:clamp(48px,4.5vw,68px);font-size:clamp(18px,1.8vw,26px)', css)
 
+    def test_brief_line_dimmed_and_spec_bottom_gone(self):
+        """口味卡第 4 件（2026-12-09）：摘要顶线 28%；事实卡底线按断点去掉。"""
+        css = (DIST / 'case3d.css').read_text(encoding='utf-8')
+        self.assertIn('.case3d .case-top .case-brief{margin-top:var(--s-6);border-top-color:rgba(215,226,234,.28)}', css)
+        self.assertIn('@media (min-width:861px){.case3d .case-top .case-spec>div{border-bottom:0}}', css)
+        self.assertIn('@media (min-width:521px) and (max-width:860px){.case3d .case-top .case-spec>div:nth-child(n+3){border-bottom:0}}', css)
+        self.assertIn('@media (max-width:520px){.case3d .case-top .case-spec>div:last-child{border-bottom:0}}', css)
+
     def test_checker_catches_the_old_leak(self):
         with self.assertRaises(AssertionError):
             self.check(css_selectors('.case3d .case-brief dt,.case3d .case-spec dt{color:red}'))

@@ -206,7 +206,7 @@ async function tasteChecks(p, label, s) {
     const foc=[...document.querySelectorAll('main a[href],main button,main [tabindex]')].find(e=>e.tabIndex>=0&&e.offsetParent!==null);
     return {gap:Math.round(gb.top-bb.bottom),above:bb.bottom<=gb.top,srcFirst:!!(b.compareDocumentPosition(g)&Node.DOCUMENT_POSITION_FOLLOWING),
       firstFocus:foc===b,outsideHead:!b.closest('.case-head,.case-tabs'),tabsBelow:tl?tl.getBoundingClientRect().top>=gb.bottom:null}})()`);
-  check(label, '口味 2：返回链接在巨字上面、下面留 20px、源码和 Tab 顺序在巨字前', b2.above && b2.gap === 20 && b2.srcFirst && b2.firstFocus && b2.outsideHead && b2.tabsBelow !== false, JSON.stringify(b2));
+  check(label, '口味 2：返回链接在巨字上面、下面留 20px（520 以下 12px）、源码和 Tab 顺序在巨字前', b2.above && b2.gap === (s.w <= 520 ? 12 : 20) && b2.srcFirst && b2.firstFocus && b2.outsideHead && b2.tabsBelow !== false, JSON.stringify(b2));
   // 第 3 处：「下一个项目」缩小一档：上 48 / 下 clamp(56,4.5vw,64)；项目名上限 52px、一行；箭头圆钮上限 68px
   const n3 = await p.ev(`(()=>{const n=document.querySelector('.case-next'),nm=n.querySelector('.next__name'),a=n.querySelector('.next__arrow'),cs=getComputedStyle(n);
     return {pt:parseFloat(cs.paddingTop),pb:parseFloat(cs.paddingBottom),name:parseFloat(getComputedStyle(nm).fontSize),lines:Math.round(nm.getBoundingClientRect().height/parseFloat(getComputedStyle(nm).lineHeight)),
@@ -218,6 +218,13 @@ async function tasteChecks(p, label, s) {
     sp:[...t.querySelectorAll('.case-spec>div')].map(d=>parseFloat(getComputedStyle(d).borderBottomWidth))}})()`);
   const want4 = s.w >= 861 ? [0, 0, 0, 0] : [1, 1, 1, 0];
   check(label, '口味 4：摘要顶线压暗、事实卡底线去掉', l4.top === 'rgba(215, 226, 234, 0.28)' && JSON.stringify(l4.sp) === JSON.stringify(want4), JSON.stringify(l4));
+  // 第 5 处：520 以下页头收紧一档（页头顶 12、返回链接下 12、摘要上 24、摘要行和事实格上下 12）；电脑上不变（24 / 20 / 32 / 16）
+  const t5 = await p.ev(`(()=>{const t=document.querySelector('main>.case-top'),b=t.querySelector('.back'),g=t.querySelector('.case-giant'),br=t.querySelector('.case-brief');
+    const rows=[...t.querySelectorAll('.case-brief>div,.case-spec>div')].map(d=>getComputedStyle(d));
+    return {top:parseFloat(getComputedStyle(t).paddingTop),back:Math.round(g.getBoundingClientRect().top-b.getBoundingClientRect().bottom),brief:br?parseFloat(getComputedStyle(br).marginTop):null,
+      rows:[...new Set(rows.map(c=>c.paddingTop+'/'+c.paddingBottom))]}})()`);
+  const want5 = s.w <= 520 ? { top: 12, back: 12, brief: 24, rows: ['12px/12px'] } : { top: 24, back: 20, brief: 32, rows: ['16px/16px'] };
+  check(label, '口味 5：手机上页头间距收紧（电脑不变）', t5.top === want5.top && t5.back === want5.back && (t5.brief === null || t5.brief === want5.brief) && JSON.stringify(t5.rows) === JSON.stringify(want5.rows), JSON.stringify(t5));
 }
 
 // 顶栏压在浅色纸上变白玻璃胶囊（2026-12-09，卡 20261209-003；case3d.js 加 .is-pill）：页面顶部是深色、滚到纸中间是胶囊、滚过纸底又是深色

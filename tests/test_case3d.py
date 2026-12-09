@@ -193,6 +193,16 @@ class Case3DScope(unittest.TestCase):
         self.assertIn('@media (min-width:521px) and (max-width:860px){.case3d .case-top .case-spec>div:nth-child(n+3){border-bottom:0}}', css)
         self.assertIn('@media (max-width:520px){.case3d .case-top .case-spec>div:last-child{border-bottom:0}}', css)
 
+    def test_mobile_header_tighter(self):
+        """口味卡第 5 件（2026-12-09）：520 以下页头收紧一档；返回链接挪到巨字上面以后，选它的那条照新结构写。"""
+        css = (DIST / 'case3d.css').read_text(encoding='utf-8')
+        m = re.search(r'@media \(max-width:520px\)\{\n  \.case3d main>\.case-top\{padding-top:12px\}\n(.*?)\n\}', css, re.S)
+        self.assertIsNotNone(m)
+        self.assertIn('.case3d .case-top>.wrap>.back{margin-bottom:12px}', m.group(1))
+        self.assertIn('.case3d .case-top .case-brief{margin-top:24px}', m.group(1))
+        self.assertIn('.case3d .case-top :is(.case-brief,.case-spec)>div{padding-top:12px;padding-bottom:12px}', m.group(1))
+        self.assertNotIn(':is(.case-head,.case-tabs) .back', css)   # 旧结构的选择器选不中了，不该留着
+
     def test_checker_catches_the_old_leak(self):
         with self.assertRaises(AssertionError):
             self.check(css_selectors('.case3d .case-brief dt,.case3d .case-spec dt{color:red}'))

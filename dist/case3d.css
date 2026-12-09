@@ -107,6 +107,14 @@
 .case3d .case-top .case-tabs__tab:hover{color:#fff}
 .case3d .case-top .case-tabs__tab[aria-selected="true"]{color:#fff;border-bottom-color:var(--h3-accent)}
 html:not(.js) .case3d .case-tab+.case-tab{border-top-color:var(--h3-line)}   /* 没开脚本时几个 tab 从上往下排，中间那条分隔线换成深色底上的细线 */
+/* 手机上页头收紧一档（2026-12-09 口味卡第 5 件，只在 520 以下）：页头顶 24 → 12；返回链接（已在巨字上面）下面 20 → 12；
+   摘要上面 32 → 24；摘要每一行、事实卡每一格上下 16 → 12。五页封面都往上约 84px */
+@media (max-width:520px){
+  .case3d main>.case-top{padding-top:12px}
+  .case3d .case-top>.wrap>.back{margin-bottom:12px}
+  .case3d .case-top .case-brief{margin-top:24px}
+  .case3d .case-top :is(.case-brief,.case-spec)>div{padding-top:12px;padding-bottom:12px}
+}
 
 /* ---------- 第 4 条：正文装进一张圆角浅色「大纸」（纸的底色 = 原来的页面底色），里面原样不动 ---------- */
 /* 不加 overflow:hidden：目录、折叠标题的吸顶靠它不裁 */

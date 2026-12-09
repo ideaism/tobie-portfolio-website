@@ -322,6 +322,16 @@ async function pillChecks(p, label, s) {
   else {
     const pb = await p.ev(`Math.round(${PAPER}.getBoundingClientRect().bottom)`);
     check(label, '胶囊：滚到页底时纸底还压在顶栏下，仍是胶囊（下一个项目和页脚比一屏矮）', x.y >= maxY - 1 && pb >= 69 && x.pill && x.h === 48, JSON.stringify({ ...x, paperBottom: pb, maxY }));
+    // 「滚过纸底变回深色」这条在这个宽度上不能就此不查：把窗口压矮到 700 高就滚得到，照原样查一遍，查完把窗口改回去（总控补，2026-12-09）
+    await p.size({ ...s, h: 700 });
+    await p.wheelTo(0);
+    const y3 = await p.ev(`(()=>{const r=${PAPER}.getBoundingClientRect();return r.bottom+scrollY-40})()`);
+    const max3 = await p.ev('document.documentElement.scrollHeight-innerHeight');
+    await p.wheelTo(y3);
+    const z = await p.ev(PILL);
+    check(label, '胶囊：窗口压矮到 700 高，滚过纸底以后又不是胶囊', y3 <= max3 && !z.pill && z.h === 68, JSON.stringify({ ...z, y3, max3 }));
+    await p.size(s);
+    await p.wheelTo(0);
   }
 }
 

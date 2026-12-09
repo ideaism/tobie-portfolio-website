@@ -32,6 +32,11 @@ def at_base(rel):
     return r.stdout.decode('utf-8') if r.returncode == 0 else None
 
 
+EXPLORE_HEAD_OLD = 'h3-explore__head h3-in"><h2>'
+EXPLORE_HEAD_NEW = ('h3-explore__head h3-head h3-head--left h3-in">'
+                    '<p class="h3-giant" aria-hidden="true"><span lang="en">EXPLORATIONS</span></p><h2>')
+
+
 def no_version(h):
     return re.sub(r'\?v=\d{8}[a-z]?', '?v=X', h)
 
@@ -103,6 +108,10 @@ class Case3D(unittest.TestCase):
             if old is None:
                 self.skipTest(f'取不到 {BASE} 的旧文件')
             new = (ROOT / rel).read_text(encoding='utf-8')
+            # 2026-12-09 卡 20261209-005 第 6 件（用户选的）：首页「课程与实验」段头加了巨字 EXPLORATIONS。
+            # 只放行这一处（必须正好出现一次），换回旧写法以后别的地方仍然一个字都不许变。
+            self.assertEqual(new.count(EXPLORE_HEAD_NEW), 1, rel)
+            new = new.replace(EXPLORE_HEAD_NEW, EXPLORE_HEAD_OLD)
             self.assertEqual(no_version(new), no_version(old), rel)
 
 

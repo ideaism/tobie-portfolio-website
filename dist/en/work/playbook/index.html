@@ -6,7 +6,7 @@
 <script>(function(){var m=/^(ai|ux|fin)\./.exec(location.hostname);if(m)document.documentElement.setAttribute('data-track',m[1])})()</script>
 <title>PlayBook — A rule editor, and a fan app’s UX. — Tobie</title>
 <meta name="description" content="Creators define campaigns and item rules in Studio; fans participate, collect and craft in the App. I connected the interaction logic between these two sides.">
-<meta name="theme-color" content="#ECF0ED">
+<meta name="theme-color" content="#0C0C0C">
 <link rel="canonical" href="https://www.tobiefeng.com/en/work/playbook/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tobie · Yucheng Feng">
@@ -23,11 +23,13 @@
 <link rel="alternate" hreflang="x-default" href="https://www.tobiefeng.com/en/work/playbook/">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E2A27'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23F7775F'/%3E%3C/svg%3E">
 <link rel="preload" href="/assets/fonts/AtkinsonHyperlegibleNext-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=20261205a">
-<script src="/site.js?v=20261205a" defer></script>
-<script src="/prototype.js?v=20261205a" defer></script>
+<link rel="stylesheet" href="/styles.css?v=20261209d">
+<script src="/site.js?v=20261209d" defer></script>
+<script src="/prototype.js?v=20261209d" defer></script>
+<link rel="stylesheet" href="/case3d.css?v=20261209d">
+<script src="/case3d.js?v=20261209d" defer></script>
 </head>
-<body>
+<body class="case3d">
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar" data-component="Top bar"><div class="wrap topbar__inner">
  <a class="brand" href="/en/" aria-label="Tobie — home"><span class="brand__dot" aria-hidden="true"></span>Tobie<span class="brand__sub">Yucheng Feng · 冯渝程</span></a>
@@ -35,14 +37,18 @@
  <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
 </div></header>
 <main id="main" class="wrap zoom-below">
+<div class="case-top"><div class="wrap">
+<a class="back" href="/en/#work">← All work</a>
+<p class="h3-giant case-giant" aria-hidden="true"><span lang="en">PLAYBOOK</span></p>
 <header class="case-head">
- <a class="back" href="/en/#work">← All work</a>
  <p class="label path" style="--project:var(--p-playbook)"><span>PlayBook</span><span>2023–24</span><span>Startup · creator platform</span></p>
  <h1>A rule editor, and a fan app’s UX.</h1>
  <p class="lead">Creators define campaigns and item rules in Studio; fans participate, collect and craft in the App. I connected the interaction logic between these two sides.</p>
  <dl class="case-brief" data-component="Case brief"><div><dt>Problem</dt><dd>When creators move platforms, fan support gets left behind. PlayBook lets creators set up their own missions, items and crafting rules to keep their fans; but the freer the rules, the harder it is for creators and fans to see how they work.</dd></div><div><dt>Key decisions</dt><dd>The App first: I arranged the five parallel views in the requirements into the order a fan moves through on one visit, changed crafting from a furnace to seeing the cost before confirming, and stopped minor progress from opening a full-screen dialog. Then Studio: I made each rule a set of blocks on a canvas whose cause and effect you can read.</dd></div><div><dt>Outcome</dt><dd>The client’s founder used the interactive prototypes in investor pitches, and the project secured investment.</dd></div></dl>
  <dl class="case-spec" data-component="Spec table"><div><dt>Context</dt><dd>Startup · Creator & fan platform</dd></div><div><dt>My role</dt><dd>Studio UX/UI · App UX</dd></div><div><dt>Period</dt><dd>2023–2024</dd></div><div><dt>Delivery</dt><dd>Flows, interfaces, states & prototypes</dd></div></dl>
 </header>
+</div></div>
+<div class="case-paper"><div class="wrap">
 <div class="case-hero frame-block reveal"><div class="frame-label" style="--project:var(--p-playbook)"><span class="frame-label__name"><span>PlayBook · Studio campaign page + App home and missions</span></span></div><div class="frame"><div class="collage collage--stage" style="--bg:#15100F;--glow:249,87,87"><span class="stage__word" aria-hidden="true">PlayBook</span><div class="stage__stack"><img style="--i:0;left:4%;top:32%;width:60%" src="/assets/work/playbook/studio-campaign.webp?v=a3fb64e6" width="1440" height="810" alt="PlayBook Studio campaign page" class="stage__item" loading="lazy" decoding="async"><img style="--i:3;left:83%;top:15%;width:17.5%;aspect-ratio:390/844;object-fit:cover;object-position:top" src="/assets/work/playbook/team-inventory.webp?v=759317c4" width="390" height="1226" alt="PlayBook App inventory (finished UI)" class="stage__item collage__phone" loading="lazy" decoding="async"><img style="--i:2;left:69%;top:19%;width:18.5%;aspect-ratio:390/844;object-fit:cover;object-position:top" src="/assets/work/playbook/team-home.webp?v=9ad3fe12" width="390" height="2205" alt="PlayBook App home (finished UI)" class="stage__item collage__phone" loading="lazy" decoding="async"><img style="--i:1;left:54%;top:24%;width:19.5%;aspect-ratio:390/844;object-fit:cover;object-position:top" src="/assets/work/playbook/team-mission.webp?v=d1abfb30" width="390" height="1356" alt="PlayBook App mission page (finished UI)" class="stage__item collage__phone" loading="lazy" decoding="async"></div></div></div>
  <div class="case-hero__actions"><a class="btn" href="#try">Try the prototype <span aria-hidden="true">↓</span></a><a class="btn btn--ghost" href="#section-1">Read from the start</a></div></div>
 <div class="case-layout">
@@ -152,7 +158,8 @@
 <p class="source-line">Source: <a href="https://www.figma.com/design/XDyOn5545LrSOsCwqUcED7?node-id=5562-28622" target="_blank" rel="noopener">Figma project file ↗</a> · Access follows the source file’s sharing settings.</p>
  </article>
 </div>
-<a class="next" href="/en/work/smt/"><span><span class="label">Next project</span><span class="next__name">Industrial Securities · 兴业 SMT</span></span><span class="next__arrow" aria-hidden="true">→</span></a>
+</div></div>
+<div class="case-next"><div class="wrap"><a class="next" href="/en/work/smt/"><span><span class="label">Next project</span><span class="next__name">Industrial Securities · 兴业 SMT</span></span><span class="next__arrow" aria-hidden="true">→</span></a></div></div>
 </main>
 <footer class="contact" id="contact" data-component="Contact">
  <div class="wrap">

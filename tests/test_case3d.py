@@ -1,0 +1,261 @@
+"""案例页接上首页「3D 首屏」的壳（2026-12-08，做法单-子页面）的结构检查。先跑 build.py 再跑这里。
+
+Run: python3 -m unittest discover tests
+"""
+import html as htmllib
+import re
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from build import CASE_GIANT, VERSION  # noqa: E402
+
+DIST = ROOT / 'dist'
+SLUGS = ['agent-matrix', 'playbook', 'smt', 'commons-fridge', 'qingju']
+WORDS = {'agent-matrix': 'AGENT MATRIX', 'playbook': 'PLAYBOOK', 'smt': 'SMT',
+         'commons-fridge': 'COMMONS FRIDGE', 'qingju': 'QINGJU'}
+PAGES = {(lang, s): DIST / (('en/' if lang == 'en' else '') + f'work/{s}/index.html')
+         for lang in ('zh', 'en') for s in SLUGS}
+BASE = '527b18b'   # 首页试做稿：这个分支开出来的地方
+
+
+def at_base(rel):
+    """527b18b 那一版的文件；没有 git 或取不到就返回 None（测试跳过）。"""
+    try:
+        r = subprocess.run(['git', 'show', f'{BASE}:{rel}'], cwd=ROOT, capture_output=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout.decode('utf-8') if r.returncode == 0 else None
+
+
+EXPLORE_HEAD_OLD = 'h3-explore__head h3-in"><h2>'
+EXPLORE_HEAD_NEW = ('h3-explore__head h3-head h3-head--left h3-in">'
+                    '<p class="h3-giant" aria-hidden="true"><span lang="en">EXPLORATIONS</span></p><h2>')
+
+
+def no_version(h):
+    return re.sub(r'\?v=\d{8}[a-z]?', '?v=X', h)
+
+
+def visible_text(h):
+    """去掉 head、脚本、样式、标签后的可见文字（压掉空白）。"""
+    h = re.sub(r'<head\b.*?</head>|<script\b.*?</script>|<style\b.*?</style>', ' ', h, flags=re.S)
+    h = re.sub(r'<[^>]+>', ' ', h)
+    return ' '.join(htmllib.unescape(h).split())
+
+
+class Case3D(unittest.TestCase):
+    def test_words_match_brief(self):
+        self.assertEqual(CASE_GIANT, WORDS)
+
+    def test_class_and_stylesheet_on_all_ten(self):
+        for k, p in PAGES.items():
+            h = p.read_text(encoding='utf-8')
+            self.assertRegex(h, r'<body class="[^"]*\bcase3d\b', k)
+            self.assertIn(f'<link rel="stylesheet" href="/case3d.css?v={VERSION}">', h, k)
+            self.assertNotIn('home3d', h, k)   # 案例页不引首页的样式和脚本
+
+    def test_giant_word_is_decorative(self):
+        for (lang, s), p in PAGES.items():
+            h = p.read_text(encoding='utf-8')
+            g = re.findall(r'<p class="h3-giant case-giant"([^>]*)><span lang="en">([^<]*)</span></p>', h)
+            self.assertEqual(len(g), 1, (lang, s))   # 兴业 SMT 的大通 tab 不另加
+            self.assertIn('aria-hidden="true"', g[0][0], (lang, s))
+            self.assertEqual(g[0][1], WORDS[s], (lang, s))
+
+    def test_one_h1(self):
+        for k, p in PAGES.items():
+            self.assertEqual(len(re.findall(r'<h1\b', p.read_text(encoding='utf-8'))), 1, k)
+
+    def test_theme_color(self):
+        for k, p in PAGES.items():
+            self.assertIn('<meta name="theme-color" content="#0C0C0C">', p.read_text(encoding='utf-8'), k)
+
+    def test_back_link_above_giant(self):
+        """口味卡第 2 件（2026-12-09）：「← 全部作品」在源码里排在巨字前面、直接挂在页头的 .wrap 下（不在 header、tab 条里）；
+        SMT 的 tab 条仍在巨字后面。"""
+        for (lang, s), p in PAGES.items():
+            h = p.read_text(encoding='utf-8')
+            m = re.search(r'<div class="case-top( case-top--tabs)?"><div class="wrap">\n<a class="back" href="[^"]+">[^<]+</a>\n<p class="h3-giant case-giant"', h)
+            self.assertIsNotNone(m, (lang, s))
+            self.assertEqual(h.count('class="back"'), 1, (lang, s))
+            if s == 'smt':
+                self.assertLess(h.index('case-giant'), h.index('case-tabs__list'), (lang, s))
+
+    def test_paper_and_next_wrappers(self):
+        for (lang, s), p in PAGES.items():
+            h = p.read_text(encoding='utf-8')
+            self.assertIn('<main id="main" class="wrap zoom-below">', h, (lang, s))
+            self.assertEqual(h.count('<div class="case-paper">'), 2 if s == 'smt' else 1, (lang, s))
+            self.assertEqual(h.count('<div class="case-next">'), 1, (lang, s))
+
+    def test_visible_text_unchanged_except_giant(self):
+        """文案一个字不加不改：和 527b18b 比，可见文字只多了巨字那个词。"""
+        for (lang, s), p in PAGES.items():
+            old = at_base(p.relative_to(ROOT).as_posix())
+            if old is None:
+                self.skipTest(f'取不到 {BASE} 的旧文件')
+            new = re.sub(r'<p class="h3-giant case-giant".*?</p>', ' ', p.read_text(encoding='utf-8'), flags=re.S)
+            self.assertEqual(visible_text(new), visible_text(old), (lang, s))
+
+    def test_home_html_unchanged_except_version(self):
+        for rel in ('dist/index.html', 'dist/en/index.html'):
+            old = at_base(rel)
+            if old is None:
+                self.skipTest(f'取不到 {BASE} 的旧文件')
+            new = (ROOT / rel).read_text(encoding='utf-8')
+            # 2026-12-09 卡 20261209-005 第 6 件（用户选的）：首页「课程与实验」段头加了巨字 EXPLORATIONS。
+            # 只放行这一处（必须正好出现一次），换回旧写法以后别的地方仍然一个字都不许变。
+            self.assertEqual(new.count(EXPLORE_HEAD_NEW), 1, rel)
+            new = new.replace(EXPLORE_HEAD_NEW, EXPLORE_HEAD_OLD)
+            self.assertEqual(no_version(new), no_version(old), rel)
+
+
+# ---------- 修改单第 1 轮 A1、A2：壳的样式不许写到浅色纸里面去 ----------
+SHELL_ANCESTOR = re.compile(r'\.(?:topbar|case-top|case-next|contact)(?![\w-])|\.contact__[\w-]+')   # 页脚自己的 .contact__* 子类，下面另查 HTML 不在纸里
+SHELL_ITSELF = {'.case3d', '.case3d main.wrap', '.case3d .case-paper', ':is(.home3d,.case3d)',
+                'html:not(.js) .case3d .case-tab+.case-tab'}   # .case-tab 是 SMT 每个 tab 的外壳，纸在它里面
+INTO_PAPER_OK = {   # 只有这几条可以写到纸里面：封面块上边距（第 4 条）、封面下面的主按钮（第 7 条，含 B4）
+    '.case3d .case-paper .case-hero',
+    '.case3d .case-hero__actions .btn:not(.btn--ghost)',
+    '.case3d .case-hero__actions .btn:not(.btn--ghost):hover',
+    '.case3d .case-paper .case-hero__actions .btn:not(.btn--ghost):hover',
+    '.case3d .case-paper .case-hero__actions .btn:not(.btn--ghost)',
+}
+GIANT_ONLY = {':is(.home3d,.case3d) .h3-giant', ':is(.home3d,.case3d) .h3-giant span'}   # 巨字的类只在页头里用，下面另查 HTML
+
+
+def css_selectors(css):
+    """所有样式规则的选择器（@media 里的也算），逗号拆开、压掉空白。"""
+    css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+    out, buf, depth_rule = [], '', 0
+    for ch in css:
+        if depth_rule:
+            depth_rule += (ch == '{') - (ch == '}')
+            continue
+        if ch == '{':
+            pre = buf.strip()
+            buf = ''
+            if not pre.startswith('@'):
+                parts, cur, par = [], '', 0
+                for c in pre:
+                    par += (c == '(') - (c == ')')
+                    if c == ',' and par == 0:
+                        parts.append(cur); cur = ''
+                    else:
+                        cur += c
+                parts.append(cur)
+                out += [re.sub(r'\s+', ' ', x).strip() for x in parts]
+                depth_rule = 1
+        elif ch in ';}':
+            buf = ''
+        else:
+            buf += ch
+    return out
+
+
+class Case3DScope(unittest.TestCase):
+    def check(self, sels):
+        bad = []
+        for sel in sels:
+            if sel in SHELL_ITSELF or sel in INTO_PAPER_OK or sel in GIANT_ONLY:
+                continue
+            if '.case-paper' in sel or not SHELL_ANCESTOR.search(sel):
+                bad.append(sel)
+        self.assertEqual(bad, [], '这些选择器没带壳的祖先，可能选中纸里面的东西')
+
+    def test_case3d_css_selectors_stay_in_shell(self):
+        sels = css_selectors((DIST / 'case3d.css').read_text(encoding='utf-8'))
+        self.assertGreater(len(sels), 40)
+        self.check(sels)
+
+    def test_styles_section21_case3d_selectors_stay_in_shell(self):
+        css = (DIST / 'styles.css').read_text(encoding='utf-8')
+        i = css.find('21. 首页 3D 首屏和案例页共用')
+        self.assertGreater(i, 0)
+        sels = [x for x in css_selectors(css[css.rfind('/*', 0, i):]) if '.case3d' in x]
+        self.assertGreater(len(sels), 5)
+        self.check(sels)
+
+    def test_giant_capped_at_72(self):
+        """口味卡第 1 件（2026-12-09）：巨字封顶 4.5rem（72px），算法不变。"""
+        css = (DIST / 'case3d.css').read_text(encoding='utf-8')
+        self.assertIn('.case3d .case-top .case-giant{--k:9.4;font-size:min(4.5rem,calc(100cqw / var(--k)))', css)
+        self.assertNotIn('min(6rem', css)
+
+    def test_next_project_smaller(self):
+        """口味卡第 3 件（2026-12-09）：「下一个项目」的留白、项目名、箭头圆钮都缩小一档。"""
+        css = (DIST / 'case3d.css').read_text(encoding='utf-8')
+        self.assertIn('.case3d .case-next{padding:48px 0 clamp(56px,4.5vw,64px);', css)
+        self.assertIn('font-size:clamp(1.75rem,1rem + 2.4vw,3.25rem)', css)
+        self.assertIn('width:clamp(48px,4.5vw,68px);height:clamp(48px,4.5vw,68px);font-size:clamp(18px,1.8vw,26px)', css)
+
+    def test_brief_line_dimmed_and_spec_bottom_gone(self):
+        """口味卡第 4 件（2026-12-09）：摘要顶线 28%；事实卡底线按断点去掉。"""
+        css = (DIST / 'case3d.css').read_text(encoding='utf-8')
+        self.assertIn('.case3d .case-top .case-brief{margin-top:var(--s-6);border-top-color:rgba(215,226,234,.28)}', css)
+        self.assertIn('@media (min-width:861px){.case3d .case-top .case-spec>div{border-bottom:0}}', css)
+        self.assertIn('@media (min-width:521px) and (max-width:860px){.case3d .case-top .case-spec>div:nth-child(n+3){border-bottom:0}}', css)
+        self.assertIn('@media (max-width:520px){.case3d .case-top .case-spec>div:last-child{border-bottom:0}}', css)
+
+    def test_mobile_header_tighter(self):
+        """口味卡第 5 件（2026-12-09）：520 以下页头收紧一档；返回链接挪到巨字上面以后，选它的那条照新结构写。"""
+        css = (DIST / 'case3d.css').read_text(encoding='utf-8')
+        m = re.search(r'@media \(max-width:520px\)\{\n  \.case3d main>\.case-top\{padding-top:12px\}\n(.*?)\n\}', css, re.S)
+        self.assertIsNotNone(m)
+        self.assertIn('.case3d .case-top>.wrap>.back{margin-bottom:12px}', m.group(1))
+        self.assertIn('.case3d .case-top .case-brief{margin-top:24px}', m.group(1))
+        self.assertIn('.case3d .case-top :is(.case-brief,.case-spec)>div{padding-top:12px;padding-bottom:12px}', m.group(1))
+        self.assertNotIn(':is(.case-head,.case-tabs) .back', css)   # 旧结构的选择器选不中了，不该留着
+
+    def test_mobile_menu_rows(self):
+        """口味卡第 6 件（2026-12-09，用户打回「手机端这里有点生硬」）：860 以下展开的菜单是圆角行、不描边、无分隔线；
+        这些规则只在 860 以下的媒体查询里，电脑宽度的顶栏一条都不动。"""
+        css = (DIST / 'case3d.css').read_text(encoding='utf-8')
+        i = css.find('手机菜单展开（860 以下')
+        self.assertGreater(i, 0)
+        block = css[i:]
+        for rule in ('.case3d .topbar .nav.is-open{gap:2px;padding-left:calc(var(--margin) - 14px);padding-right:calc(var(--margin) - 14px)}',
+                     '.case3d .topbar .nav.is-open a:not(.nav__lang){padding:12px 14px;border-radius:12px;border-bottom:0}',
+                     '.case3d .topbar .nav.is-open a[aria-current="page"]{background:rgba(215,226,234,.12);box-shadow:none}',
+                     '.case3d .topbar.is-pill .nav.is-open a[aria-current="page"]{background:rgba(14,42,39,.07);box-shadow:none}',
+                     ':active{background:rgba(215,226,234,.08)}', ':active{background:rgba(14,42,39,.05)}'):
+            self.assertIn(rule, block, rule)
+        self.assertIn('.case3d .topbar.is-pill .nav.is-open{pointer-events:auto;left:12px;right:12px;top:66px;padding:8px;', css)
+        # 每条带 .nav.is-open 的规则都在 860 以下的媒体查询里
+        depth, media, bad = 0, [], []
+        for m in re.finditer(r'@media([^{]*)\{|\{|\}|([^{}]+)', re.sub(r'/\*.*?\*/', '', css, flags=re.S)):
+            if m.group(1) is not None:
+                media.append((m.group(1), depth)); depth += 1
+            elif m.group(0) == '{':
+                depth += 1
+            elif m.group(0) == '}':
+                depth -= 1
+                if media and media[-1][1] == depth:
+                    media.pop()
+            elif '.nav.is-open' in (m.group(2) or '') and depth == len(media):
+                if not any('max-width:860px' in q for q, _ in media):
+                    bad.append(m.group(2).strip()[:80])
+        self.assertEqual(bad, [])
+        self.assertNotIn('.nav.is-open a{border-bottom-color', css)   # 分隔线去掉了，换色的两条不该留着
+
+    def test_checker_catches_the_old_leak(self):
+        with self.assertRaises(AssertionError):
+            self.check(css_selectors('.case3d .case-brief dt,.case3d .case-spec dt{color:red}'))
+
+    def test_giant_and_footer_classes_never_inside_paper(self):
+        for key, p in PAGES.items():
+            h = p.read_text(encoding='utf-8')
+            for part in re.split(r'class="case-paper"', h)[1:]:
+                part = part.split('class="case-next"')[0].split('class="case-tab"')[0]
+                self.assertNotIn('h3-giant', part, key)
+                self.assertNotIn('case-giant', part, key)
+                self.assertNotIn('contact__', part, key)
+
+
+if __name__ == '__main__':
+    unittest.main()

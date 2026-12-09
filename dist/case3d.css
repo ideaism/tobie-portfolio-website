@@ -1,0 +1,191 @@
+/* 案例页接上首页「3D 首屏」的壳（2026-12-08，预览分支 preview/3d-subpages）。
+   做法单：worktrees/portfolio-3d-subpages-brief/做法单-子页面.md（下面注释里的「第 N 条」就是它的条目号）。
+   只在案例页引入，全部挂在 body.case3d 下面。颜色、圆角变量（--h3-*）、巨字、珊瑚橙按钮、页脚和首页共用，写在 styles.css 末尾第 21 节。
+   只换「壳」：顶栏、页头、页尾、过渡。浅色纸里面（封面、按钮、目录、各节、图、原型）一律不碰，主按钮除外（第 7 条）。 */
+
+.case3d{background:var(--h3-bg);overflow-x:clip}
+/* main 仍带 .wrap（结构测试认这串）：放宽成整屏，宽度交给里面每一块自己的 .wrap，这样深色页头和浅色纸都能通到屏幕两边 */
+.case3d main.wrap{width:auto;margin-inline:0}
+
+/* 深色区里的焦点圈：白描边 + 珊瑚光晕（同首页）；浅色纸里照旧用墨色描边 */
+.case3d :is(.topbar,.case-top,.case-next,.contact) :focus-visible{outline-color:#fff}
+/* 深色区里的选中色同首页（修改单第 1 轮 A4）；纸里面照旧用全站的浅青 */
+.case3d :is(.topbar,.case-top,.case-next,.contact)::selection,.case3d :is(.topbar,.case-top,.case-next,.contact) ::selection{background:rgba(247,119,95,.35);color:#fff}
+
+/* 修改单第 1 轮 A1：这个文件里每条选择器要么是壳本身（.case3d、main.wrap、.case-paper、SMT 的 .case-tab 外壳），
+   要么带着壳的祖先（.topbar、.case-top、.case-next、.contact），不许写到纸里面去；例外只有封面块上边距和主按钮。
+   单元测试 tests/test_case3d.py 会逐条查。上一轮 .case3d .case-brief 没带 .case-top，把正文里的决策块也染成了浅色字。 */
+
+/* ---------- 第 1 条：顶栏变深色（结构、高度 68px 不变，照样吸顶） ---------- */
+/* 近黑 94% 不透明加模糊（修改单第 1 轮 B1，原来 82%，压在浅色纸上发灰）：底下透出的是很深的灰，浅灰蓝字对比度在 7:1 以上 */
+.case3d .topbar{background:rgba(12,12,12,.94);color:var(--h3-fg)}
+.case3d .topbar.is-scrolled{border-color:var(--h3-line)}
+.case3d .topbar .brand{color:#fff}
+.case3d .topbar .brand__dot{box-shadow:0 0 0 2px var(--h3-bg),0 0 0 3px var(--h3-fg)}
+.case3d .topbar .brand__sub{color:var(--h3-dim)}
+.case3d .topbar .nav a:hover{background:rgba(215,226,234,.1)}
+.case3d .topbar .nav a[aria-current="page"]{background:rgba(215,226,234,.12);box-shadow:inset 0 0 0 1px var(--h3-line)}
+.case3d .topbar .nav .nav__lang{box-shadow:inset 0 0 0 1px rgba(215,226,234,.35)}
+.case3d .topbar .menu-btn{box-shadow:inset 0 0 0 1px rgba(215,226,234,.35);color:var(--h3-fg)}
+@media (max-width:860px){
+  .case3d .topbar .nav.is-open{background:var(--h3-bg);border-bottom-color:var(--h3-line)}   /* 行的样子见本段末尾「手机菜单展开」 */
+}
+
+/* ---------- 顶栏压在浅色纸上：白玻璃胶囊（2026-12-09，卡 20261209-003 选「白玻璃 · 松开并加宽」，小样代号 G3w3） ----------
+   case3d.js 在「显示着的那张纸把顶栏那一条整个垫住」时给 .topbar 加 .is-pill：这时顶栏退成和纸同色的一条（两侧点得穿），
+   里面的 .topbar__inner 收成一颗悬浮的白玻璃胶囊。在深色页头、「下一个项目」、页脚上面没有 .is-pill，顶栏就是上面第 1 条的深色样子；
+   脚本没加载时也是。.is-ready 是脚本在页面 load 完以后才加的：刚打开、刷新时直接到位，之后滚动才走变形过渡。打印时顶栏不印（styles.css 第 20 节）。 */
+@media screen{
+  .case3d .topbar{height:69px;display:flex;align-items:center}   /* 原来就是 68 + 1px 底线；改成弹性盒只为胶囊变矮时上下居中，没变胶囊时位置不变。只在屏幕上：不然会压过 styles.css 打印时的 .topbar{display:none} */
+}
+@media (prefers-reduced-motion:no-preference){
+  .case3d .topbar.is-ready .topbar__inner{transition:width .24s var(--h3-ease),height .24s var(--h3-ease),padding .24s var(--h3-ease),border-radius .24s var(--h3-ease),background-color .24s var(--h3-ease),box-shadow .24s var(--h3-ease)}
+}
+/* 这一条是整条实的纸色，不往下渐隐：纸里展开的模块标题行吸在 69px，小样里 58–69px 那段渐隐会在胶囊和吸住的标题行之间露出后面的内容。 */
+.case3d .topbar.is-pill{background:var(--canvas);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom-color:transparent;pointer-events:none}
+.case3d .topbar.is-pill .topbar__inner{pointer-events:auto;height:48px;width:min(820px,100% - 24px);padding:0 8px 0 18px;border-radius:999px;color:var(--ink);
+  background:rgba(255,255,255,.82);backdrop-filter:saturate(1.2) blur(12px);-webkit-backdrop-filter:saturate(1.2) blur(12px);box-shadow:inset 0 0 0 1px var(--rule),0 10px 26px -14px rgba(14,42,39,.35)}
+.case3d .topbar.is-pill .brand{font-size:1.125rem;color:var(--ink)}
+.case3d .topbar.is-pill .brand__dot{box-shadow:0 0 0 2px #fff,0 0 0 3px var(--ink)}
+.case3d .topbar.is-pill .brand__sub{color:var(--ink-2)}
+.case3d .topbar.is-pill .nav a{padding:6px 11px;color:var(--ink)}
+.case3d .topbar.is-pill .nav a:hover{background:rgba(14,42,39,.06)}
+.case3d .topbar.is-pill .nav a[aria-current="page"]{background:rgba(14,42,39,.08);box-shadow:inset 0 0 0 1px var(--rule)}
+.case3d .topbar.is-pill .nav .nav__lang{box-shadow:inset 0 0 0 1px var(--rule-strong)}
+.case3d .topbar.is-pill .menu-btn{height:34px;padding:0 12px;color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule-strong)}
+.case3d .topbar.is-pill :focus-visible{outline-color:var(--ink);box-shadow:0 0 0 6px rgba(247,119,95,.55)}
+/* 手机菜单展开的面板用不透明的白（评审：小样里是 97% 白，后面纸上的字和按钮隐约透出来） */
+@media (max-width:860px){
+  .case3d .topbar.is-pill .nav.is-open{pointer-events:auto;left:12px;right:12px;top:66px;padding:8px;border:1px solid var(--rule);border-radius:20px;background:#fff;color:var(--ink);box-shadow:0 20px 40px -18px rgba(14,42,39,.35)}
+}
+/* 「松开并加宽」只在电脑宽度：胶囊 820 → 900px；导航字之间 18px；当前页的灰块变矮（30px）、去掉描边；语言按钮变小，和导航隔开 34px，离胶囊右边 14px */
+@media (min-width:861px){
+  .case3d .topbar.is-pill .topbar__inner{width:min(900px,100% - 24px);padding:0 14px 0 22px}
+  .case3d .topbar.is-pill .nav{gap:18px}
+  .case3d .topbar.is-pill .nav a{padding:4px 12px;line-height:22px}
+  .case3d .topbar.is-pill .nav a[aria-current="page"]{background:rgba(14,42,39,.07);box-shadow:none}
+  .case3d .topbar.is-pill .nav .nav__lang{display:grid;place-items:center;min-width:30px;height:30px;padding:0 8px;margin-left:16px;font-size:.75rem;line-height:1}
+}
+/* 当前页去掉描边以后，键盘焦点的那圈珊瑚光照样要有（这一条要比上面去描边的那条特指度高） */
+.case3d .topbar.is-pill .nav a[aria-current="page"]:focus-visible{box-shadow:0 0 0 6px rgba(247,119,95,.55)}
+
+/* ---------- 手机菜单展开（860 以下；2026-12-09 口味卡第 6 件，用户打回「手机端这里有点生硬」） ----------
+   原来每行是直角、行间硬分隔线，当前页那行是一圈描边的灰方块，像输入框。改成：去掉分隔线，每行一个 12px 圆角的可点区
+   （上下 12、左右 14，行间 2px）；当前页只有一层很淡的底色、不描边；按下（有鼠标的设备加悬停）给一层更淡的底。
+   两种状态形状统一，只换颜色：深色状态用浅灰蓝，胶囊状态用墨绿（和电脑上胶囊里当前页的灰底同一个值）。
+   盖过 styles.css 第 19 节 .nav.is-open 那三条基础规则；电脑宽度（861 以上）一条都不生效。 */
+@media (max-width:860px){
+  /* 深色状态：面板左右内边距比页边距少 14px，行的圆角底向两边各伸出 14px，字仍和顶栏品牌圆点左边对齐；面板底线照旧 */
+  .case3d .topbar .nav.is-open{gap:2px;padding-left:calc(var(--margin) - 14px);padding-right:calc(var(--margin) - 14px)}
+  .case3d .topbar .nav.is-open a:not(.nav__lang){padding:12px 14px;border-radius:12px;border-bottom:0}
+  /* 语言钮左边和上面几行字的左边对齐；和上一行隔 8px（行间 2 + 6），下面留 6px */
+  .case3d .topbar .nav.is-open .nav__lang{margin:6px 0 6px 14px}
+  .case3d .topbar .nav.is-open a[aria-current="page"]{background:rgba(215,226,234,.12);box-shadow:none}
+  /* 触屏上点过的行 :hover 会一直粘着：菜单里不认悬停，只认按下；有鼠标的设备下面再把悬停加回来 */
+  .case3d .topbar .nav.is-open a:not(.nav__lang,[aria-current="page"]):hover{background:transparent}
+  .case3d .topbar .nav.is-open a:not(.nav__lang,[aria-current="page"]):active{background:rgba(215,226,234,.08)}
+  /* 胶囊状态：白卡片四周内边距 8px（见上面 .is-pill .nav.is-open），12px 圆角的行和卡片 20px 圆角同心 */
+  .case3d .topbar.is-pill .nav.is-open a[aria-current="page"]{background:rgba(14,42,39,.07);box-shadow:none}
+  .case3d .topbar.is-pill .nav.is-open a:not(.nav__lang,[aria-current="page"]):hover{background:transparent}
+  .case3d .topbar.is-pill .nav.is-open a:not(.nav__lang,[aria-current="page"]):active{background:rgba(14,42,39,.05)}
+  /* 键盘焦点：描边跟着 12px 圆角走（全站 :focus-visible 的 4px 圆角压不过上面的行），当前页那行去了描边以后珊瑚光晕照样要有 */
+  .case3d .topbar .nav.is-open a:focus-visible{box-shadow:0 0 0 6px rgba(247,119,95,.55)}
+  .case3d .topbar.is-pill .nav.is-open a:focus-visible{box-shadow:0 0 0 6px rgba(247,119,95,.55)}
+}
+@media (max-width:860px) and (hover:hover){
+  .case3d .topbar .nav.is-open a:not(.nav__lang,[aria-current="page"]):hover{background:rgba(215,226,234,.08)}
+  .case3d .topbar.is-pill .nav.is-open a:not(.nav__lang,[aria-current="page"]):hover{background:rgba(14,42,39,.05)}
+}
+
+/* ---------- 第 2、3 条：页头是通到两边的深色块，顶上一行渐变巨字 ---------- */
+.case3d .case-top{color:var(--h3-fg)}
+.case3d .case-top>.wrap{container-type:inline-size}
+.case3d main>.case-top{padding-top:24px}
+/* 巨字：字体、渐变同首页 .h3-giant（styles.css 第 21 节）。一行不折、靠左；五个词用同一个字号，
+   按最长的 COMMONS FRIDGE 实测的「字宽 ÷ 字号」= 9.04，取 9.4 留余量（--k），跟着栏宽走，所以哪个词都不出栏。
+   封顶 4.5rem（72px）：2026-12-09 口味卡第 1 件从 6rem（96px）降下来，压过下面 56px 的大标题太多；算法不变，768 以下本来就不到 72，不受影响 */
+.case3d .case-top .case-giant{--k:9.4;font-size:min(4.5rem,calc(100cqw / var(--k)));margin:0 0 8px;-webkit-user-select:none;user-select:none}   /* 装饰，拖选正文时不跟着被复制（B5） */
+.case3d .case-top .case-head{padding:0 0 var(--s-6)}
+/* 「← 全部作品」在巨字上面（2026-12-09 口味卡第 2 件，build.py 里换了 HTML 先后）：直接挂在页头的 .wrap 下面，下面留 20px（同原来返回链接到下一行的距离） */
+.case3d .case-top>.wrap>.back{display:inline-flex;margin-bottom:20px}
+.case3d .case-tab>.case-top .case-head{padding-top:var(--s-4)}          /* 原来 .case-tab>.case-head 上边距 32px（多套了一层 .case-top 后选不中了）；收到 16px 换巨字的高度，封面下移才不超 60px */
+.case3d .case-top .back{color:var(--h3-dim)}
+.case3d .case-top .back:hover{color:#fff}
+.case3d .case-top .case-head .label{color:var(--h3-dim)}
+.case3d .case-top .case-head .path>span+span::before{color:rgba(215,226,234,.55)}   /* A3：原来 .35 只有 2.68:1 */
+.case3d .case-top .case-head :is(h1,.case-head__title){color:#fff}
+.case3d .case-top .case-head .lead{color:rgba(215,226,234,.88)}   /* B2：原来 70%，比下面摘要正文还暗 */
+/* 摘要顶上那条线 2026-12-09 口味卡第 4 件从 100% 浅灰蓝压到 28%（原来是页头里最亮的一条线，抢眼） */
+.case3d .case-top .case-brief{margin-top:var(--s-6);border-top-color:rgba(215,226,234,.28)}
+.case3d .case-top :is(.case-brief,.case-spec)>div{border-bottom-color:var(--h3-line)}
+/* 事实卡底下那条线去掉（同一件）：电脑一行四格，四格的底线都去掉；861 以下排成两行两格，只去掉第二行的（两行之间的线留着）；
+   520 以下排成一列，只去掉最后一格的（格与格之间的线留着）。每个案例的事实卡都是 4 格 */
+@media (min-width:861px){.case3d .case-top .case-spec>div{border-bottom:0}}
+@media (min-width:521px) and (max-width:860px){.case3d .case-top .case-spec>div:nth-child(n+3){border-bottom:0}}
+@media (max-width:520px){.case3d .case-top .case-spec>div:last-child{border-bottom:0}}
+.case3d .case-top .case-spec>div+div{border-left-color:var(--h3-line)}
+.case3d .case-top :is(.case-brief,.case-spec) dt{color:var(--h3-dim)}
+.case3d .case-top :is(.case-brief,.case-spec) dd{color:var(--h3-fg)}
+/* 兴业 SMT 的 tab */
+.case3d .case-top .case-tabs{padding-top:0}
+.case3d .case-top .case-tabs__list{border-bottom-color:var(--h3-line)}
+.case3d .case-top .case-tabs__tab{color:var(--h3-dim)}
+.case3d .case-top .case-tabs__tab:hover{color:#fff}
+.case3d .case-top .case-tabs__tab[aria-selected="true"]{color:#fff;border-bottom-color:var(--h3-accent)}
+html:not(.js) .case3d .case-tab+.case-tab{border-top-color:var(--h3-line)}   /* 没开脚本时几个 tab 从上往下排，中间那条分隔线换成深色底上的细线 */
+/* 手机上页头收紧一档（2026-12-09 口味卡第 5 件，只在 520 以下）：页头顶 24 → 12；返回链接（已在巨字上面）下面 20 → 12；
+   摘要上面 32 → 24；摘要每一行、事实卡每一格上下 16 → 12。五页封面都往上约 84px */
+@media (max-width:520px){
+  .case3d main>.case-top{padding-top:12px}
+  .case3d .case-top>.wrap>.back{margin-bottom:12px}
+  .case3d .case-top .case-brief{margin-top:24px}
+  .case3d .case-top :is(.case-brief,.case-spec)>div{padding-top:12px;padding-bottom:12px}
+}
+
+/* ---------- 第 4 条：正文装进一张圆角浅色「大纸」（纸的底色 = 原来的页面底色），里面原样不动 ---------- */
+/* 不加 overflow:hidden：目录、折叠标题的吸顶靠它不裁 */
+.case3d .case-paper{background:var(--canvas);color:var(--ink);border-radius:var(--h3-r);padding:40px 0 var(--s-6)}
+@media (max-width:767px){.case3d .case-paper{padding-top:28px}}
+.case3d .case-paper .case-hero{margin-top:0}
+
+/* ---------- 第 7 条：封面下面的主按钮是珊瑚橙胶囊 —— 规则和首页 .h3-btn 写在一起（styles.css 第 21 节） ---------- */
+/* 修改单第 1 轮 A2：首页胶囊高 52px，放到这里会把旁边的次按钮、按钮行和封面块一起撑高 4px（纸里面别的东西跟着变了）；
+   案例页这颗保持原来 .btn 的 48px 高，纸里只有这颗按钮自己的样子变 */
+.case3d .case-paper .case-hero__actions .btn:not(.btn--ghost){min-height:48px}
+
+/* ---------- 第 5 条：「下一个项目」在深色区 ---------- */
+/* 2026-12-09 口味卡第 3 件：整块缩小一档，和下面页脚的大标题拉开主次。上留白 48；下留白 clamp(56px,4.5vw,64px)（电脑 64，手机保持原来的 56）；
+   项目名上限 72 → 52px；箭头圆钮上限 88 → 68px，箭头字号跟着缩 */
+.case3d .case-next{padding:48px 0 clamp(56px,4.5vw,64px);color:var(--h3-fg)}
+.case3d .case-next .next{border-top:0;margin:0;padding:0;gap:24px}
+.case3d .case-next .next .label{color:var(--h3-dim)}
+.case3d .case-next .next__name{color:#fff;font-size:clamp(1.75rem,1rem + 2.4vw,3.25rem);letter-spacing:-.02em;margin-top:12px;transition:color var(--t-fast)}
+.case3d .case-next .next__arrow{flex:none;width:clamp(48px,4.5vw,68px);height:clamp(48px,4.5vw,68px);font-size:clamp(18px,1.8vw,26px);font-weight:800;
+  background:linear-gradient(100deg,#F7775F 0%,#FF9B45 100%);color:#0C0C0C;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);
+  transition:filter .2s var(--h3-ease),transform .2s var(--h3-ease)}
+/* B3：悬停时亮一点、往右推 4px（带了 .case-next 后特指度高过 styles.css 的 .next:hover .next__arrow，原来那条青色底和 6px 位移都盖掉了，不用再重复写渐变） */
+.case3d .case-next .next:hover .next__arrow{filter:brightness(1.06);transform:none}
+@media (prefers-reduced-motion:no-preference){.case3d .case-next .next:hover .next__arrow{transform:translateX(4px)}}
+.case3d .case-next .next:hover .next__name{color:var(--h3-accent)}
+/* B4：开了「减少动态效果」，封面下面主按钮悬停不上移（只留变亮）；首页 .h3-btn 不动 */
+@media (prefers-reduced-motion:reduce){.case3d .case-paper .case-hero__actions .btn:not(.btn--ghost):hover{transform:none}}
+
+/* ---------- 第 6 条：页脚和首页一样（styles.css 第 21 节）；案例页的「显示页面结构」开关留着 ---------- */
+
+/* ---------- 第 8 条：首页和案例页之间的跳转淡入淡出（浏览器自带的跨页面过渡；首页那边写在 home3d.css 末尾） ----------
+   「封面飞过去」试过、撤了：案例页的封面在 1440×900 等桌面尺寸上都在第一屏以下（起始位置 900–1280px），
+   飞过去的封面一路往下滑出屏幕，看着像卡片掉下去（连拍见证据 frames/vt-fly-slow4）。所以只留淡入淡出。
+   系统开了「减少动态效果」不生效；不支持的浏览器照常跳转。 */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+}
+
+/* ---------- 修改单第 1 轮 A5：打印 ----------
+   浏览器默认不印背景，深色区里的白字、浅灰字印出来就没了。这里把整页显式写成白底，深色区的字改回墨色、细线改灰；
+   巨字不印；纸的圆角去掉。顶栏本来就不印（styles.css 第 20 节）。纸里面不动。 */
+@media print{
+  .case3d,.case3d main.wrap,.case3d .case-paper,.case3d :is(.case-top,.case-next,.contact){background:#fff!important}
+  .case3d .case-paper{border-radius:0}
+  .case3d .case-top .case-giant{display:none}
+  .case3d :is(.case-top,.case-next,.contact),.case3d :is(.case-top,.case-next,.contact) :is(*,*::before){color:var(--ink)!important;border-color:#B8BEC4!important;box-shadow:none!important}
+}

@@ -1,0 +1,278 @@
+/* 首页试做「3D 首屏」版（2026-12-08，预览分支 preview/3d-hero）。
+   做法单：worktrees/portfolio-3d-hero-brief/做法单.md；第 1 轮修改：同文件夹 修改单-第1轮.md（下面注释里的 A1、C4 等就是它的条目号）。
+   只在首页引入，全部挂在 body.home3d 下面，别的页面不受影响。参考的动效全部用原生 CSS + home3d.js 重写；不引外部字体和 CDN。
+   要靠脚本才能显示出来的东西（淡入、四角滑入）只认 html.h3-ready：home3d.js 跑起来以后才加，脚本没加载成功时一切照常可见（H1）。 */
+
+/* 颜色、圆角这些变量（--h3-*）、巨字、珊瑚橙按钮、页脚：案例页（body.case3d）也用，2026-12-08 挪到 styles.css 末尾「首页和案例页共用」一节，写法 :is(.home3d,.case3d)，对首页的特指度不变 */
+.home3d{background:var(--h3-bg);color:var(--h3-fg);overflow-x:clip}
+.home3d ::selection{background:rgba(247,119,95,.35);color:#fff}
+
+/* 焦点圈：深色底上用白描边 + 珊瑚光晕；白色段里换回墨色描边 */
+.home3d :focus-visible{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px rgba(247,119,95,.6);border-radius:6px}
+.home3d .h3-how :focus-visible{outline-color:#0C0C0C}
+.home3d #intro:focus{outline:none}
+.home3d #intro:focus-visible{outline:2px solid #fff;outline-offset:6px}
+.h3-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- 巨字：银灰渐变裁成字 ---------- */
+/* 巨字的字体和渐变在 styles.css 末尾（首页和案例页共用） */
+
+/* ---------- 来源小标签（C2、H4）：深色卡上换深色版，字不改 ---------- */
+.home3d .prov{background:rgba(215,226,234,.1);box-shadow:inset 0 0 0 1px rgba(215,226,234,.22);color:var(--h3-fg)}
+.home3d .h3-how .prov{background:rgba(12,12,12,.05);box-shadow:inset 0 0 0 1px rgba(12,12,12,.14);color:rgba(12,12,12,.72)}
+
+/* ---------- 入场（首屏）：opacity 0→1 加位移，0.7s ---------- */
+@keyframes h3-up{from{opacity:0;transform:translateY(var(--y,24px))}to{opacity:1;transform:none}}
+.h3-enter{animation:h3-up .7s var(--h3-ease) var(--d,0s) both}
+/* 进视口触发一次（home3d.js 加 .is-in） */
+.h3-ready .h3-in{opacity:0;transform:translateY(var(--y,28px));transition:opacity .7s var(--h3-ease) var(--d,0s),transform .7s var(--h3-ease) var(--d,0s)}
+.h3-ready .h3-in.is-in{opacity:1;transform:none}
+
+/* ---------- 按钮（A5：去掉白雾内发光和大团外晕，内描边 1px、阴影贴身） ---------- */
+/* .h3-btn（珊瑚橙胶囊）在 styles.css 末尾（案例页封面下的主按钮也用） */
+.h3-btn>span{position:relative;z-index:1}
+.h3-ghost{display:inline-flex;align-items:center;min-height:44px;font-size:.875rem;color:var(--h3-fg);white-space:nowrap;
+  text-decoration:underline;text-decoration-color:rgba(215,226,234,.45);text-decoration-thickness:1px;text-underline-offset:6px}
+.h3-ghost:hover{color:#fff;text-decoration-color:#fff}
+.h3-pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--h3-fg);color:var(--h3-fg);font-weight:700;font-size:.9375rem;white-space:nowrap;transition:background .2s,color .2s}
+.h3-pill:hover{background:var(--h3-fg);color:#0C0C0C}
+
+/* ================= 3.1 首屏 ================= */
+.h3-hero{--bust:min(320px,82vw);--giant:calc(100cqw / 6.5);--sink:0px;--fade:0px;position:relative;container-type:inline-size;min-height:max(560px,100svh);display:flex;flex-direction:column;padding:0 var(--margin) 28px;overflow:clip}
+@media (min-width:640px){.h3-hero{--bust:min(400px,46svh)}}
+@media (min-width:768px){.h3-hero{--bust:min(500px,50svh)}}
+@media (min-width:1024px){.h3-hero{--bust:min(460px,56svh);padding-bottom:36px;--fade:calc(var(--sink) + 28px)}}   /* --fade：渐隐在图底往上多少就淡完＝沉到首屏外的 sink + 磁吸最大下移 28px，免得被首屏底边裁出硬边 */
+/* ≥1280（A8）：半身像放大，按高度算到头顶压进巨字下半截（导航约 70px、巨字下半截约在 0.55 倍字号处），贴底、往下沉 40px（底边本来就渐隐了） */
+@media (min-width:1280px){.h3-hero{--sink:40px;--bust:clamp(420px,calc((max(560px,100svh) + var(--sink) - 70px - var(--giant) * .55) / .97 * .718),640px)}}
+
+.h3-nav{--y:-20px;--d:0s;position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0 4px;
+  font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+.h3-nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--h3-fg);padding:0 2px;white-space:nowrap;transition:color .2s}
+.h3-nav a:hover{color:#fff}
+/* 语言胶囊：点按区 44px 高，胶囊本身画在 ::before 上（A4） */
+.h3-nav .h3-nav__lang{position:relative;font-size:.75em;letter-spacing:.04em;padding:0 10px}
+.h3-nav .h3-nav__lang::before{content:'';position:absolute;left:0;right:0;top:50%;height:2.2em;translate:0 -50%;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(215,226,234,.26)}
+:lang(zh-CN) .h3-nav{letter-spacing:.14em}
+@media (max-width:419px){.h3-nav:lang(en){font-size:.75rem;letter-spacing:.02em}}  /* 英文 EXPLORATIONS 较长，窄屏收一点才放得下五项 */
+@media (min-width:420px){.h3-nav{font-size:.875rem}}
+@media (min-width:768px){.h3-nav{font-size:1.125rem;letter-spacing:.12em;padding-top:20px}}
+@media (min-width:1024px){.h3-nav,:lang(zh-CN) .h3-nav{font-size:1.125rem;font-weight:500;letter-spacing:.08em}
+  .h3-nav .h3-nav__lang::before{box-shadow:inset 0 0 0 1px rgba(215,226,234,.2)}}
+
+/* 巨字一行不换行，宽度约等于「首屏内容宽」：按实测的字宽比例写（Atkinson 800 大写 + -0.02em） */
+.home3d .h3-hero__title{--y:40px;--d:.15s;position:relative;z-index:1;font-size:var(--giant);margin-top:2px;text-align:center}
+
+.h3-hero__stage{position:relative;z-index:2;display:flex;justify-content:center;min-height:0}
+.h3-bust{--y:30px;--d:.6s;position:relative;width:var(--bust);flex:none}
+.h3-bust__body{position:relative;transition:transform .6s ease-in-out;transform-style:preserve-3d}
+.h3-bust__body.is-near{transition:transform .3s ease-out}
+/* A1：底部约 14% 渐隐到透明，所有宽度都加 */
+.h3-bust__img{width:100%;height:auto;display:block;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55));pointer-events:none;user-select:none;
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(86% - var(--fade)),transparent calc(100% - var(--fade)));mask-image:linear-gradient(to bottom,#000 calc(86% - var(--fade)),transparent calc(100% - var(--fade)))}
+.h3-bust__img--placeholder{border-radius:50%;aspect-ratio:1;object-fit:cover;-webkit-mask-image:none;mask-image:none}   /* 3D 半身像到位前的旧头像：白底，裁成圆 */
+/* A3：背后柔光去掉暖色，只留极淡的冷色 */
+.h3-bust__glow{position:absolute;left:-18%;right:-18%;top:-10%;bottom:-6%;z-index:-1;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(187,204,215,.06),transparent 75%);transition:transform .6s ease-in-out}
+.h3-bust__prov{position:absolute;right:0;bottom:calc(2% + var(--fade));z-index:3}
+@keyframes h3-float{0%,100%{transform:translateY(-6px)}50%{transform:translateY(6px)}}
+@media (hover:none),(pointer:coarse){.h3-bust__body{animation:h3-float 6s ease-in-out infinite}}
+
+.h3-hero__foot{position:relative;z-index:3;display:flex;flex-direction:column;gap:20px}
+.h3-hero__copy{--d:.35s;max-width:560px}
+/* 小标签（A7）：两段之间的「/」画在每段前面，整行往左挪一个斜杠宽、外面裁掉，折行时行首那个斜杠落在裁掉的地方 */
+.h3-hero__path{overflow:hidden;font-family:var(--mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--h3-dim);margin:0 0 10px}
+.h3-hero__pathin{display:flex;flex-wrap:wrap;row-gap:4px;margin-left:-2.2em}
+.h3-hero__pathin>span::before{content:'/';display:inline-block;width:2.2em;text-align:center;opacity:.5}
+.home3d h1.h3-hero__line{font-size:clamp(1rem,1.6vw,1.6rem);line-height:1.3;font-weight:700;letter-spacing:0;text-wrap:wrap;color:#fff;margin:0 0 10px}
+:lang(zh-CN) h1.h3-hero__line{line-height:1.45}
+.h3-hero__lead{font-size:.8125rem;line-height:1.6;opacity:.7;max-width:360px}
+.h3-hero__ctas{--d:.5s;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+
+/* <1024（A8）：半身像往上提，头发压住巨字下沿（巨字下沿约在 1.04 倍字号、头顶在图高 3% 处），下面的文字块紧跟着 */
+@media (max-width:1023px){
+  .h3-hero__stage{margin-top:calc(-1 * (var(--giant) * .36 + var(--bust) * 1.392 * .03));margin-bottom:12px}
+}
+@media (min-width:640px) and (max-width:1023px){
+  .h3-hero__foot{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:24px}
+  .h3-hero__ctas{justify-content:flex-end}
+}
+/* ≥1024：半身像绝对定位，贴首屏底边，压在巨字上；左下文字、右下按钮放在它两边，宽度按半身像让开，彼此不压字 */
+@media (min-width:1024px){
+  .h3-hero__stage{position:static;flex:1 1 auto}
+  .h3-bust{position:absolute;left:50%;bottom:calc(-1 * var(--sink));translate:-50% 0;z-index:2}
+  .h3-hero__foot{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:24px}
+  .h3-hero__copy{width:min(400px,calc((100cqw - var(--bust)) / 2 - 40px))}
+  .h3-hero__ctas{flex-direction:column;align-items:flex-end;gap:6px;width:min(360px,calc((100cqw - var(--bust)) / 2 - 24px))}
+}
+/* 1024–1279（A9）：lead 收窄、字号略降，不顶到袖口 */
+@media (min-width:1024px) and (max-width:1279px){.h3-hero__lead{max-width:300px;font-size:.75rem}}
+
+/* ================= 3.2 图带 ================= */
+/* 2026-12-09 口味第 8 件（用户选的）：左右两头各 5% 宽从透明渐到实，不再硬切 */
+.h3-band{display:grid;gap:16px;padding:96px 0 40px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.h3-band__row{display:flex;gap:16px;width:max-content}
+.h3-band.is-live .h3-band__row{will-change:transform}       /* H7：只在图带靠近视口时加 */
+.h3-band__row img{flex:none;height:168px;width:auto;max-width:none;border-radius:16px;background:#1A1B1D}
+@media (min-width:768px){.h3-band__row img{height:270px}}
+
+/* ================= 共用：段标题（巨字 + 真正的 h2） ================= */
+.h3-head{display:grid;justify-items:center;text-align:center;gap:10px;margin-bottom:48px;width:100%;container-type:inline-size}
+/* 大字按所在栏宽算字号：除数 = 这个词的宽÷字号（实测 Atkinson 800）再留一点余量，整词不出栏 */
+.h3-work .h3-head .h3-giant{font-size:min(13rem,calc(100cqw / 2.98))}
+.h3-how .h3-head .h3-giant{font-size:min(13rem,calc(100cqw / 6.28))}
+.h3-head h2{font-size:clamp(1.375rem,1.1rem + 1vw,2.25rem);color:#fff}
+.h3-head p:not(.h3-giant){max-width:560px;font-size:.9375rem;line-height:1.65;color:var(--h3-dim)}
+.h3-head--left{justify-items:start;text-align:left}
+
+/* ================= 3.3 作品：叠卡 ================= */
+.h3-work{padding:72px 0 96px}
+.h3-stack{counter-reset:card}
+.h3-stack__item{counter-increment:card;margin-bottom:24px}
+/* 2026-12-09 口味第 3 件（用户选的）：边框 2px 亮线 → 1px 22% 的淡线，卡底比页面底稍亮，卡顶上方一层深色投影，叠起来顶边不再是三条刺眼白弧 */
+.h3-card{position:relative;display:grid;gap:16px;background:#111214;border:1px solid rgba(215,226,234,.22);box-shadow:0 -24px 48px rgba(0,0,0,.65);border-radius:var(--h3-r);padding:var(--h3-pad);transform-origin:50% 0}
+/* <1024：一栏，顺序 编号+元信息 → 标题 → 封面 → 简介、标签 → 两个入口 */
+.h3-card__main{display:contents}
+.h3-card__head{order:1;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.h3-card h3{order:2}
+.h3-card__visual{order:3}
+.h3-card__copy{order:4}
+.h3-card__actions{order:5;display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px}
+/* 巨型编号（C3：这份字体子集里没有不带斜杠的 0，GSUB 只有 ccmp/frac/locl/pnum/tnum，保持原样） */
+.h3-card__num{flex:none;font-weight:800;font-size:2.75rem;line-height:.9;letter-spacing:-.03em;color:var(--h3-fg);font-family:'Atkinson Hyperlegible Next',var(--sans);padding-left:.04em}
+.h3-card__num::before{content:counter(card,decimal-leading-zero)}
+.h3-card__meta{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;font-family:var(--mono);font-size:.75rem;line-height:1.4;color:var(--h3-dim);margin:0;min-width:0;flex:1 1 12em}
+.h3-card__name{word-break:keep-all;display:inline-flex;align-items:center;gap:8px;font-family:var(--sans);font-weight:700;font-size:.9375rem;color:#fff}
+.h3-card__name::before{content:'';width:9px;height:9px;border-radius:3px;background:var(--project)}
+.h3-card h3{font-size:clamp(1.25rem,.9rem + 1.1vw,2rem);line-height:1.2;color:#fff;text-wrap:balance}
+:lang(zh-CN) .h3-card h3{word-break:keep-all;overflow-wrap:anywhere}   /* 中文标题只在标点、空格处折行，不把词拆开 */
+.h3-card h3 a:hover{color:var(--h3-accent)}
+.h3-card__try{display:inline-flex;align-items:center;min-height:44px;font-size:.875rem;color:var(--h3-fg);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.h3-card__try:hover{color:var(--h3-accent)}
+.h3-card .h3-card__visual{grid-column:auto;grid-row:auto;width:100%;margin:0}   /* 盖掉 styles.css 里 .work-item__visual 的 grid-column:1/span 8 */                   /* C6：封面左对齐、撑满栏宽 */
+.h3-card__copy p{font-size:.9375rem;line-height:1.65;color:var(--h3-dim);margin-bottom:14px}
+:lang(zh-CN) .h3-card__copy p{line-height:1.8}
+/* 现有封面原样复用：只把画框圆角放大，标签换成深色底上的颜色 */
+.home3d .h3-card .frame{border-radius:20px;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.home3d .h3-card .collage{border-radius:20px}
+.home3d .frame-label{color:var(--h3-dim)}
+/* 2026-12-09: on a 390px phone the English source badge ("Original UI + AI illustration", 225px, never wraps) left the caption
+   47px, so it broke into 9-10 lines. Under 520px the badge may drop to its own line once the caption would get narrower than 12em;
+   short badges (cards 1-3, all Chinese cards) still fit beside it and stay where they were. */
+@media (max-width:520px){.home3d .frame-label{flex-wrap:wrap;gap:6px 16px}.home3d .frame-label__name{flex:1 1 12em}}
+.home3d .chip{background:transparent;color:var(--h3-fg);box-shadow:inset 0 0 0 1px rgba(215,226,234,.35)}
+
+@media (min-width:768px){.h3-card__num{font-size:4rem}}
+/* ≥1024（C1）：左右两栏。左 40%：编号、元信息、标题 → 简介 → 标签 → 两个入口；右 60%：来源标注 + 封面，撑满栏宽、原比例 */
+@media (min-width:1024px){
+  .h3-card{grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:40px;align-items:stretch}
+  .h3-card__main{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .h3-card__head{display:grid;gap:12px;justify-items:start}
+  .h3-card__num{font-size:clamp(4rem,min(8vw,13vh),128px)}
+  .h3-card__copy p{margin-bottom:12px}
+  .h3-card__actions{margin-top:auto;padding-top:4px}
+  .h3-card__visual{align-self:start}
+}
+@media (min-width:1024px) and (max-height:780px){
+  .h3-card{grid-template-columns:minmax(0,45fr) minmax(0,55fr);gap:32px}
+  .h3-card__main{gap:12px}
+  .h3-card h3{font-size:clamp(1.2rem,.8rem + 1vw,1.6rem)}
+  .h3-card__copy p{font-size:.875rem;margin-bottom:10px}
+}
+
+/* 叠卡（C4）：只认 home3d.js 量过以后加的 .can-stack——每张卡都放得下「窗口高 − 它的 top − 24px」才加；放不下就是普通纵向排列。
+   每层的高 = 窗口高 − 它的 top − 24px：吸住时每层的底都在同一条线上，整组一起退出；末尾再留 25vh 让最后一张停住。 */
+.h3-stack.can-stack .h3-stack__item{position:sticky;top:calc(var(--h3-top) + var(--i,0) * var(--h3-step));height:calc(100vh - var(--h3-top) - var(--i,0) * var(--h3-step) - 24px);margin:0}
+.h3-stack.can-stack::after{content:'';display:block;height:25vh}
+.h3-stack__item:nth-child(1){--i:0}.h3-stack__item:nth-child(2){--i:1}.h3-stack__item:nth-child(3){--i:2}
+.h3-stack__item:nth-child(4){--i:3}.h3-stack__item:nth-child(5){--i:4}
+.h3-ready .h3-stack.can-stack .h3-card.h3-in{transform:scale(var(--s,1));opacity:1;transition:none}
+.h3-stack.can-stack.is-live .h3-card{will-change:transform}   /* H7 */
+
+/* 手机（C5）：圆角 28、内边距 20（变量里），编号和元信息同一行，标题占满整行 */
+
+/* ================= 3.4 我怎么工作（白底） ================= */
+.h3-how{background:#fff;color:#0C0C0C;border-radius:var(--h3-r) var(--h3-r) 0 0;padding:72px 0 calc(96px + var(--h3-r))}
+@media (min-width:768px){.h3-how{padding-top:88px}}
+@media (min-width:1024px){.h3-how{padding-top:80px}.h3-how .h3-head{margin-bottom:32px}}   /* H6 */
+.h3-how .h3-giant{background-image:linear-gradient(180deg,#0C0C0C 0%,#646973 100%)}
+.h3-how .h3-head h2{color:#0C0C0C}
+.h3-steps{list-style:none;margin:0;padding:0;counter-reset:step;border-bottom:1px solid rgba(12,12,12,.15)}
+.h3-step{counter-increment:step;display:grid;grid-template-columns:clamp(3.2rem,9vw,8.5rem) minmax(0,1fr) auto;align-items:center;gap:16px;padding:20px 0;border-top:1px solid rgba(12,12,12,.15)}
+.h3-ready .h3-step.h3-in{transition-duration:.45s}          /* D1 */
+.h3-step__num{font-weight:800;font-size:clamp(2.4rem,7vw,6rem);line-height:1;letter-spacing:-.03em;font-family:'Atkinson Hyperlegible Next',var(--sans)}
+.h3-step__num::before{content:counter(step,decimal-leading-zero)}
+.h3-step__text b{display:block;font-size:clamp(1rem,2.2vw,2.1rem);font-weight:500;line-height:1.25}
+.h3-step__text small{display:block;margin-top:6px;font-size:clamp(.8125rem,.75rem + .3vw,1rem);opacity:.6}
+/* D2、D3：小物件静止，悬停那一行时轻微上浮加转一点；白底上加柔和投影 */
+.h3-step .h3-prop{width:72px;filter:drop-shadow(0 8px 16px rgba(12,12,12,.14))}
+@media (min-width:768px){.h3-step{padding:24px 0;gap:28px}.h3-step .h3-prop{width:120px}}
+.h3-prop{display:block;height:auto;aspect-ratio:1;object-fit:contain;transition:transform .35s var(--h3-ease)}
+@media (hover:hover) and (pointer:fine){.h3-step:hover .h3-prop{transform:translateY(-6px) rotate(-6deg)}}
+.h3-how__prov{display:flex;justify-content:flex-end;margin:14px 0 0}
+/* 小物件到位前的空位 */
+.h3-prop--empty{border:1.5px dashed rgba(215,226,234,.28);border-radius:50%}
+.h3-how .h3-prop--empty{border-color:rgba(12,12,12,.2)}
+
+/* ================= 3.5 关于 ================= */
+.h3-about{position:relative;z-index:1;margin-top:calc(-1 * var(--h3-r));background:var(--h3-bg);border-radius:var(--h3-r) var(--h3-r) 0 0}
+.h3-about__hero{position:relative;display:grid;place-items:center;padding:96px var(--margin) 104px;overflow:hidden}
+@media (min-width:640px){.h3-about__hero{min-height:100vh;padding:120px var(--margin)}}
+.h3-about__center{position:relative;z-index:2;display:grid;justify-items:center;text-align:center;width:100%;max-width:760px}
+.h3-about .h3-head{margin-bottom:28px}
+.h3-about .h3-head .h3-giant{font-size:min(12rem,calc(100cqw / 5.15))}
+.h3-chars{max-width:560px;font-size:clamp(1rem,2vw,1.35rem);line-height:1.6;font-weight:500;color:#fff;margin:0 auto 36px}
+:lang(zh-CN) .h3-chars{line-height:1.85}
+.h3-chars .c{opacity:.32}                                   /* E1：没亮的字 .32 */
+.h3-chars .w{white-space:nowrap}
+.h3-about__prov{position:absolute;right:var(--margin);bottom:24px;z-index:2}
+/* 四角小物件（E3：每个角自己进视口才滑入，home3d.js 给它自己加 .is-in） */
+.h3-corner{position:absolute;z-index:1;width:56px;transition:opacity .9s var(--h3-ease),translate .9s var(--h3-ease)}
+/* 滑入的起点只偏 24px（手机）/ 80px：偏太多会整个被 overflow:hidden 裁掉，IntersectionObserver 就永远等不到它进视口 */
+.h3-corner--tl{top:24px;left:4%;--sx:-24px}
+.h3-corner--tr{top:24px;right:4%;--sx:24px;transition-delay:.08s}
+.h3-corner--bl{bottom:24px;left:4%;--sx:-24px}
+.h3-corner--br{bottom:76px;right:4%;--sx:24px;transition-delay:.08s}   /* 手机：比右下「生成插画」标签高出一截，留空隙 */
+@media (min-width:640px){.h3-corner{width:120px}.h3-corner--tl,.h3-corner--bl{--sx:-80px}.h3-corner--tr,.h3-corner--br{--sx:80px}.h3-corner--tl{top:4%;left:6%}.h3-corner--tr{top:4%;right:10%}.h3-corner--bl{bottom:8%;left:9%}.h3-corner--br{bottom:8%;right:1%}}
+@media (min-width:1024px){.h3-corner{width:160px}}
+@media (min-width:1280px){.h3-corner{width:210px}}
+.h3-ready .h3-corner:not(.is-in){opacity:0;translate:var(--sx) 0}
+
+.h3-about__more{display:grid;gap:40px;padding-bottom:96px}
+@media (min-width:860px){.h3-about__more{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:64px;align-items:start}}
+.h3-about__text p{font-size:1.0625rem;line-height:1.75;color:var(--h3-fg)}
+.home3d .spec{border-top-color:var(--h3-fg)}
+.home3d .spec>div{border-bottom-color:var(--h3-line)}
+.home3d .spec dt{color:var(--h3-dim)}
+.home3d .spec dd{color:var(--h3-fg)}
+
+/* ================= 3.6 课程与实验、联系 ================= */
+/* 2026-12-09 口味第 6 件（用户选的）：段头改成和 HOW I WORK 一样的靠左段标题——巨字 EXPLORATIONS（装饰，读屏跳过）→ h2「课程与实验」→ 说明（最宽 560，样式走共用的 .h3-head p）。
+   上内边距 32 → 72（和 WORK 段一样）给巨字留出呼吸；字号除数 = 这个词的宽÷字号（实测 7.488）留一点余量取 7.56，封顶 13rem。 */
+.h3-explore{padding:72px 0 112px}
+.h3-explore .h3-head{margin-bottom:32px}
+.h3-explore .h3-head .h3-giant{font-size:min(13rem,calc(100cqw / 7.56))}
+.h3-explore .h3-head h2{font-size:clamp(1.5rem,1.2rem + 1vw,2.25rem);color:#fff}
+.home3d .explore{background:#151617;border-radius:24px;padding:16px 16px 24px;box-shadow:inset 0 0 0 1px rgba(215,226,234,.1)}
+.home3d .explore .frame{border-radius:14px;box-shadow:none}
+.home3d .explore h3{color:#fff}
+.home3d .explore p{color:var(--h3-dim)}
+.home3d .explore .link-arrow{color:var(--h3-fg)}
+.home3d .explore .link-arrow:hover{color:var(--h3-accent)}
+
+/* 页脚（#151617、上边两个大圆角、珊瑚橙小标签）在 styles.css 末尾，案例页共用 */
+/* 「显示页面结构」开关：新首页的叠卡、裁切会把虚线框和标签切掉，首页先藏起来（案例页照旧） */
+.home3d .structure-toggle{display:none}
+
+/* ================= 减少动态效果：全部直接显示最终样子 ================= */
+@media (prefers-reduced-motion:reduce){
+  .h3-enter,.h3-bust__body{animation:none}
+  .h3-ready .h3-in{opacity:1;transform:none;transition:none}
+  .h3-ready .h3-corner:not(.is-in){opacity:1;translate:none}
+  .h3-bust__body,.h3-bust__glow,.h3-band__row,.h3-card,.h3-prop{transform:none!important;transition:none}
+  .h3-chars .c{opacity:1}
+}
+
+/* ================= 首页和案例页之间跳转的淡入淡出（2026-12-08，做法单-子页面第 8 条） =================
+   浏览器自带的跨页面过渡，只做淡入淡出（「封面飞过去」试过撤了，原因见 case3d.css 末尾）。静止时不影响渲染；减少动态效果时不生效。 */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}

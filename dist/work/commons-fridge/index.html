@@ -6,7 +6,7 @@
 <script>(function(){var m=/^(ai|ux|fin)\./.exec(location.hostname);if(m)document.documentElement.setAttribute('data-track',m[1])})()</script>
 <title>The Commons Fridge — 给合租的共用冰箱设计协调工具。 — Tobie</title>
 <meta name="description" content="通过五次习惯访谈，把全量库存管理的设想转向更轻量的共享协调：看见物品，了解归属，再决定可以做什么。">
-<meta name="theme-color" content="#ECF0ED">
+<meta name="theme-color" content="#0C0C0C">
 <link rel="canonical" href="https://www.tobiefeng.com/work/commons-fridge/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tobie · Yucheng Feng">
@@ -23,11 +23,13 @@
 <link rel="alternate" hreflang="x-default" href="https://www.tobiefeng.com/en/work/commons-fridge/">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E2A27'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23F7775F'/%3E%3C/svg%3E">
 <link rel="preload" href="/assets/fonts/AtkinsonHyperlegibleNext-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=20261205a">
-<script src="/site.js?v=20261205a" defer></script>
-<script src="/prototype.js?v=20261205a" defer></script>
+<link rel="stylesheet" href="/styles.css?v=20261209d">
+<script src="/site.js?v=20261209d" defer></script>
+<script src="/prototype.js?v=20261209d" defer></script>
+<link rel="stylesheet" href="/case3d.css?v=20261209d">
+<script src="/case3d.js?v=20261209d" defer></script>
 </head>
-<body>
+<body class="case3d">
 <a class="skip" href="#main">跳到正文</a>
 <header class="topbar" data-component="Top bar"><div class="wrap topbar__inner">
  <a class="brand" href="/" aria-label="Tobie — 首页"><span class="brand__dot" aria-hidden="true"></span>Tobie<span class="brand__sub">Yucheng Feng · 冯渝程</span></a>
@@ -35,14 +37,18 @@
  <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false">菜单</button>
 </div></header>
 <main id="main" class="wrap zoom-below">
+<div class="case-top"><div class="wrap">
+<a class="back" href="/#work">← 全部作品</a>
+<p class="h3-giant case-giant" aria-hidden="true"><span lang="en">COMMONS FRIDGE</span></p>
 <header class="case-head">
- <a class="back" href="/#work">← 全部作品</a>
  <p class="label path" style="--project:var(--p-fridge)"><span>The Commons Fridge</span><span>2026</span><span>硕士毕业设计</span></p>
  <h1>给合租的共用冰箱设计协调工具。</h1>
  <p class="lead">通过五次习惯访谈，把全量库存管理的设想转向更轻量的共享协调：看见物品，了解归属，再决定可以做什么。</p>
  <dl class="case-brief" data-component="Case brief"><div><dt>问题</dt><dd>合租共用一台冰箱：东西放忘了，不好意思提醒，总是同一个人整理，谁的东西谁能动说不清。</dd></div><div><dt>我的关键决定</dt><dd>放弃“所有东西都登记”的方案，只在四个时刻帮忙：放进去、查看处理、买菜之前、发现东西。把“在哪、是谁的、别人能做什么”分成三件事，没人认领的东西保持“不确定是谁的”。</dd></div><div><dt>结果</dt><dd>做出能运行的中英双语原型，和冰箱门上的 NFC 入口。</dd></div></dl>
  <dl class="case-spec" data-component="Spec table"><div><dt>项目背景</dt><dd>南安普顿大学 · 硕士毕业设计</dd></div><div><dt>我的职责</dt><dd>独立完成：研究、系统设计、交互、功能原型与产品决策</dd></div><div><dt>项目时间</dt><dd>2026</dd></div><div><dt>交付</dt><dd>实体入口、双语原型、研究者演示；多租户版，已在五人合租试用</dd></div></dl>
 </header>
+</div></div>
+<div class="case-paper"><div class="wrap">
 <div class="case-hero frame-block reveal"><div class="frame-label" style="--project:var(--p-fridge)"><span class="frame-label__name"><span>The Commons Fridge · 黏土厨房与 3D 小样</span></span><span class="prov ">原始界面 + 生成插画</span></div><div class="frame"><div class="collage" style="--bg:#2D4B39;aspect-ratio:2400/1575"><img style="left:0;top:0;width:100%;border-radius:0;box-shadow:none" src="/assets/work/fridge/cover-kitchen-zh.webp?v=cdaf4e23" width="2400" height="1575" alt="封面：左边是黏土风格的厨房插画，一只企鹅踩着小凳打开塞满食物的共享冰箱；右边手机上是 3D 小样的画面，小满的果酱放在我的层，底下的卡片写着放了 4 天" loading="lazy" decoding="async"></div></div>
  <div class="case-hero__actions"><a class="btn" href="#try">直接试原型 <span aria-hidden="true">↓</span></a><a class="btn btn--ghost" href="#section-1">从头读</a></div></div>
 <div class="case-layout">
@@ -73,7 +79,8 @@
 <p class="source-line">原稿: <a href="https://www.figma.com/design/lx9WbYRybWceTemdXVkoJj?node-id=190-148" target="_blank" rel="noopener">Figma 项目文件 ↗</a> · 访问遵循原文件的分享权限。</p>
  </article>
 </div>
-<a class="next" href="/work/qingju/"><span><span class="label">下一个项目</span><span class="next__name">Qingju · 青桔</span></span><span class="next__arrow" aria-hidden="true">→</span></a>
+</div></div>
+<div class="case-next"><div class="wrap"><a class="next" href="/work/qingju/"><span><span class="label">下一个项目</span><span class="next__name">Qingju · 青桔</span></span><span class="next__arrow" aria-hidden="true">→</span></a></div></div>
 </main>
 <footer class="contact" id="contact" data-component="Contact">
  <div class="wrap">

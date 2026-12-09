@@ -227,6 +227,94 @@
   1032,
   130
  ],
+ "band/agent-matrix/cover-flow-en": [
+  853,
+  560
+ ],
+ "band/agent-matrix/cover-flow-zh": [
+  853,
+  560
+ ],
+ "band/agent-matrix/fig-daily-cards-en": [
+  973,
+  560
+ ],
+ "band/agent-matrix/fig-daily-cards-zh": [
+  973,
+  560
+ ],
+ "band/agent-matrix/review-demo-poster": [
+  896,
+  560
+ ],
+ "band/agent-matrix/review-demo-poster-phone": [
+  247,
+  560
+ ],
+ "band/fridge/3d-home": [
+  259,
+  560
+ ],
+ "band/fridge/3d-other-on-my-shelf": [
+  259,
+  560
+ ],
+ "band/fridge/photo-fridge": [
+  747,
+  560
+ ],
+ "band/fridge/photo-touch": [
+  420,
+  560
+ ],
+ "band/playbook/studio-campaign": [
+  996,
+  560
+ ],
+ "band/playbook/studio-remix-fan-challenges-1200": [
+  996,
+  560
+ ],
+ "band/playbook/ui-craft-quick": [
+  259,
+  560
+ ],
+ "band/playbook/ui-market-search": [
+  259,
+  560
+ ],
+ "band/qingju/hifi-phone-map": [
+  259,
+  560
+ ],
+ "band/qingju/team-memory-list": [
+  259,
+  560
+ ],
+ "band/qingju/team-route": [
+  775,
+  560
+ ],
+ "band/qingju/team-treasure-map": [
+  474,
+  560
+ ],
+ "band/smt/daton-holdings-standard": [
+  259,
+  560
+ ],
+ "band/smt/daton-order-limit": [
+  259,
+  560
+ ],
+ "band/smt/screen-asset-home": [
+  996,
+  560
+ ],
+ "band/smt/screen-quick-order": [
+  996,
+  560
+ ],
  "fridge/3d-add-plan": [
   480,
   1039
@@ -414,6 +502,26 @@
  "gen/smt-icon-window": [
   900,
   900
+ ],
+ "home3d/prop-bulb": [
+  420,
+  571
+ ],
+ "home3d/prop-compass": [
+  420,
+  593
+ ],
+ "home3d/prop-pen": [
+  420,
+  565
+ ],
+ "home3d/prop-question": [
+  420,
+  582
+ ],
+ "home3d/prop-sparkle": [
+  420,
+  403
  ],
  "playbook/app-barter-consume": [
   390,
@@ -1298,6 +1406,10 @@
  "tobie/avatar": [
   500,
   500
+ ],
+ "tobie/bust": [
+  1040,
+  1448
  ],
  "tobie/face": [
   160,

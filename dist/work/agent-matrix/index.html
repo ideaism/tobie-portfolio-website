@@ -6,7 +6,7 @@
 <script>(function(){var m=/^(ai|ux|fin)\./.exec(location.hostname);if(m)document.documentElement.setAttribute('data-track',m[1])})()</script>
 <title>Agent Matrix — 我先设计 AI 怎么问我，再用它改这份作品集。 — Tobie</title>
 <meta name="description" content="这份作品集是我和一组 AI agent 一起改的。要我看、要我定的事，它们都做成一张卡交给我，结论只有我能给。十天里，我收到 181 张。这个案例讲我怎么设计这张卡，以及天天用它以后，它自己又被改成了什么样。">
-<meta name="theme-color" content="#ECF0ED">
+<meta name="theme-color" content="#0C0C0C">
 <link rel="canonical" href="https://www.tobiefeng.com/work/agent-matrix/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tobie · Yucheng Feng">
@@ -23,11 +23,13 @@
 <link rel="alternate" hreflang="x-default" href="https://www.tobiefeng.com/en/work/agent-matrix/">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E2A27'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23F7775F'/%3E%3C/svg%3E">
 <link rel="preload" href="/assets/fonts/AtkinsonHyperlegibleNext-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=20261205a">
-<script src="/site.js?v=20261205a" defer></script>
-<script src="/prototype.js?v=20261205a" defer></script>
+<link rel="stylesheet" href="/styles.css?v=20261209d">
+<script src="/site.js?v=20261209d" defer></script>
+<script src="/prototype.js?v=20261209d" defer></script>
+<link rel="stylesheet" href="/case3d.css?v=20261209d">
+<script src="/case3d.js?v=20261209d" defer></script>
 </head>
-<body>
+<body class="case3d">
 <a class="skip" href="#main">跳到正文</a>
 <header class="topbar" data-component="Top bar"><div class="wrap topbar__inner">
  <a class="brand" href="/" aria-label="Tobie — 首页"><span class="brand__dot" aria-hidden="true"></span>Tobie<span class="brand__sub">Yucheng Feng · 冯渝程</span></a>
@@ -35,14 +37,18 @@
  <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false">菜单</button>
 </div></header>
 <main id="main" class="wrap zoom-below">
+<div class="case-top"><div class="wrap">
+<a class="back" href="/#work">← 全部作品</a>
+<p class="h3-giant case-giant" aria-hidden="true"><span lang="en">AGENT MATRIX</span></p>
 <header class="case-head">
- <a class="back" href="/#work">← 全部作品</a>
  <p class="label path" style="--project:var(--p-matrix)"><span>Agent Matrix</span><span>2026</span><span>个人项目 · 多 agent 协作</span></p>
  <h1>我先设计 AI 怎么问我，再用它改这份作品集。</h1>
  <p class="lead">这份作品集是我和一组 AI agent 一起改的。要我看、要我定的事，它们都做成一张卡交给我，结论只有我能给。十天里，我收到 181 张。这个案例讲我怎么设计这张卡，以及天天用它以后，它自己又被改成了什么样。</p>
  <dl class="case-brief" data-component="Case brief"><div><dt>问题</dt><dd>AI 改得比我看得快。知道有事等我还不够：我常常不知道要审什么，光看文字判断不了。</dd></div><div><dt>我的关键决定</dt><dd>定一种固定的提问格式（审核卡）：每张卡必须回答五个问题；我在网页上看图、批注、给结论，结论和我写的话送回提卡的 agent。</dd></div><div><dt>结果</dt><dd>十天里，作品集的 181 张卡走了这套流程，从交上来到我第一次回应，中位 38 分钟。PlayBook 的演示、首页的封面、兴业 SMT 的分页、冰箱的 3D 小样，都是我在卡上写一句、agent 照着改出来的。现在，卡交给我之前先由另一个模型查一遍；改网页、写小工具两类活，也不用每一步都先问我。</dd></div></dl>
  <dl class="case-spec" data-component="Spec table"><div><dt>项目背景</dt><dd>个人项目 · 做游戏时搭的多 agent 协作系统，现在用来改这份作品集</dd></div><div><dt>我的职责</dt><dd>需求提出、方案取舍、验收；与 Claude 协作完成文档和开发</dd></div><div><dt>项目时间</dt><dd>2026.10 至今（进行中）</dd></div><div><dt>交付</dt><dd>审核中心（线上）、飞书看板、会话续期、结论分发、每日复盘、AI 初审、项目时间表</dd></div></dl>
 </header>
+</div></div>
+<div class="case-paper"><div class="wrap">
 <div class="case-hero frame-block reveal"><div class="frame-label" style="--project:var(--p-matrix)"><span class="frame-label__name"><span>Agent Matrix · 四个模型交卡，一个人拍板</span></span></div><div class="frame"><div class="collage" style="--bg:#F1F3F8;aspect-ratio:2400/1575"><img style="left:0;top:0;width:100%;border-radius:0;box-shadow:none" src="/assets/work/agent-matrix/cover-flow-zh.webp?v=400c2f5c" width="2400" height="1575" alt="示意图：Claude、Gemini、Codex、DeepSeek 四个模型各交一张卡，汇到中间手机上的审核中心页面；页面上的「通过」连到右边一个人的头像，下面写着“一个人拍板”" loading="lazy" decoding="async"></div></div>
  <div class="case-hero__actions"><a class="btn" href="#try">直接试原型 <span aria-hidden="true">↓</span></a><a class="btn btn--ghost" href="#section-1">从头读</a></div></div>
 <div class="case-layout">
@@ -96,7 +102,8 @@
 <section class="case-section" id="section-5"><p class="label label--teal">05 · 下一步</p><h2>让需要我看的事变少。</h2><div class="prose"><p>上面的办法让「等我」更顺。现在有两条规矩在减少要等我的事。</p><p><b>第一条管我不在的时候。</b>不急的拍板卡等满 3 天，agent 按卡上写的推荐选项先推进，我回来可以改回。做游戏时等着我的六张卡里，它管得到三张；两张卡住进度的验收卡和一张要我亲自动手的卡，仍然要等我。</p><p><b>第二条管哪类活可以少看。</b>一套信任等级，按任务类型分四级。最低一级，AI 每一步都先说打算怎么做，我点头才动手；连续几次我一个字都不用改，才升一级；到最高一级，这类任务才可以放进定时或批量流程。做法参考了 Lauren Tan 的一次演讲，等级这部分是 Claude 加的。</p><p>我每纠正一次，都要落成一条规则或检查项。关一张验收卡，就自动往信任台账记一笔：第一版就过记通过，打回过记纠正。改网页这类活，Claude 连续 3 次交上来我一个字没改，从「每一步先问我」升到「做完交证据」。到 11 月 29 日，写小工具比它再高一级，做完我只抽查；视觉稿和设计调研两类还在最低一级。Codex 和 DeepSeek 各有一格，也在最低一级。</p><p>换一个项目还能用的有三样：固定的提问格式、按任务类型逐级放手的台账、每次纠正落成一条检查。要给团队用，还缺两件：定时任务靠这台电脑醒着；给结论的也只有我一个，不分角色，转不给别人。接下来还要看：放手以后，每天要我点的卡有没有变少。</p></div><div class="note" data-component="Tobie’s note"><span class="note__face" aria-hidden="true"></span><div><div class="note__who">Tobie 的注释</div><p class="note__text">信任按任务类型，一级一级放出去。</p></div></div><figure class="figure frame-block"><div class="frame-label" style="--project:var(--p-matrix)"><span class="frame-label__name"><span>做游戏时在等的六张卡</span></span><span class="prov ">按项目记录绘制</span></div><div class="frame"><button type="button" class="enlarge" data-enlarge aria-label="放大：做游戏时在等的六张卡"><div><img src="/assets/work/agent-matrix/fig-who-waits-zh.webp?v=2566130c" width="1800" height="948" alt="做游戏时在等的六张卡" loading="lazy" decoding="async"></div></button></div><figcaption class="frame-caption">不急、有推荐选项的可以先走；要我亲眼看、亲手做的仍然等我。</figcaption></figure><figure class="figure frame-block"><div class="frame-label" style="--project:var(--p-matrix)"><span class="frame-label__name"><span>四级信任等级和台账</span></span><span class="prov ">按项目记录绘制</span></div><div class="frame"><button type="button" class="enlarge" data-enlarge aria-label="放大：四级信任等级和台账"><div><img src="/assets/work/agent-matrix/fig-trust-zh.webp?v=b359aac4" width="1800" height="1422" alt="四级信任等级和台账" loading="lazy" decoding="async"></div></button></div><figcaption class="frame-caption">每类任务从最低一级开始。</figcaption></figure></section>
  </article>
 </div>
-<a class="next" href="/work/playbook/"><span><span class="label">下一个项目</span><span class="next__name">PlayBook</span></span><span class="next__arrow" aria-hidden="true">→</span></a>
+</div></div>
+<div class="case-next"><div class="wrap"><a class="next" href="/work/playbook/"><span><span class="label">下一个项目</span><span class="next__name">PlayBook</span></span><span class="next__arrow" aria-hidden="true">→</span></a></div></div>
 </main>
 <footer class="contact" id="contact" data-component="Contact">
  <div class="wrap">

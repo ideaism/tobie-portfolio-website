@@ -55,6 +55,14 @@ JOBS = {
     'playbook/ui-barter-done': (SRC / 'work' / 'playbook' / 'ui-barter-done@2x.png', 780, 86),
     # identity
     'tobie/avatar': (SRC / 'tobie-avatar.png', 500, 90),
+    # 2026-12-08 首页试做「3D 首屏」版（预览分支）：3D 半身像和五个小物件，透明底 PNG。没导出时 build.py 用旧头像顶着、小物件留空位。
+    # 半身像首屏最大显示 520 宽，导 1040（2 倍），≤ 250KB；小物件最大显示 210 宽，导 420，每个 ≤ 80KB。
+    'tobie/bust': (SRC / 'home3d' / 'bust.png', 1040, 82),
+    'home3d/prop-compass': (SRC / 'home3d' / 'prop-compass.png', 420, 82),
+    'home3d/prop-question': (SRC / 'home3d' / 'prop-question.png', 420, 82),
+    'home3d/prop-bulb': (SRC / 'home3d' / 'prop-bulb.png', 420, 82),
+    'home3d/prop-pen': (SRC / 'home3d' / 'prop-pen.png', 420, 82),
+    'home3d/prop-sparkle': (SRC / 'home3d' / 'prop-sparkle.png', 420, 82),
     # Qingju — 2021
     'qingju/cover': (SRC / 'qingju-cover.png', 1920, 82),
     'qingju/research': (SRC / 'work' / 'qingju' / 'research-2021.png', 1920, 82),
@@ -493,6 +501,32 @@ def export_anim(name, src, quality, step):
     return frames[0].width, frames[0].height
 
 
+# 2026-12-08 首页试做「3D 首屏」版（修改单第 1 轮 B1）：首页图带单独出一档小图，高 560（图带最高显示 270px 的 2 倍再留一点）。
+# 名单要和 build.py 的 BAND 一致（tests/test_home3d.py 会核对）。有原图就从原图缩；工作树里没有 sources/ 时，从已经导出的 webp 再缩一档。
+# 输出 dist/assets/work/band/<原名>.webp，manifest 里记成 band/<原名>。只导这一档：python3 tools/prepare_assets.py --band
+BAND_H = 560
+BAND_NAMES = list(dict.fromkeys(n.format(lang=lang) for lang in ('zh', 'en') for n in [
+    'agent-matrix/cover-flow-{lang}', 'playbook/ui-craft-quick', 'smt/screen-asset-home', 'fridge/3d-home', 'qingju/team-route',
+    'agent-matrix/review-demo-poster-phone', 'playbook/studio-campaign', 'smt/daton-holdings-standard', 'fridge/photo-fridge', 'qingju/hifi-phone-map',
+    'playbook/studio-remix-fan-challenges-1200', 'qingju/team-memory-list', 'smt/screen-quick-order', 'fridge/3d-other-on-my-shelf', 'agent-matrix/review-demo-poster',
+    'playbook/ui-market-search', 'qingju/team-treasure-map', 'smt/daton-order-limit', 'fridge/photo-touch', 'agent-matrix/fig-daily-cards-{lang}']))
+
+
+def export_band(name, quality=80):
+    exported = OUT / f'{name}.webp'
+    src = JOBS[name][0] if name in JOBS and Path(JOBS[name][0]).is_file() else exported
+    im = Image.open(src)
+    if src != exported and name in CROP:
+        im = im.crop(CROP[name])
+    im = im.convert('RGBA') if im.mode in ('RGBA', 'LA', 'P') else im.convert('RGB')
+    if im.height > BAND_H:
+        im = im.resize((round(im.width * BAND_H / im.height), BAND_H), Image.LANCZOS)
+    dest = OUT / 'band' / f'{name}.webp'
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    im.save(dest, 'WEBP', quality=quality, method=6)
+    return im.width, im.height
+
+
 def face():
     im = Image.open(SRC / 'tobie-avatar.png').convert('RGB')
     w, h = im.size
@@ -507,7 +541,12 @@ if __name__ == '__main__':
     import sys
     only = sys.argv[1:]          # 只重导指定的几张：python3 tools/prepare_assets.py playbook/app-home qingju/team-memory
     path = OUT / 'manifest.json'
-    if only:
+    if only == ['--band']:
+        manifest = json.loads(path.read_text(encoding='utf-8'))
+        for name in BAND_NAMES:
+            manifest['band/' + name] = export_band(name)
+            print(f'band/{name}: {manifest["band/" + name][0]} × {manifest["band/" + name][1]}')
+    elif only:
         unknown = [n for n in only if n not in JOBS and n not in ANIMS]
         if unknown:
             sys.exit(f'JOBS 里没有：{", ".join(unknown)}')
@@ -526,6 +565,8 @@ if __name__ == '__main__':
         for name, args in ANIMS.items():
             manifest[name] = export_anim(name, *args)
         manifest['tobie/face'] = face()
+        for name in BAND_NAMES:          # 放在原尺寸导完之后：没有原图时从刚导出的 webp 缩
+            manifest['band/' + name] = export_band(name)
     path.write_text(json.dumps(manifest, indent=1, sort_keys=True), encoding='utf-8', newline='\n')
     total = sum(p.stat().st_size for p in OUT.rglob('*.webp'))
     print(f'{len(manifest)} assets, {total/1e6:.1f} MB')

@@ -39,7 +39,7 @@ def _site_email():
     return v
 
 EMAIL = _site_email()
-VERSION = '20261209d'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
+VERSION = '20261210a'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
 SITE = 'https://www.tobiefeng.com'       # 线上地址，必须带 www；canonical、分享卡片、站点地图都用它
 
 def t(zh, en, lang): return zh if lang == 'zh' else en
@@ -335,6 +335,10 @@ GIANT = {'hero': 'Hi, I’m Tobie', 'work': 'WORK', 'how': 'HOW I WORK', 'about'
 # 3D 半身像和五个小物件：换图只改这里。图先放进 sources/home3d/，在 tools/prepare_assets.py 的 JOBS 里已登记，
 # 跑 `python tools/prepare_assets.py tobie/bust home3d/prop-compass …` 导出后，manifest 里有了就自动用上；没有就先用旧头像顶着、小物件留空位。
 HERO_BUST = 'tobie/bust'
+# 2026-12-10 卡 20261210-003：半身像换成 2.5D 视差形象。深度图、法线图都导出了，首页就引 dist/avatar3d.js 把它画成会转的；
+# 少一张就只放静态图（img 本来就在，脚本开不了 WebGL 时也退回它）。三张图同一个画框，换图要一起换（tools/prepare_assets.py 的 MAPS）。
+HERO_MAPS = {'depth': 'tobie/bust-depth', 'normal': 'tobie/bust-normal'}
+HERO_25D = HERO_BUST in MANIFEST and all(n in MANIFEST for n in HERO_MAPS.values())
 HERO_BUST_FALLBACK = ('tobie/avatar', ['Tobie 的插画自画像：戴眼镜、穿牛仔外套，周围是指南针、问号、灯泡、Figma 与 ChatGPT 图标',
                                        'Tobie’s illustrated self-portrait: glasses and a denim jacket, surrounded by a compass, a question mark, a light bulb and the Figma and ChatGPT logos'])
 PROPS = {'compass': 'home3d/prop-compass', 'question': 'home3d/prop-question', 'bulb': 'home3d/prop-bulb',
@@ -367,6 +371,13 @@ def hero_bust(lang):
     return img(name, T(alt, lang), 'h3-bust__img h3-bust__img--placeholder', lazy=False).replace('<img ', '<img fetchpriority="high" ', 1)
 
 
+def bust_maps():
+    """2.5D 形象的两张贴图地址，写在 .h3-bust 上给 avatar3d.js 读；save() 时和图片一样盖上内容号。"""
+    if not HERO_25D:
+        return ''
+    return ''.join(f' data-{k}="/assets/work/{n}.webp"' for k, n in HERO_MAPS.items())
+
+
 def giant(word, cls='', decorative=True):
     """巨字：英文展示词，普通块（不是标题）。段标题旁边的是装饰，读屏跳过（旁边有真正的 h2）；首屏那个读屏照读。"""
     aria = ' aria-hidden="true"' if decorative else ''
@@ -390,7 +401,8 @@ def home(lang):
     # 首屏半身像预加载（修改单第 1 轮 H8）：地址和 <img> 一样，save() 时一起盖上同一个内容号
     extra = (f'<link rel="preload" as="image" href="/assets/work/{bust_name}.webp" fetchpriority="high">\n'
              f'<link rel="stylesheet" href="/home3d.css?v={VERSION}">\n'
-             f'<script src="/home3d.js?v={VERSION}" defer></script>\n')
+             f'<script src="/home3d.js?v={VERSION}" defer></script>\n'
+             + (f'<script src="/avatar3d.js?v={VERSION}" defer></script>\n' if HERO_25D else ''))
     h = head(t('Tobie 冯渝程 — 产品与体验设计', 'Tobie (Yucheng Feng) — Product & experience design', lang),
              t('把复杂的系统，设计得让人看得懂。精选 Agent Matrix、PlayBook、兴业 SMT、The Commons Fridge 与青桔项目，附基于原始界面的可操作原型。',
                'I make complex systems understandable. Selected work — Agent Matrix, PlayBook, Industrial Securities SMT, The Commons Fridge and Qingju — with prototypes you can try, built from the original screens.', lang),
@@ -407,7 +419,7 @@ def home(lang):
  <nav class="h3-nav h3-enter" aria-label="{t('主导航', 'Main', lang)}">{nav}<a class="h3-nav__lang" href="{other}" lang="{'en' if lang == 'zh' else 'zh-CN'}" hreflang="{'en' if lang == 'zh' else 'zh-CN'}">{t('EN', '中文', lang)}</a></nav>
  {giant(GIANT['hero'], 'h3-hero__title h3-enter', decorative=False)}
  <div class="h3-hero__stage">
-  <div class="h3-bust h3-enter" data-magnet><span class="h3-bust__glow" aria-hidden="true"></span><div class="h3-bust__body">{hero_bust(lang)}</div>{gen_prov(lang, 'h3-bust__prov') if HERO_BUST in MANIFEST else ''}</div>
+  <div class="h3-bust h3-enter" data-magnet{bust_maps()}><span class="h3-bust__glow" aria-hidden="true"></span><div class="h3-bust__body">{hero_bust(lang)}</div>{gen_prov(lang, 'h3-bust__prov') if HERO_BUST in MANIFEST else ''}</div>
  </div>
  <div class="h3-hero__foot">
   <div class="h3-hero__copy h3-enter" id="intro" tabindex="-1">

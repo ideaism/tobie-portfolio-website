@@ -176,14 +176,15 @@
 
 - 入场：首屏的导航、巨字、文字、按钮、半身像依次 `opacity 0→1` 加位移，0.7s、`--h3-ease`，延迟 0 / .15 / .35 / .5 / .6s。
 - 进视口淡入一次：`.h3-in` 进视口 5% 时加 `.is-in`（0.7s；五行步骤 0.45s、每行错开 0.05s）；四角小物件各自进视口才从外侧滑入（手机偏 24px，≥640 偏 80px，0.9s）。
-- 磁吸：只对真鼠标。鼠标进半身像外扩 150px 的带子，力度按距离从 0 平滑升到 1；位移 =（鼠标 − 中心）÷ 3，水平 ±90、竖直 −40~+28px，倾斜最多 ±6°。触屏上改成上下 6px 慢浮（6s 一个来回）。
+- 磁吸：只对真鼠标。鼠标进半身像外扩 150px 的带子，力度按距离从 0 平滑升到 1；位移 =（鼠标 − 中心）÷ 3，水平 ±90、竖直 −40~+28px，倾斜最多 ±6°（2.5D 形象画出来以后平面倾斜关掉，只平移，转头交给 3D）。触屏上改成上下 6px 慢浮（6s 一个来回）。
+- 2.5D 形象（2026-12-10，卡 20261210-003）：`dist/avatar3d.js` 只在首页引入，读 `.h3-bust` 上的 `data-depth` / `data-normal` 两张贴图，用 WebGL2 把半身像按深度鼓起来（260×353 网格，视角 24°），画布比图片框四边各大 6%、底部同样渐隐。1.3s 后左右扫一下（1.8s），之后待机轻轻摆；鼠标在整个窗口里移动都会让它转头（左右最多 13°、上下 6°）；手机上横着拖转头，竖着滑照常滚页面（`touch-action: pan-y`）。首屏滚出视口就停画；减少动态效果只画一张正面；开不了 WebGL2、贴图加载失败、显卡上下文丢了，都退回 `bust.webp` 静态图。截图调试：首页地址加 `?yaw=8&pitch=-3` 固定角度。
 - 图带：位移 =（窗口高 − 图带顶）× 0.3，两行反向。
 - 叠卡：只有宽 ≥768、且每张卡都放得下「窗口高 − 它的 top − 24px」时，脚本才给 `.h3-stack` 加 `.can-stack`，每层 `position:sticky`、`top = --h3-top + n × --h3-step`；被后面的卡盖住时按进度缩小，每多一层小 3%。放不下就是普通纵向排列。
 - 逐字亮起：段落顶边进窗口底时开始，到窗口高 55% 处全部亮完，没亮的字 0.32。读屏读另放的一整句。
 - 滚动里每帧先读布局、再写样式，离视口 300px 以外的块不算，`will-change` 只在靠近时加。
 - **减少动态效果**：全部直接显示最终样子——不入场、不淡入、不磁吸、不浮动、图带不动、不叠卡、字全亮；系统设置中途切换也跟着变（`home3d.js` 的 `start()` / `stop()`）。首页和案例页之间的跳转淡入淡出（`@view-transition`）也只在 `prefers-reduced-motion: no-preference` 时开。
 
-**生成图**：半身像 `tobie/bust` 和五个小物件 `home3d/prop-compass / question / bulb / pen / sparkle` 是 AI 生成的（来历见 `docs/sources.md` 2026-12-09 一条）。原图放 `sources/home3d/*.png`（`sources/` 不进 git；两台电脑之间靠 `04-shared/网站原图/home3d/` 那一份，2026-12-09 已拷进去），`tools/prepare_assets.py` 导出到 `assets/work/tobie/bust.webp`、`assets/work/home3d/`。页面上用站里已有的来源标签「生成插画 / AI illustration」（`PROV['cover-gen']`）：半身像右下、「我怎么工作」列表下、「关于」右下各一个。图没导出来时：半身像退回旧头像（裁成圆、不带标签），小物件位置留一个同尺寸的虚线圆、不带标签。
+**生成图**：半身像 `tobie/bust` 和五个小物件 `home3d/prop-compass / question / bulb / pen / sparkle` 是 AI 生成的（来历见 `docs/sources.md` 2026-12-09 一条；半身像 2026-12-10 换成 2.5D 新形象，见同文件 2026-12-10 一条，另有深度、法线两张贴图 `tobie/bust-depth`、`tobie/bust-normal`，无损导出）。原图放 `sources/home3d/*.png`（`sources/` 不进 git；两台电脑之间靠 `04-shared/网站原图/home3d/` 那一份，2026-12-09 已拷进去），`tools/prepare_assets.py` 导出到 `assets/work/tobie/bust.webp`、`assets/work/home3d/`。页面上用站里已有的来源标签「生成插画 / AI illustration」（`PROV['cover-gen']`）：半身像右下、「我怎么工作」列表下、「关于」右下各一个。图没导出来时：半身像退回旧头像（裁成圆、不带标签），小物件位置留一个同尺寸的虚线圆、不带标签。
 
 **加一张作品卡**：叠卡就是 `PROJECTS` 按 `PROJECT_ORDER` 排出来的，不用改 `home()`。① 在 `PROJECTS` 加一项（`slug`、`name`、`project` 色、`year`、`type`、`title`、`summary`、`chips`、`label`、`prov`），把 slug 加进 `PROJECT_ORDER` 和 `TRACK_ORDER` 的每一行（有断言守着）；② 封面在 `collage(slug, lang)` 里加一种摆法；③ 案例页数据在 `cases.py`，巨字加进 `CASE_GIANT`（`tests/test_case3d.py` 的 `WORDS`、`SLUGS` 跟着加）；④ 叠卡目前写了 5 层的 `--i`（`.h3-stack__item:nth-child(1…5)`），第 6 张要在 `home3d.css` 补一条 `nth-child(6){--i:5}`，并在 1440×900 和 1440×780 上看一眼叠得下（放不下脚本会自动退回纵向排列，不会坏，但就不叠了）；⑤ 图带要不要加这个项目的图，改 `BAND`（每行 10 张，相邻两张不是同一个项目，带生成插画的图不进）。
 

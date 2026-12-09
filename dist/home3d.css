@@ -108,7 +108,9 @@
 @media (min-width:1024px) and (max-width:1279px){.h3-hero__lead{max-width:300px;font-size:.75rem}}
 
 /* ================= 3.2 图带 ================= */
-.h3-band{display:grid;gap:16px;padding:96px 0 40px;overflow:hidden}
+/* 2026-12-09 口味第 8 件（用户选的）：左右两头各 5% 宽从透明渐到实，不再硬切 */
+.h3-band{display:grid;gap:16px;padding:96px 0 40px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .h3-band__row{display:flex;gap:16px;width:max-content}
 .h3-band.is-live .h3-band__row{will-change:transform}       /* H7：只在图带靠近视口时加 */
 .h3-band__row img{flex:none;height:168px;width:auto;max-width:none;border-radius:16px;background:#1A1B1D}

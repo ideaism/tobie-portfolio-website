@@ -1,0 +1,268 @@
+// 真浏览器回归（2026-12-09）：本机 Chrome 无头跑首页 + 5 个案例页，中英 × 1440 / 390。先 python3 build.py 再跑：
+//   node tests/browser_regress.mjs            （在 portfolio-web/ 下）
+// 查什么：
+//   1. 每一页 0 条控制台报错（脚本异常、console.error、浏览器 Log 里的 error；warn 只列出来不算失败）；
+//   2. 首页往下滚以后：作品叠卡、图带、关于都出来了（1440×900 上还要真的叠起来：.can-stack + sticky）；
+//   3. 案例页的壳：顶栏吸顶、浅色纸有圆角（1440 是 60px，390 是 28px）、巨字不出栏、整页没有横向滚动条；
+//   4. 开「减少动态效果」：首页和案例页不滚也全部看得见（没有停在透明的东西），也不叠卡、字全亮。
+// 只用 Node 自带的东西（node:http、fetch、WebSocket，要 Node ≥ 22）和本机装的 Chrome，不装任何包。
+// 退出码：0 = 全过；1 = 有没过的；2 = 跳过（找不到 Chrome 或 Node 太旧），跳过不算通过。
+// Chrome 位置：先看环境变量 CHROME，再按系统找常见位置（Windows / Mac / Linux）。调试端口 9399。
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, rmSync, readFileSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join, extname, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const DIST = join(ROOT, 'dist');
+const DEBUG_PORT = 9399;
+const SLUGS = ['agent-matrix', 'playbook', 'smt', 'commons-fridge', 'qingju'];
+const SIZES = [{ name: '1440', w: 1440, h: 900, mobile: false }, { name: '390', w: 390, h: 844, mobile: true }];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function skip(why) { console.log(`跳过：${why}。这不算通过。`); process.exit(2); }
+
+function findChrome() {
+  if (process.env.CHROME) return existsSync(process.env.CHROME) ? process.env.CHROME : null;
+  const home = process.env.HOME || process.env.USERPROFILE || '';
+  const local = process.env.LOCALAPPDATA || '';
+  const list = {
+    win32: ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+      join(local, 'Google/Chrome/Application/chrome.exe')],
+    darwin: ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', join(home, 'Applications/Google Chrome.app/Contents/MacOS/Google Chrome')],
+    linux: ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'],
+  }[process.platform] || [];
+  return list.find(p => p && existsSync(p)) || null;
+}
+
+// ---------- 本地静态服务器（端口让系统给，不占 4173/4183–4185 这些预览口） ----------
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json',
+  '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
+  '.mp4': 'video/mp4', '.webm': 'video/webm', '.xml': 'application/xml', '.txt': 'text/plain', '.ico': 'image/x-icon', '.pdf': 'application/pdf', '.gif': 'image/gif' };
+function serve() {
+  const srv = createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let f = resolve(join(DIST, p));
+    if (!f.startsWith(DIST + sep) && f !== DIST) { res.writeHead(403).end(); return; }
+    try { if (statSync(f).isDirectory()) f = join(f, 'index.html'); } catch (_) {}
+    if (!existsSync(f)) { res.writeHead(404).end('not found'); return; }
+    res.writeHead(200, { 'Content-Type': TYPES[extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    res.end(readFileSync(f));
+  });
+  return new Promise(r => srv.listen(0, '127.0.0.1', () => r(srv)));
+}
+
+// ---------- Chrome（CDP） ----------
+async function launch(chrome, prof) {
+  const proc = spawn(chrome, ['--headless=new', '--disable-gpu', `--remote-debugging-port=${DEBUG_PORT}`, `--user-data-dir=${prof}`,
+    '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
+  let target;
+  for (let i = 0; i < 80 && !target; i++) {
+    try { target = (await (await fetch(`http://127.0.0.1:${DEBUG_PORT}/json/list`)).json()).find(t => t.type === 'page'); } catch (_) {}
+    if (!target) await sleep(250);
+  }
+  if (!target) { proc.kill(); throw new Error(`Chrome 没起来（调试端口 ${DEBUG_PORT} 连不上，可能被占用）`); }
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((r, j) => { ws.addEventListener('open', r); ws.addEventListener('error', j); });
+  let id = 0; const pend = new Map(); const logs = [];
+  ws.addEventListener('message', e => {
+    const m = JSON.parse(e.data);
+    if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+    if (m.method === 'Runtime.exceptionThrown') logs.push({ err: true, t: '脚本异常 ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text) });
+    if (m.method === 'Runtime.consoleAPICalled') logs.push({ err: m.params.type === 'error' || m.params.type === 'assert', t: 'console.' + m.params.type + ' ' + m.params.args.map(a => a.value ?? a.description).join(' ') });
+    if (m.method === 'Log.entryAdded') logs.push({ err: m.params.entry.level === 'error', t: 'Log.' + m.params.entry.level + ' ' + m.params.entry.text + ' ' + (m.params.entry.url || '') });
+  });
+  const cmd = (method, params = {}) => new Promise(r => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  const ev = async expr => {
+    const r = await cmd('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
+    if (r.result?.exceptionDetails) throw new Error('页面里求值出错：' + (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text));
+    return r.result?.result?.value;
+  };
+  await cmd('Runtime.enable'); await cmd('Log.enable'); await cmd('Page.enable');
+  const page = {
+    logs, ev, cmd,
+    async size(s) {
+      await cmd('Emulation.setDeviceMetricsOverride', { width: s.w, height: s.h, deviceScaleFactor: 1, mobile: s.mobile });
+      await cmd('Emulation.setTouchEmulationEnabled', { enabled: s.mobile, maxTouchPoints: s.mobile ? 5 : 0 });
+      page.H = s.h;
+    },
+    async reduce(on) { await cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: on ? 'reduce' : 'no-preference' }] }); },
+    async go(url) {
+      logs.length = 0;
+      await cmd('Page.navigate', { url });
+      for (let i = 0; i < 150; i++) { await sleep(100); if (await ev(`document.readyState==='complete'`).catch(() => false)) break; }
+      await ev('document.fonts.ready.then(()=>1)');
+      await sleep(700);
+    },
+    // 真滚轮一点点滚到 y（滚轮到不了的余数用 scrollTo），每步等滚动停下，让 IntersectionObserver 和 rAF 都跑到
+    async wheelTo(y) {
+      const maxY = await ev('document.documentElement.scrollHeight-innerHeight');
+      y = Math.round(Math.max(0, Math.min(maxY, y)));
+      for (let k = 0; k < 200; k++) {
+        const cur = await ev('scrollY'); const d = y - cur; if (Math.abs(d) < 3) break;
+        await cmd('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 6, y: Math.round(page.H / 2), deltaX: 0, deltaY: Math.max(-500, Math.min(500, d)) });
+        let last = -1; for (let j = 0; j < 20; j++) { await sleep(40); const s = await ev('scrollY'); if (s === last) break; last = s; }
+        if (last === cur) break;
+      }
+      if (Math.abs((await ev('scrollY')) - y) >= 3) await ev(`scrollTo({top:${y},behavior:'instant'})`);
+      await ev('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(1))))');
+      await sleep(900);   // 淡入 0.7s 走完
+    },
+    async close() {
+      try { await Promise.race([cmd('Browser.close'), sleep(2000)]); } catch (_) {}
+      try { ws.close(); } catch (_) {}
+      await sleep(500); try { proc.kill(); } catch (_) {}
+    },
+  };
+  return page;
+}
+
+// ---------- 页面里量的东西 ----------
+// 一个元素「看得见」：有尺寸，自己和祖先都不是 display:none / visibility:hidden，祖先链上的 opacity 乘起来 ≥ 0.99
+const VISIBLE_FN = `const vis=e=>{if(!e)return false;const b=e.getBoundingClientRect();if(b.width<1||b.height<1)return false;let o=1;for(let n=e;n&&n.nodeType===1;n=n.parentElement){const c=getComputedStyle(n);if(c.display==='none'||c.visibility==='hidden')return false;o*=+c.opacity}return o>=0.99};`;
+const NO_HSCROLL = `document.documentElement.scrollWidth<=innerWidth+1`;
+
+const results = [];
+function check(page, name, ok, detail = '') { results.push({ page, name, ok: !!ok, detail }); }
+
+async function homeChecks(p, label, s) {
+  // 作品叠卡
+  const stackTop = await p.ev(`document.querySelector('[data-stack]').getBoundingClientRect().top+scrollY`);
+  await p.wheelTo(stackTop - 40);
+  const firstCard = await p.ev(`(()=>{${VISIBLE_FN}const c=document.querySelector('.h3-stack .h3-card');return vis(c)&&c.classList.contains('is-in')})()`);
+  check(label, '作品卡出来了（第一张淡入完、看得见）', firstCard);
+  if (s.w >= 768) {
+    // 1440×900：要真叠起来。滚到第三张卡吸住的位置，看前面几张是不是还吸在各自的 top 上
+    const can = await p.ev(`document.querySelector('[data-stack]').classList.contains('can-stack')`);
+    check(label, '叠卡开着（.can-stack）', can);
+    const it3 = await p.ev(`(()=>{const it=document.querySelectorAll('.h3-stack__item');return it.length>=3?it[2].getBoundingClientRect().top+scrollY:null})()`);
+    if (it3 != null) {
+      await p.wheelTo(it3 - 128 - 56 + 200);
+      const st = await p.ev(`(()=>{const it=[...document.querySelectorAll('.h3-stack__item')].slice(0,3);return it.map(e=>({pos:getComputedStyle(e).position,top:Math.round(e.getBoundingClientRect().top),css:Math.round(parseFloat(getComputedStyle(e).top))}))})()`);
+      const stuck = st.every(x => x.pos === 'sticky' && Math.abs(x.top - x.css) <= 2);
+      check(label, '前三张卡吸在各自的 top 上（叠起来了）', stuck, JSON.stringify(st));
+      const scaled = await p.ev(`(()=>{const c=document.querySelector('.h3-stack .h3-card');return +getComputedStyle(c).getPropertyValue('--s')||1})()`);
+      check(label, '被盖住的第一张卡缩小了', scaled < 0.999, 'scale=' + scaled);
+    }
+  } else {
+    // 手机上不叠：逐张真滚过去看每张都淡入
+    const allCards = await p.ev(`document.querySelectorAll('.h3-stack .h3-card').length`);
+    let bad = [];
+    for (let i = 0; i < allCards; i++) {
+      const y = await p.ev(`document.querySelectorAll('.h3-stack .h3-card')[${i}].getBoundingClientRect().top+scrollY`);
+      await p.wheelTo(y - 100);
+      if (!(await p.ev(`(()=>{${VISIBLE_FN}const c=document.querySelectorAll('.h3-stack .h3-card')[${i}];return vis(c)})()`))) bad.push(i + 1);
+    }
+    check(label, `${allCards} 张作品卡逐张滚到都看得见`, allCards >= 5 && bad.length === 0, bad.length ? '没出来：第 ' + bad.join('、') + ' 张' : '');
+    check(label, '手机上不叠卡', !(await p.ev(`document.querySelector('[data-stack]').classList.contains('can-stack')`)));
+  }
+  // 图带（在作品上面）：滚到它，看两行都动起来了（有 transform）且图看得见
+  const bandTop = await p.ev(`document.querySelector('[data-band]').getBoundingClientRect().top+scrollY`);
+  await p.wheelTo(bandTop - s.h / 2);
+  const band = await p.ev(`(()=>{${VISIBLE_FN}const rows=[...document.querySelectorAll('.h3-band__row')];return {rows:rows.length,moved:rows.every(r=>/translate/.test(r.style.transform)),img:vis(rows[0]&&rows[0].querySelector('img'))}})()`);
+  check(label, '图带出来了（两行、在动、图看得见）', band.rows === 2 && band.moved && band.img, JSON.stringify(band));
+  // 关于
+  const aboutTop = await p.ev(`document.querySelector('.h3-about').getBoundingClientRect().top+scrollY`);
+  await p.wheelTo(aboutTop + 40);
+  const about = await p.ev(`(()=>{${VISIBLE_FN}const h=document.querySelector('.h3-about .h3-head');return {head:vis(h)&&h.classList.contains('is-in'),giant:vis(document.querySelector('.h3-about .h3-giant'))}})()`);
+  check(label, '关于出来了（标题淡入完、巨字看得见）', about.head && about.giant, JSON.stringify(about));
+  const charsTop = await p.ev(`document.querySelector('[data-chars]').getBoundingClientRect().top+scrollY`);
+  await p.wheelTo(charsTop - s.h * 0.3);
+  const lit = await p.ev(`(()=>{const cs=[...document.querySelectorAll('[data-chars] .c')];return cs.length?Math.min(...cs.map(c=>+getComputedStyle(c).opacity)):-1})()`);
+  check(label, '关于那段话滚到窗口上部时字全亮', lit >= 0.99, 'min opacity=' + lit);
+  check(label, '没有横向滚动条', await p.ev(NO_HSCROLL));
+}
+
+async function caseChecks(p, label, s) {
+  const r = await p.ev(`(()=>{const g=document.querySelector('.case-giant');const gb=g.getBoundingClientRect();const w=g.parentElement.getBoundingClientRect();
+    return {giantRight:gb.right,giantLeft:gb.left,giantSW:g.scrollWidth,giantCW:g.clientWidth,colRight:w.right,vw:innerWidth,
+      radius:getComputedStyle(document.querySelector('.case-paper')).borderTopLeftRadius,
+      topPos:getComputedStyle(document.querySelector('.topbar')).position}})()`);
+  check(label, '巨字整个在栏里（不出栏）', r.giantLeft >= -1 && r.giantRight <= r.colRight + 1 && r.giantRight <= r.vw, JSON.stringify(r));
+  check(label, '没有横向滚动条', await p.ev(NO_HSCROLL));
+  const want = s.w >= 1024 ? '60px' : s.w >= 768 ? '50px' : '28px';
+  check(label, `浅色纸圆角 ${want}`, r.radius === want, r.radius);
+  check(label, '顶栏 position: sticky', r.topPos === 'sticky', r.topPos);
+  await p.wheelTo(1600);
+  const bar = await p.ev(`(()=>{const b=document.querySelector('.topbar').getBoundingClientRect();return {top:Math.round(b.top),h:Math.round(b.height),y:scrollY}})()`);
+  check(label, '往下滚 1600px 后顶栏还贴在屏幕顶上', bar.y > 1000 && bar.top === 0 && bar.h > 40, JSON.stringify(bar));
+  check(label, '往下滚以后仍没有横向滚动条', await p.ev(NO_HSCROLL));
+}
+
+async function reducedChecks(p, label, isHome) {
+  // 不滚动，直接看整页：靠脚本淡入的东西都不该停在透明
+  const r = await p.ev(`(()=>{${VISIBLE_FN}
+    const sel=${JSON.stringify(isHome ? '.h3-in, .h3-corner, .h3-enter, .h3-head, .h3-card, .h3-step, .h3-band__row img, [data-chars]' : '.case-top, .case-giant, .case-paper, .case-hero, .case-next, .contact')};
+    const els=[...document.querySelectorAll(sel)];const hidden=els.filter(e=>!vis(e)&&getComputedStyle(e).display!=='none').map(e=>e.className.toString().slice(0,40));
+    const out={n:els.length,hidden:hidden.slice(0,6),nHidden:hidden.length};
+    if(${isHome}){const cs=[...document.querySelectorAll('[data-chars] .c')];out.dim=cs.filter(c=>+getComputedStyle(c).opacity<0.99).length;out.stack=document.querySelector('[data-stack]').classList.contains('can-stack');
+      out.moved=[...document.querySelectorAll('.h3-band__row')].some(r=>r.style.transform)}
+    return out})()`);
+  check(label, '减少动态效果：不滚动也全部看得见', r.n > 0 && r.nHidden === 0, JSON.stringify(r));
+  if (isHome) check(label, '减少动态效果：不叠卡、字全亮、图带不动', !r.stack && !r.dim && !r.moved, JSON.stringify(r));
+  // 滚到底再看一次（滚动不应把东西藏起来）
+  await p.wheelTo(1e7);
+  const again = await p.ev(`(()=>{${VISIBLE_FN}return [...document.querySelectorAll(${JSON.stringify(isHome ? '.h3-in, .h3-corner' : '.case-paper, .case-next, .contact')})].filter(e=>!vis(e)&&getComputedStyle(e).display!=='none').length})()`);
+  check(label, '减少动态效果：滚到底以后仍全部看得见', again === 0, '藏着的 ' + again);
+}
+
+// ---------- 主流程 ----------
+const [major] = process.versions.node.split('.').map(Number);
+if (major < 22 || typeof WebSocket === 'undefined') skip(`Node ${process.versions.node} 没有自带 WebSocket（要 22 以上）`);
+const chrome = findChrome();
+if (!chrome) skip('找不到 Chrome（可用环境变量 CHROME 指定位置）');
+if (!existsSync(join(DIST, 'index.html'))) { console.log('dist/ 里没有 index.html，先跑 python3 build.py'); process.exit(1); }
+
+const srv = await serve();
+const base = `http://127.0.0.1:${srv.address().port}`;
+const prof = mkdtempSync(join(tmpdir(), 'portfolio-browser-regress-'));
+console.log(`Chrome：${chrome}\n站点：${base}（dist/）\n`);
+let p;
+try {
+  p = await launch(chrome, prof);
+  const pages = [];
+  for (const lang of ['zh', 'en']) {
+    const pre = lang === 'en' ? '/en' : '';
+    pages.push({ url: `${pre}/`, home: true });
+    for (const s of SLUGS) pages.push({ url: `${pre}/work/${s}/`, home: false });
+  }
+  for (const s of SIZES) {
+    await p.size(s);
+    await p.reduce(false);
+    for (const pg of pages) {
+      const label = `${pg.url} @${s.name}`;
+      await p.go(base + pg.url);
+      if (pg.home) await homeChecks(p, label, s); else await caseChecks(p, label, s);
+      const errs = p.logs.filter(l => l.err), warns = p.logs.filter(l => !l.err);
+      check(label, '控制台 0 条报错', errs.length === 0, errs.map(l => l.t).join(' | ').slice(0, 600));
+      if (warns.length) console.log(`  提示（不算失败）${label}：` + warns.map(l => l.t).join(' | ').slice(0, 300));
+    }
+    // 减少动态效果：首页和第一个案例页，中英各一
+    await p.reduce(true);
+    for (const pg of pages.filter(x => x.home || x.url.endsWith('/agent-matrix/'))) {
+      const label = `${pg.url} @${s.name} 减少动态效果`;
+      await p.go(base + pg.url);
+      await reducedChecks(p, label, pg.home);
+      const errs = p.logs.filter(l => l.err);
+      check(label, '控制台 0 条报错', errs.length === 0, errs.map(l => l.t).join(' | ').slice(0, 600));
+    }
+    await p.reduce(false);
+  }
+} catch (e) {
+  results.push({ page: '（运行）', name: '脚本跑完', ok: false, detail: e.stack || String(e) });
+} finally {
+  if (p) await p.close();
+  srv.close();
+  try { rmSync(prof, { recursive: true, force: true }); } catch (_) {}
+}
+
+const bad = results.filter(r => !r.ok);
+let lastPage = '';
+for (const r of results) {
+  if (r.page !== lastPage) { console.log(r.page); lastPage = r.page; }
+  console.log(`  ${r.ok ? '过' : '没过'}  ${r.name}${!r.ok && r.detail ? '  ' + r.detail : ''}`);
+}
+console.log(`\n共 ${results.length} 项：过 ${results.length - bad.length}，没过 ${bad.length}，跳过 0。`);
+process.exit(bad.length ? 1 : 0);

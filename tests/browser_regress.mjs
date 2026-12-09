@@ -211,20 +211,20 @@ async function tasteChecks(p, label, s) {
   const n3 = await p.ev(`(()=>{const n=document.querySelector('.case-next'),nm=n.querySelector('.next__name'),a=n.querySelector('.next__arrow'),cs=getComputedStyle(n);
     return {pt:parseFloat(cs.paddingTop),pb:parseFloat(cs.paddingBottom),name:parseFloat(getComputedStyle(nm).fontSize),lines:Math.round(nm.getBoundingClientRect().height/parseFloat(getComputedStyle(nm).lineHeight)),
       arrow:Math.round(a.getBoundingClientRect().width)}})()`);
-  const w3 = s.w >= 1440 ? { pb: 64, name: [50, 52], arrow: 65 } : { pb: 56, name: [28, 28], arrow: 48 };
-  check(label, '口味 3：下一个项目缩小（留白、项目名、箭头）', n3.pt === 48 && n3.pb === w3.pb && n3.name >= w3.name[0] && n3.name <= w3.name[1] && n3.lines === 1 && n3.arrow === w3.arrow, JSON.stringify(n3));
+  const w3 = s.w >= 1440 ? { pb: 64, name: [50, 52], arrow: 65, lines: 1 } : { pb: 56, name: [28, 28], arrow: 48, lines: 2 }   // 390 上长名字（Industrial Securities · 兴业 SMT）改前 32px 折 3 行，改后 28px 最多 2 行;
+  check(label, '口味 3：下一个项目缩小（留白、项目名、箭头）', n3.pt === 48 && n3.pb === w3.pb && n3.name >= w3.name[0] && n3.name <= w3.name[1] && n3.lines <= w3.lines && n3.arrow === w3.arrow, JSON.stringify(n3));
   // 第 4 处：摘要顶线压到 28%；事实卡底下不画线（1440 四格都没有；390 一列只有最后一格没有）
-  const l4 = await p.ev(`(()=>{const t=document.querySelector('main .case-top');return {top:getComputedStyle(t.querySelector('.case-brief')).borderTopColor,
+  const l4 = await p.ev(`(()=>{const t=document.querySelector('main .case-brief').closest('.case-top');return {top:getComputedStyle(t.querySelector('.case-brief')).borderTopColor,
     sp:[...t.querySelectorAll('.case-spec>div')].map(d=>parseFloat(getComputedStyle(d).borderBottomWidth))}})()`);
   const want4 = s.w >= 861 ? [0, 0, 0, 0] : [1, 1, 1, 0];
   check(label, '口味 4：摘要顶线压暗、事实卡底线去掉', l4.top === 'rgba(215, 226, 234, 0.28)' && JSON.stringify(l4.sp) === JSON.stringify(want4), JSON.stringify(l4));
   // 第 5 处：520 以下页头收紧一档（页头顶 12、返回链接下 12、摘要上 24、摘要行和事实格上下 12）；电脑上不变（24 / 20 / 32 / 16）
-  const t5 = await p.ev(`(()=>{const t=document.querySelector('main>.case-top'),b=t.querySelector('.back'),g=t.querySelector('.case-giant'),br=t.querySelector('.case-brief');
-    const rows=[...t.querySelectorAll('.case-brief>div,.case-spec>div')].map(d=>getComputedStyle(d));
+  const t5 = await p.ev(`(()=>{const t=document.querySelector('main>.case-top'),b=t.querySelector('.back'),g=t.querySelector('.case-giant'),hd=document.querySelector('main .case-brief').closest('.case-top'),br=hd.querySelector('.case-brief');
+    const rows=[...hd.querySelectorAll('.case-brief>div,.case-spec>div')].map(d=>getComputedStyle(d));   // 兴业 SMT 的摘要在第一个 tab 的页头里
     return {top:parseFloat(getComputedStyle(t).paddingTop),back:Math.round(g.getBoundingClientRect().top-b.getBoundingClientRect().bottom),brief:br?parseFloat(getComputedStyle(br).marginTop):null,
       rows:[...new Set(rows.map(c=>c.paddingTop+'/'+c.paddingBottom))]}})()`);
   const want5 = s.w <= 520 ? { top: 12, back: 12, brief: 24, rows: ['12px/12px'] } : { top: 24, back: 20, brief: 32, rows: ['16px/16px'] };
-  check(label, '口味 5：手机上页头间距收紧（电脑不变）', t5.top === want5.top && t5.back === want5.back && (t5.brief === null || t5.brief === want5.brief) && JSON.stringify(t5.rows) === JSON.stringify(want5.rows), JSON.stringify(t5));
+  check(label, '口味 5：手机上页头间距收紧（电脑不变）', t5.top === want5.top && t5.back === want5.back && t5.brief === want5.brief && JSON.stringify(t5.rows) === JSON.stringify(want5.rows), JSON.stringify(t5));
   await menuChecks(p, label, s);
 }
 
@@ -258,7 +258,7 @@ async function menuChecks(p, label, s) {
     await p.ev(`document.activeElement&&document.activeElement.blur()`);
     const m = await p.ev(MENU);
     const c = st === 'pill' ? { cur: 'rgba(14, 42, 39, 0.07)|none', press: 'rgba(14, 42, 39, 0.05)' } : { cur: 'rgba(215, 226, 234, 0.12)|none', press: 'rgba(215, 226, 234, 0.08)' };
-    const okShape = m.open && m.pill === (st === 'pill') && JSON.stringify(m.shape) === JSON.stringify(['12px|12px 14px|0px']) && JSON.stringify(m.gaps) === '[2]'
+    const okShape = m.open && m.pill === (st === 'pill') && JSON.stringify(m.shape) === JSON.stringify(['12px|12px 14px 12px 14px|0px']) && JSON.stringify(m.gaps) === '[2]'
       && JSON.stringify(m.cur) === JSON.stringify([c.cur]) && JSON.stringify(m.other) === JSON.stringify(['rgba(0, 0, 0, 0)']) && m.xs.length === 1 && m.langX === m.xs[0] && m.langTop === 8 && !m.hs
       && (st === 'pill' ? m.pad === '8px' : m.xs[0] === m.dot);
     check(label, `口味 6：手机菜单（${st === 'pill' ? '胶囊' : '深色'}状态）圆角行、当前页淡底不描边、对齐`, okShape, JSON.stringify(m));
@@ -289,9 +289,17 @@ async function pillChecks(p, label, s) {
   const want = Math.min(s.w >= 861 ? 900 : 820, s.w - 24);
   check(label, `胶囊：滚到纸中间是胶囊（宽 ${want}、高 48）`, m.pill && m.w === want && m.h === 48, JSON.stringify(m));
   check(label, '胶囊：纸中间没有横向滚动条', await p.ev(NO_HSCROLL));
-  await p.wheelTo(await p.ev(`(()=>{const r=${PAPER}.getBoundingClientRect();return r.bottom+scrollY-40})()`));   // 纸底滚到顶栏底边以上
+  // 纸底滚到顶栏底边以上。2026-12-09 口味卡第 3 件把「下一个项目」缩小以后，1440×900 上「下一个项目 + 页脚」（212 + 574）比一屏减顶栏还矮，
+  // 滚到底纸底也还在顶栏下面（约 114px）：这时顶栏压在纸上，就该是胶囊。滚得到的页照旧查「不是胶囊」；滚不到的查「滚到底时胶囊和纸底位置对得上」
+  const y2 = await p.ev(`(()=>{const r=${PAPER}.getBoundingClientRect();return r.bottom+scrollY-40})()`);
+  const maxY = await p.ev('document.documentElement.scrollHeight-innerHeight');
+  await p.wheelTo(y2);
   const x = await p.ev(PILL);
-  check(label, '胶囊：滚过纸底以后又不是胶囊', !x.pill && x.h === 68, JSON.stringify(x));
+  if (y2 <= maxY) check(label, '胶囊：滚过纸底以后又不是胶囊', !x.pill && x.h === 68, JSON.stringify(x));
+  else {
+    const pb = await p.ev(`Math.round(${PAPER}.getBoundingClientRect().bottom)`);
+    check(label, '胶囊：滚到页底时纸底还压在顶栏下，仍是胶囊（下一个项目和页脚比一屏矮）', x.y >= maxY - 1 && pb >= 69 && x.pill && x.h === 48, JSON.stringify({ ...x, paperBottom: pb, maxY }));
+  }
 }
 
 async function reducedChecks(p, label, isHome) {

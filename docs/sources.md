@@ -766,3 +766,10 @@ PlayBook
 - 原图：`sources/home3d/bust-25d.png`（1042×1414）、`bust-25d-depth.png`、`bust-25d-normal.png`，不进 git；Codex 原图、出图记录、提示词在本机 `C:/Users/JingYue/worktrees/portfolio-avatar-v2/`（`raw/r4/`、`prompts/r4/`）。证据：`~/其他任务/claudestudy/evidence/2026-12-09-作品集-新形象*`、`2026-12-10-作品集-新形象视差小样`、`2026-12-10-作品集-新形象微笑版`。合进 main 时三张源图要拷进 `04-shared/网站原图/home3d/`。
 - 导出：`tools/prepare_assets.py`。彩色图原尺寸 WebP 质量 92（约 130KB，和本人在隐藏页上看过的逐字节一样）；两张贴图是数据，无损 WebP、不缩放不改色（`MAPS`）。
 - 页面上怎么标：照旧用「生成插画 / AI illustration」，在半身像右下。
+
+## 2026-12-10：半身像表情改柔和（卡 20261210-008，本人在对话里选 A）
+
+- 起因：上线后本人在卡 20261210-006 说形象“有点 mean”（上眼皮半耷、嘴略往下压）。
+- 怎么做的：不是整张重画。Codex 照原图出过三版（只睁眼、睁眼放松、淡淡的笑），都把整张图重画了：皮肤块面被抹平、变粉，人显年轻。所以最后用的版本 A 是在原图上贴补：线上原图一个像素都不动，只把“淡淡的笑”那版的两只眼睛（镜片里面一小块）、“睁眼放松”那版的嘴贴回去。边缘羽化 4–6 像素，按周围皮肤校色；镜框下缘、外眼角的发梢扣回原图；右眼高光改成和左眼一样的小圆点。脚本是 `worktrees/portfolio-avatar-v2/raw/r7/composite.py`（证据文件夹 `卡/附件/` 里也有一份）。深度图、法线图照旧用 `depth.py` 从新图算，和原表情那套只有 700 个像素差 1 级。
+- 原图：`sources/home3d/bust-25d.png`、`bust-25d-depth.png`、`bust-25d-normal.png` 换成了版本 A。原表情那三张改名留着：`bust-25d-原表情.png`、`bust-25d-原表情-depth.png`、`bust-25d-原表情-normal.png`。`04-shared/网站原图/home3d/` 里同样换了、同样留着，md5 一致。版本 A 的出图原件在 `worktrees/portfolio-avatar-v2/raw/r7/`（`mix-pad.png`、`maps-mix/`）。证据：`~/其他任务/claudestudy/evidence/2026-12-10-作品集-新形象柔和表情`。
+- 回退到原表情：把改名留着的三张改回 `bust-25d*.png`，`python3 tools/prepare_assets.py tobie/bust tobie/bust-depth tobie/bust-normal`，`python3 build.py`，再部署。

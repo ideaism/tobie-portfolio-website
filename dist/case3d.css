@@ -36,7 +36,9 @@
    case3d.js 在「显示着的那张纸把顶栏那一条整个垫住」时给 .topbar 加 .is-pill：这时顶栏退成纸色渐隐的一条（两侧点得穿），
    里面的 .topbar__inner 收成一颗悬浮的白玻璃胶囊。在深色页头、「下一个项目」、页脚上面没有 .is-pill，顶栏就是上面第 1 条的深色样子；
    脚本没加载时也是。.is-ready 是脚本在页面 load 完以后才加的：刚打开、刷新时直接到位，之后滚动才走变形过渡。打印时顶栏不印（styles.css 第 20 节）。 */
-.case3d .topbar{height:69px;display:flex;align-items:center}   /* 原来就是 68 + 1px 底线；改成弹性盒只为胶囊变矮时上下居中，没变胶囊时位置不变 */
+@media screen{
+  .case3d .topbar{height:69px;display:flex;align-items:center}   /* 原来就是 68 + 1px 底线；改成弹性盒只为胶囊变矮时上下居中，没变胶囊时位置不变。只在屏幕上：不然会压过 styles.css 打印时的 .topbar{display:none} */
+}
 @media (prefers-reduced-motion:no-preference){
   .case3d .topbar.is-ready .topbar__inner{transition:width .24s var(--h3-ease),height .24s var(--h3-ease),padding .24s var(--h3-ease),border-radius .24s var(--h3-ease),background-color .24s var(--h3-ease),box-shadow .24s var(--h3-ease)}
 }

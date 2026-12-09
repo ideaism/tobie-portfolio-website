@@ -57,7 +57,9 @@ JOBS = {
     'tobie/avatar': (SRC / 'tobie-avatar.png', 500, 90),
     # 2026-12-08 首页试做「3D 首屏」版（预览分支）：3D 半身像和五个小物件，透明底 PNG。没导出时 build.py 用旧头像顶着、小物件留空位。
     # 半身像首屏最大显示 520 宽，导 1040（2 倍），≤ 250KB；小物件最大显示 210 宽，导 420，每个 ≤ 80KB。
-    'tobie/bust': (SRC / 'home3d' / 'bust.png', 1040, 82),
+    # 2026-12-10 卡 20261210-003 选 C：换成 2.5D 视差的新形象（原表情、不戴面具那版），源图 1042×1414 透明底，原尺寸导出。
+    # 旧半身像的源图 bust.png 留着没删。新图配的深度图、光照图在下面的 MAPS 里，三张同一个画框，换一张就要三张一起换。
+    'tobie/bust': (SRC / 'home3d' / 'bust-25d.png', 1042, 92),     # 质量 92：和本人在隐藏页上看过的那版一样，约 130KB
     'home3d/prop-compass': (SRC / 'home3d' / 'prop-compass.png', 420, 82),
     'home3d/prop-question': (SRC / 'home3d' / 'prop-question.png', 420, 82),
     'home3d/prop-bulb': (SRC / 'home3d' / 'prop-bulb.png', 420, 82),
@@ -375,6 +377,23 @@ ANIMS = {
     'fridge/3d-weekly-pass': (SRC / 'work' / 'fridge' / '3d-weekly-pass.gif', 70, 1),
     'fridge/3d-penguin-cheer': (SRC / 'work' / 'fridge' / '3d-penguin-cheer.gif', 70, 1),
 }
+# 2026-12-10：首屏新形象的深度图（灰度）和光照用的法线图（RGB），给 dist/avatar3d.js 当贴图。数值就是数据，只能无损：
+# 导成无损 WebP，不缩放、不改色。源图由 claudestudy/evidence/2026-12-10-作品集-新形象视差小样 那套 depth.py 生成，和 tobie/bust 同一个画框。
+MAPS = {
+    'tobie/bust-depth': SRC / 'home3d' / 'bust-25d-depth.png',
+    'tobie/bust-normal': SRC / 'home3d' / 'bust-25d-normal.png',
+}
+
+
+def export_map(name, src):
+    im = Image.open(src)
+    im = im.convert('L') if im.mode in ('L', 'I', 'I;16') else im.convert('RGB')
+    dest = OUT / f'{name}.webp'
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    im.save(dest, 'WEBP', lossless=True, quality=100, method=6, exact=True)
+    return im.width, im.height
+
+
 # 待机两张（idle-doze、idle-nod）没用：画面是裁出来的，边上露着半截标签和半截气泡（docs/sources.md）
 for n in range(5):
     JOBS[f'fridge/submission-{n}'] = (EXP / f'fridge-p22-{n}.jpg', 800, 82)
@@ -547,13 +566,15 @@ if __name__ == '__main__':
             manifest['band/' + name] = export_band(name)
             print(f'band/{name}: {manifest["band/" + name][0]} × {manifest["band/" + name][1]}')
     elif only:
-        unknown = [n for n in only if n not in JOBS and n not in ANIMS]
+        unknown = [n for n in only if n not in JOBS and n not in ANIMS and n not in MAPS]
         if unknown:
             sys.exit(f'JOBS 里没有：{", ".join(unknown)}')
         manifest = json.loads(path.read_text(encoding='utf-8'))
         for name in only:
             if name in ANIMS:
                 manifest[name] = export_anim(name, *ANIMS[name])
+            elif name in MAPS:
+                manifest[name] = export_map(name, MAPS[name])
             else:
                 src, max_w, q = JOBS[name]
                 manifest[name] = export(name, src, max_w, q)
@@ -564,6 +585,8 @@ if __name__ == '__main__':
             manifest[name] = export(name, src, max_w, q)
         for name, args in ANIMS.items():
             manifest[name] = export_anim(name, *args)
+        for name, src in MAPS.items():
+            manifest[name] = export_map(name, src)
         manifest['tobie/face'] = face()
         for name in BAND_NAMES:          # 放在原尺寸导完之后：没有原图时从刚导出的 webp 缩
             manifest['band/' + name] = export_band(name)

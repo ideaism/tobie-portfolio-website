@@ -74,6 +74,15 @@
 .h3-bust__glow{position:absolute;left:-18%;right:-18%;top:-10%;bottom:-6%;z-index:-1;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,rgba(187,204,215,.06),transparent 75%);transition:transform .6s ease-in-out}
 .h3-bust__prov{position:absolute;right:0;bottom:calc(2% + var(--fade));z-index:3}
+/* 2026-12-10 卡 20261210-003：2.5D 视差形象（dist/avatar3d.js 画在这块画布上）。画布比图片框大 12%（四边各 6%），转动时边缘不被裁；
+   底部渐隐的位置按这个比例从上面 A1 换算（(6% + 86%) ÷ 112% = 82.14%，(6% + 100%) ÷ 112% = 94.64%），和图片对齐。
+   画出第一帧才给 .h3-bust 加 is-gl、藏起图片（visibility，占位不变）；开不了 WebGL 就一直是图片。手机上画布接手指：左右拖转、竖着滑照常滚 */
+.h3-bust__gl{position:absolute;left:-6%;top:-6%;width:112%;height:112%;display:block;pointer-events:none;
+  filter:drop-shadow(0 30px 40px rgba(0,0,0,.55));
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(82.14% - var(--fade)),transparent calc(94.64% - var(--fade)));
+  mask-image:linear-gradient(to bottom,#000 calc(82.14% - var(--fade)),transparent calc(94.64% - var(--fade)))}
+.h3-bust.is-gl .h3-bust__img{visibility:hidden}
+@media (hover:none),(pointer:coarse){.h3-bust__gl{pointer-events:auto;touch-action:pan-y}}
 @keyframes h3-float{0%,100%{transform:translateY(-6px)}50%{transform:translateY(6px)}}
 @media (hover:none),(pointer:coarse){.h3-bust__body{animation:h3-float 6s ease-in-out infinite}}
 

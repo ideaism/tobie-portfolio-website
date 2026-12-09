@@ -35,6 +35,12 @@ def at_base(rel):
 EXPLORE_HEAD_OLD = 'h3-explore__head h3-in"><h2>'
 EXPLORE_HEAD_NEW = ('h3-explore__head h3-head h3-head--left h3-in">'
                     '<p class="h3-giant" aria-hidden="true"><span lang="en">EXPLORATIONS</span></p><h2>')
+# 2026-12-10 卡 20261210-003：首屏半身像换成 2.5D 形象。放行的只有：多引一个 avatar3d.js（正好一次）、.h3-bust 上两张贴图地址（正好一次）、
+# 半身像换了图（内容号和宽高跟着变）。
+AVATAR_SCRIPT = re.compile(r'<script src="/avatar3d\.js\?v=\w+" defer></script>\n')
+AVATAR_MAPS = re.compile(r' data-depth="/assets/work/tobie/bust-depth\.webp\?v=\w+" data-normal="/assets/work/tobie/bust-normal\.webp\?v=\w+"')
+BUST_URL = re.compile(r'/assets/work/tobie/bust\.webp\?v=\w+')
+BUST_SIZE_NEW, BUST_SIZE_OLD = 'width="1042" height="1414" alt="" class="h3-bust__img"', 'width="1040" height="1448" alt="" class="h3-bust__img"'
 
 
 def no_version(h):
@@ -112,6 +118,11 @@ class Case3D(unittest.TestCase):
             # 只放行这一处（必须正好出现一次），换回旧写法以后别的地方仍然一个字都不许变。
             self.assertEqual(new.count(EXPLORE_HEAD_NEW), 1, rel)
             new = new.replace(EXPLORE_HEAD_NEW, EXPLORE_HEAD_OLD)
+            new, n_script = AVATAR_SCRIPT.subn('', new)
+            new, n_maps = AVATAR_MAPS.subn('', new)
+            self.assertEqual((n_script, n_maps, new.count(BUST_SIZE_NEW)), (1, 1, 1), rel)
+            new = BUST_URL.sub('BUST', new.replace(BUST_SIZE_NEW, BUST_SIZE_OLD))
+            old = BUST_URL.sub('BUST', old)
             self.assertEqual(no_version(new), no_version(old), rel)
 
 

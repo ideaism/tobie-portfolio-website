@@ -26,7 +26,8 @@
 
   /* ---------- 2. 磁吸（A2、H3） ----------
      鼠标在半身像外扩 150px 的带子里，力度按离半身像边缘的距离从 0 平滑升到 1（smoothstep），进到半身像范围内才是全力度。
-     位移 =（鼠标 − 中心）÷ 3 × 力度，水平 ±90px、竖直 −40 ~ +28px；倾斜最多 ±6°。只处理真鼠标；首屏不在视口里时不处理。 */
+     位移 =（鼠标 − 中心）÷ 3 × 力度，水平 ±90px、竖直 −40 ~ +28px；倾斜最多 ±6°。只处理真鼠标；首屏不在视口里时不处理。
+     2026-12-10：2.5D 形象画出来以后（avatar3d.js 给 .h3-bust 加 is-gl），转动交给它，这里只平移、不再平面倾斜；开不了 WebGL 时照旧倾斜。 */
   const bust = document.querySelector('[data-magnet]');
   const hero = document.querySelector('.h3-hero');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -47,8 +48,9 @@
     if (k > 0) {
       const cx = l + R.w / 2, cy = t + R.h / 2;
       const dx = clamp((mag.mx - cx) / 3 * k, -90, 90), dy = clamp((mag.my - cy) / 3 * k, -40, 28);
-      const ry = clamp((mag.mx - cx) / (R.w / 2 + 150), -1, 1) * 6 * k;
-      const rx = clamp(-(mag.my - cy) / (R.h / 2 + 150), -1, 1) * 6 * k;
+      const tilt = bust.classList.contains('is-gl') ? 0 : 6 * k;
+      const ry = clamp((mag.mx - cx) / (R.w / 2 + 150), -1, 1) * tilt;
+      const rx = clamp(-(mag.my - cy) / (R.h / 2 + 150), -1, 1) * tilt;
       body.classList.add('is-near');
       body.style.transform = `perspective(1000px) translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
       if (glow) glow.style.transform = `translate3d(${(-dx * .35).toFixed(1)}px,${(-dy * .35).toFixed(1)}px,0)`;

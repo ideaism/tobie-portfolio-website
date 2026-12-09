@@ -84,6 +84,23 @@ class Home3D(unittest.TestCase):
             self.assertNotIn('loading="lazy"', img, lang)
             self.assertIn(f'src="{pre.group(1)}"', img, lang)
 
+    def test_avatar_25d_wired_only_on_home(self):
+        """2026-12-10 卡 20261210-003：首屏 2.5D 形象。两张贴图带内容号写在 .h3-bust 上，三张图同一个画框；脚本只在首页引。"""
+        from build import HERO_25D, HERO_MAPS
+        if not HERO_25D:
+            self.skipTest('贴图还没导出')
+        self.assertTrue((DIST / 'avatar3d.js').is_file())
+        for lang in PAGES:
+            h = self.html(lang)
+            self.assertIn('<script src="/avatar3d.js?v=', h, lang)
+            tag = re.search(r'<div class="h3-bust [^>]*>', h).group(0)
+            for k, name in HERO_MAPS.items():
+                self.assertRegex(tag, rf'data-{k}="/assets/work/{re.escape(name)}\.webp\?v=\w+"', (lang, k))
+                self.assertTrue((DIST / 'assets' / 'work' / f'{name}.webp').is_file(), name)
+                self.assertEqual(MANIFEST[name], MANIFEST[HERO_BUST], f'{name} 和 {HERO_BUST} 不是同一个画框')
+        for p in [*DIST.glob('work/*/index.html'), *DIST.glob('en/work/*/index.html')]:
+            self.assertNotIn('avatar3d', p.read_text(encoding='utf-8'), p)
+
     def test_home_assets_only_on_home(self):
         for lang in PAGES:
             h = self.html(lang)

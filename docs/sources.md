@@ -758,3 +758,11 @@ PlayBook
 - 原图：成品 PNG 在 `sources/home3d/`（不进 git），另存一份在 `04-shared/网站原图/home3d/`（2026-12-09 拷入，六个文件和 `portfolio-3d-hero-assets/final/` 的 SHA-256 一致）。网页版由 `tools/prepare_assets.py` 导出（半身像 1040 宽，小物件 420 宽，WebP 82）。
 - 页面上怎么标：用站里已有的来源标签「生成插画 / AI illustration」（`figures.py` 的 `cover-gen`），半身像右下、「我怎么工作」列表下、「关于」右下各一个。只当装饰和自我介绍的形象，不当项目成果。规则见 `docs/design-system.md` 5.3 和 4.1。
 - 同一天删掉了首页旧头像交互（自画像上的五个热点、两个 MBTI 小人、步骤条）的代码，旧头像图 `tobie/avatar` 留着当半身像导不出来时的占位。
+
+## 2026-12-10：首屏半身像换成 2.5D 视差形象（卡 20261210-003 选 C「保留原表情」）
+
+- 图：`tobie/bust` 换成新形象（桌游、P5、Dota、INTP 元素和本人常穿的衣服，头上不戴面具），另配两张同画框的贴图：深度图 `tobie/bust-depth`、法线图 `tobie/bust-normal`。首页由 `dist/avatar3d.js` 用 WebGL2 把半身像按深度鼓起来，跟着鼠标转、手机上左右拖着转；开不了 WebGL 时就是 `bust.webp` 这张静态图。上一版 3D 半身像的源图 `sources/home3d/bust.png` 留着没删，网页上不再用。
+- 怎么生成：彩色图用 Codex 出图（透明底，2026-12-09 第 4 轮 `t-nomask-a`，参考照片是从本人合照里只裁出本人的那几张，本人在卡 20261209-014 选 A 并要求去掉面具）。中间试过用 Tripo 转成真 3D 模型，两轮都没过（卡 20261210-001），改成 2.5D 视差（卡 20261210-002 选 A），又试了两版微笑表情，本人选回原表情（卡 20261210-003 选 C）。深度图、法线图不是 AI 画的：由透明边轮廓解泊松方程鼓出来，再在脸、鼻、衣领等几处按固定坐标加起伏，法线图从深度图算（`worktrees/portfolio-avatar-v2/parallax/depth.py`）。彩色图只裁边、收 2 像素透明边，没改画面。
+- 原图：`sources/home3d/bust-25d.png`（1042×1414）、`bust-25d-depth.png`、`bust-25d-normal.png`，不进 git；Codex 原图、出图记录、提示词在本机 `C:/Users/JingYue/worktrees/portfolio-avatar-v2/`（`raw/r4/`、`prompts/r4/`）。证据：`~/其他任务/claudestudy/evidence/2026-12-09-作品集-新形象*`、`2026-12-10-作品集-新形象视差小样`、`2026-12-10-作品集-新形象微笑版`。合进 main 时三张源图要拷进 `04-shared/网站原图/home3d/`。
+- 导出：`tools/prepare_assets.py`。彩色图原尺寸 WebP 质量 92（约 130KB，和本人在隐藏页上看过的逐字节一样）；两张贴图是数据，无损 WebP、不缩放不改色（`MAPS`）。
+- 页面上怎么标：照旧用「生成插画 / AI illustration」，在半身像右下。

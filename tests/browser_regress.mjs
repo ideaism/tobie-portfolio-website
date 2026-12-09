@@ -7,6 +7,9 @@
 //   3. 案例页的壳：顶栏吸顶、浅色纸有圆角（1440 是 60px，390 是 28px）、巨字不出栏、整页没有横向滚动条；
 //      顶栏胶囊（卡 20261209-003）：页面顶部不是胶囊，滚到纸中间是胶囊（1440 宽 900、390 宽 366），滚过纸底又不是；
 //   4. 开「减少动态效果」：首页和案例页不滚也全部看得见（没有停在透明的东西），也不叠卡、字全亮。
+//   5. 首屏 2.5D 形象（卡 20261210-003）：能开 WebGL2 就画出来、图片藏起来、画布和图片框对齐，滚走就停、滚回来接着画；
+//      鼠标靠近时只平移不再平面倾斜；手机上画布接手指（竖滑照常滚）；减少动态效果只画一帧；把 WebGL 关掉再开一遍首页，退回静态图、0 条报错。
+//      Chrome 用软件 WebGL（swiftshader），画面和真显卡一样，只是慢。
 // 只用 Node 自带的东西（node:http、fetch、WebSocket，要 Node ≥ 22）和本机装的 Chrome，不装任何包。
 // 退出码：0 = 全过；1 = 有没过的；2 = 跳过（找不到 Chrome 或 Node 太旧），跳过不算通过。
 // Chrome 位置：先看环境变量 CHROME，再按系统找常见位置（Windows / Mac / Linux）。调试端口 9399（环境变量 CHROME_DEBUG_PORT 可换）。
@@ -58,7 +61,7 @@ function serve() {
 
 // ---------- Chrome（CDP） ----------
 async function launch(chrome, prof) {
-  const proc = spawn(chrome, ['--headless=new', '--disable-gpu', `--remote-debugging-port=${DEBUG_PORT}`, `--user-data-dir=${prof}`,
+  const proc = spawn(chrome, ['--headless=new', '--disable-gpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', `--remote-debugging-port=${DEBUG_PORT}`, `--user-data-dir=${prof}`,
     '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
   let target;
   for (let i = 0; i < 80 && !target; i++) {
@@ -129,7 +132,41 @@ const NO_HSCROLL = `document.documentElement.scrollWidth<=innerWidth+1`;
 const results = [];
 function check(page, name, ok, detail = '') { results.push({ page, name, ok: !!ok, detail }); }
 
+// 首屏 2.5D 形象（卡 20261210-003）：这个浏览器能不能开 WebGL2（试完马上释放，不占上下文名额）、画没画出来、图片藏没藏、画布框和图片框的比
+const AVATAR = `(()=>{const b=document.querySelector('.h3-bust'),i=b.querySelector('.h3-bust__img'),c=b.querySelector('canvas.h3-bust__gl');
+  let gl2=false;try{const x=document.createElement('canvas').getContext('webgl2');gl2=!!x;x&&x.getExtension('WEBGL_lose_context')?.loseContext()}catch(_){}
+  const ib=i.getBoundingClientRect(),cb=c&&c.getBoundingClientRect(),cs=c&&getComputedStyle(c);
+  return{gl2,isGl:b.classList.contains('is-gl'),canvas:!!c,frames:window.__avatarFrames||0,img:getComputedStyle(i).visibility,
+    ratio:cb?[+(cb.width/ib.width).toFixed(3),+(cb.height/ib.height).toFixed(3)]:null,
+    offset:cb?[Math.round(ib.left-cb.left-ib.width*.06),Math.round(ib.top-cb.top-ib.height*.06)]:null,
+    touch:cs?[cs.pointerEvents,cs.touchAction]:null}})()`;
+const FRAMES = 'window.__avatarFrames||0';
+
+async function avatarChecks(p, label, s) {
+  const av = await p.ev(AVATAR);
+  if (!av.gl2) { check(label, '首屏形象：这个浏览器开不了 WebGL2，是静态图', !av.isGl && av.img === 'visible', JSON.stringify(av)); return av; }
+  check(label, '首屏形象：WebGL 画出来了，图片藏起来（占位不变）', av.isGl && av.canvas && av.frames > 0 && av.img === 'hidden', JSON.stringify(av));
+  check(label, '首屏形象：画布比图片框大 12%、四边各多 6%', av.ratio[0] === 1.12 && av.ratio[1] === 1.12 && av.offset.every(d => Math.abs(d) <= 1), JSON.stringify(av));
+  check(label, s.mobile ? '首屏形象：手机上画布接手指，竖着滑照常滚（pan-y）' : '首屏形象：电脑上画布不挡鼠标',
+    s.mobile ? av.touch[0] === 'auto' && av.touch[1] === 'pan-y' : av.touch[0] === 'none', JSON.stringify(av.touch));
+  await sleep(400);
+  const f = await p.ev(FRAMES);
+  check(label, '首屏形象：首屏在视口里一直在画', f > av.frames, `${av.frames} → ${f}`);
+  if (!s.mobile) {
+    // 鼠标移到半身像上：磁吸只平移，倾斜交给 3D（transform 里两个 rotate 都是 0）
+    const c = await p.ev(`(()=>{const r=document.querySelector('.h3-bust').getBoundingClientRect();return[Math.round(r.left+r.width*.7),Math.round(r.top+r.height*.4)]})()`);
+    await p.cmd('Input.dispatchMouseEvent', { type: 'mouseMoved', x: c[0], y: c[1] });
+    await sleep(300);
+    const tf = await p.ev(`document.querySelector('.h3-bust__body').style.transform`);
+    const rot = [...tf.matchAll(/rotate[XY]\((-?[\d.]+)deg\)/g)].map(m => +m[1]);
+    check(label, '首屏形象：鼠标靠近时磁吸只平移、不再平面倾斜', /translate3d\(-?[1-9]/.test(tf) && rot.length === 2 && rot.every(r => r === 0), tf);
+    await p.cmd('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 });
+  }
+  return av;
+}
+
 async function homeChecks(p, label, s) {
+  const av = await avatarChecks(p, label, s);
   // 作品叠卡
   const stackTop = await p.ev(`document.querySelector('[data-stack]').getBoundingClientRect().top+scrollY`);
   await p.wheelTo(stackTop - 40);
@@ -198,6 +235,14 @@ async function homeChecks(p, label, s) {
     dark.length === 4 && dark.every(g => g.bg === GIANT_BG) && white.length === 1 && white[0].bg === 'linear-gradient(rgb(12, 12, 12) 0%, rgb(100, 105, 115) 100%)', JSON.stringify(taste.giants));
   check(label, '图带：左右各 5% 渐隐（口味第 8 件）', taste.mask === 'linear-gradient(90deg, rgba(0, 0, 0, 0), rgb(0, 0, 0) 5%, rgb(0, 0, 0) 95%, rgba(0, 0, 0, 0))', taste.mask);
   check(label, '没有横向滚动条', await p.ev(NO_HSCROLL));
+  if (av.gl2) {
+    // 这时已经滚到首屏下面很远：形象不再画；滚回顶上接着画
+    const a = await p.ev(FRAMES); await sleep(400); const b = await p.ev(FRAMES);
+    check(label, '首屏形象：滚走以后不再画', a === b, `${a} → ${b}`);
+    await p.wheelTo(0);
+    const c = await p.ev(FRAMES); await sleep(400); const d = await p.ev(FRAMES);
+    check(label, '首屏形象：滚回首屏接着画', d > c && c >= b, `${b} → ${c} → ${d}`);
+  }
 }
 // 深色底巨字的渐变（口味第 4 件：上亮下暗；首页和案例页页头共用 styles.css 第 21 节同一条）
 const GIANT_BG = 'linear-gradient(rgb(232, 239, 245) 0%, rgb(152, 166, 179) 65%, rgb(92, 100, 110) 100%)';
@@ -349,6 +394,10 @@ async function reducedChecks(p, label, isHome) {
     return out})()`);
   check(label, '减少动态效果：不滚动也全部看得见', r.n > 0 && r.nHidden === 0, JSON.stringify(r));
   if (isHome) check(label, '减少动态效果：不叠卡、字全亮、图带不动', !r.stack && !r.dim && !r.moved, JSON.stringify(r));
+  if (isHome) {
+    const av = await p.ev(AVATAR); await sleep(400); const f = await p.ev(FRAMES);
+    check(label, '减少动态效果：首屏形象只画一张，不动', av.gl2 ? av.isGl && av.frames >= 1 && f === av.frames : !av.isGl && av.img === 'visible', `${JSON.stringify(av)} → ${f}`);
+  }
   // 滚到底再看一次（滚动不应把东西藏起来）
   await p.wheelTo(1e7);
   const again = await p.ev(`(()=>{${VISIBLE_FN}return [...document.querySelectorAll(${JSON.stringify(isHome ? '.h3-in, .h3-corner' : '.case-paper, .case-next, .contact')})].filter(e=>!vis(e)&&getComputedStyle(e).display!=='none').length})()`);
@@ -396,6 +445,18 @@ try {
       check(label, '控制台 0 条报错', errs.length === 0, errs.map(l => l.t).join(' | ').slice(0, 600));
     }
     await p.reduce(false);
+    // 开不了 WebGL（老浏览器、关了显卡加速）：首页退回静态图，0 条报错（卡 20261210-003）
+    const noGl = await p.cmd('Page.addScriptToEvaluateOnNewDocument', { source:
+      `HTMLCanvasElement.prototype.getContext=new Proxy(HTMLCanvasElement.prototype.getContext,{apply(f,t,a){return /webgl/i.test(a[0])?null:Reflect.apply(f,t,a)}})` });
+    for (const pg of pages.filter(x => x.home)) {
+      const label = `${pg.url} @${s.name} 没有 WebGL`;
+      await p.go(base + pg.url);
+      const av = await p.ev(AVATAR);
+      check(label, '首屏形象：退回静态图、看得见，不留空画布', !av.gl2 && !av.isGl && !av.canvas && av.img === 'visible', JSON.stringify(av));
+      const errs = p.logs.filter(l => l.err);
+      check(label, '控制台 0 条报错', errs.length === 0, errs.map(l => l.t).join(' | ').slice(0, 600));
+    }
+    await p.cmd('Page.removeScriptToEvaluateOnNewDocument', { identifier: noGl.result.identifier });
   }
 } catch (e) {
   results.push({ page: '（运行）', name: '脚本跑完', ok: false, detail: e.stack || String(e) });

@@ -70,6 +70,17 @@ class Case3D(unittest.TestCase):
         for k, p in PAGES.items():
             self.assertIn('<meta name="theme-color" content="#0C0C0C">', p.read_text(encoding='utf-8'), k)
 
+    def test_back_link_above_giant(self):
+        """口味卡第 2 件（2026-12-09）：「← 全部作品」在源码里排在巨字前面、直接挂在页头的 .wrap 下（不在 header、tab 条里）；
+        SMT 的 tab 条仍在巨字后面。"""
+        for (lang, s), p in PAGES.items():
+            h = p.read_text(encoding='utf-8')
+            m = re.search(r'<div class="case-top( case-top--tabs)?"><div class="wrap">\n<a class="back" href="[^"]+">[^<]+</a>\n<p class="h3-giant case-giant"', h)
+            self.assertIsNotNone(m, (lang, s))
+            self.assertEqual(h.count('class="back"'), 1, (lang, s))
+            if s == 'smt':
+                self.assertLess(h.index('case-giant'), h.index('case-tabs__list'), (lang, s))
+
     def test_paper_and_next_wrappers(self):
         for (lang, s), p in PAGES.items():
             h = p.read_text(encoding='utf-8')

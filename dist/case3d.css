@@ -80,7 +80,8 @@
    封顶 4.5rem（72px）：2026-12-09 口味卡第 1 件从 6rem（96px）降下来，压过下面 56px 的大标题太多；算法不变，768 以下本来就不到 72，不受影响 */
 .case3d .case-top .case-giant{--k:9.4;font-size:min(4.5rem,calc(100cqw / var(--k)));margin:0 0 8px;-webkit-user-select:none;user-select:none}   /* 装饰，拖选正文时不跟着被复制（B5） */
 .case3d .case-top .case-head{padding:0 0 var(--s-6)}
-.case3d .case-top :is(.case-head,.case-tabs) .back{margin-bottom:20px}
+/* 「← 全部作品」在巨字上面（2026-12-09 口味卡第 2 件，build.py 里换了 HTML 先后）：直接挂在页头的 .wrap 下面，下面留 20px（同原来返回链接到下一行的距离） */
+.case3d .case-top>.wrap>.back{display:inline-flex;margin-bottom:20px}
 .case3d .case-tab>.case-top .case-head{padding-top:var(--s-4)}          /* 原来 .case-tab>.case-head 上边距 32px（多套了一层 .case-top 后选不中了）；收到 16px 换巨字的高度，封面下移才不超 60px */
 .case3d .case-top .back{color:var(--h3-dim)}
 .case3d .case-top .back:hover{color:#fff}

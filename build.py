@@ -950,11 +950,13 @@ def case_page(slug, lang):
         # 'tabs'（2026-11-18，卡 030，只有 smt 用）：页面顶部一排 tab，返回链接挪到 tab 上面；第一个 tab 是案例本身（上面这些键），
         # 后面的 tab 各有自己的开头和章节。没开 JS 时 tab 是跳到各块的链接，几块从上往下排着都能读；site.js 把它变成真正的 tab。
         links = ''.join(f'<a class="case-tabs__tab" id="tab-{tb["id"]}" href="#{tb["id"]}" data-tab="{tb["id"]}">{T(tb["name"], lang)}</a>' for tb in tabs)
+        # 2026-12-09（口味卡第 2 件）：「← 全部作品」挪到巨字上面（原来在 tab 条里、tab 上面）；两个 tab 名留在巨字下面。
+        # 键盘 Tab 和读屏都按源码先后走，所以真的把 HTML 换了先后，不靠样式挪
         h += f'''<main id="main" class="wrap{" zoom-below" if slug in ZOOM_BELOW else ""}">
 <div class="case-top case-top--tabs"><div class="wrap">
+{back}
 {top}
 <div class="case-tabs" data-component="Case tabs">
- {back}
  <div class="case-tabs__list" data-tablist>{links}</div>
 </div>
 </div></div>
@@ -962,11 +964,12 @@ def case_page(slug, lang):
 <div class="case-top"><div class="wrap">
 <header class="case-head">'''
     else:
+        # 2026-12-09（口味卡第 2 件）：「← 全部作品」挪到巨字上面（原来在 header 里、巨字下面）
         h += f'''<main id="main" class="wrap{" zoom-below" if slug in ZOOM_BELOW else ""}">
 <div class="case-top"><div class="wrap">
+{back}
 {top}
-<header class="case-head">
- {back}'''
+<header class="case-head">'''
     h += f'''
  <p class="label path" style="--project:var(--p-{p['project']})"><span>{p['name']}</span><span>{p['year']}</span><span>{T(p['type'], lang)}</span></p>
  <h1>{title}</h1>

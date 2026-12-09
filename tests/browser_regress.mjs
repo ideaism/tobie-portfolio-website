@@ -200,6 +200,13 @@ async function tasteChecks(p, label, s) {
   // 第 1 处：巨字封顶 72px（原来 96）；手机上跟着栏宽走、远小于 72
   const g = await p.ev(`parseFloat(getComputedStyle(document.querySelector('.case-giant')).fontSize)`);
   check(label, '口味 1：巨字封顶 72px', s.w >= 768 ? g === 72 : g > 30 && g < 45, 'font-size=' + g);
+  // 第 2 处：「← 全部作品」在巨字上面，下面留 20px；源码先后也是它在前（键盘 Tab、读屏跟着画面走）；SMT 的两个 tab 名留在巨字下面
+  const b2 = await p.ev(`(()=>{const top=document.querySelector('main .case-top'),b=top.querySelector('.back'),g=top.querySelector('.case-giant');
+    const bb=b.getBoundingClientRect(),gb=g.getBoundingClientRect();const tl=top.querySelector('.case-tabs__list');
+    const foc=[...document.querySelectorAll('main a[href],main button,main [tabindex]')].find(e=>e.tabIndex>=0&&e.offsetParent!==null);
+    return {gap:Math.round(gb.top-bb.bottom),above:bb.bottom<=gb.top,srcFirst:!!(b.compareDocumentPosition(g)&Node.DOCUMENT_POSITION_FOLLOWING),
+      firstFocus:foc===b,outsideHead:!b.closest('.case-head,.case-tabs'),tabsBelow:tl?tl.getBoundingClientRect().top>=gb.bottom:null}})()`);
+  check(label, '口味 2：返回链接在巨字上面、下面留 20px、源码和 Tab 顺序在巨字前', b2.above && b2.gap === 20 && b2.srcFirst && b2.firstFocus && b2.outsideHead && b2.tabsBelow !== false, JSON.stringify(b2));
 }
 
 // 顶栏压在浅色纸上变白玻璃胶囊（2026-12-09，卡 20261209-003；case3d.js 加 .is-pill）：页面顶部是深色、滚到纸中间是胶囊、滚过纸底又是深色

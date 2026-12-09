@@ -32,6 +32,41 @@
   .case3d .topbar .nav.is-open a{border-bottom-color:var(--h3-line)}
 }
 
+/* ---------- 顶栏压在浅色纸上：白玻璃胶囊（2026-12-09，卡 20261209-003 选「白玻璃 · 松开并加宽」，小样代号 G3w3） ----------
+   case3d.js 在「显示着的那张纸把顶栏那一条整个垫住」时给 .topbar 加 .is-pill：这时顶栏退成纸色渐隐的一条（两侧点得穿），
+   里面的 .topbar__inner 收成一颗悬浮的白玻璃胶囊。在深色页头、「下一个项目」、页脚上面没有 .is-pill，顶栏就是上面第 1 条的深色样子；
+   脚本没加载时也是。.is-ready 是脚本在页面 load 完以后才加的：刚打开、刷新时直接到位，之后滚动才走变形过渡。打印时顶栏不印（styles.css 第 20 节）。 */
+.case3d .topbar{height:69px;display:flex;align-items:center}   /* 原来就是 68 + 1px 底线；改成弹性盒只为胶囊变矮时上下居中，没变胶囊时位置不变 */
+@media (prefers-reduced-motion:no-preference){
+  .case3d .topbar.is-ready .topbar__inner{transition:width .24s var(--h3-ease),height .24s var(--h3-ease),padding .24s var(--h3-ease),border-radius .24s var(--h3-ease),background-color .24s var(--h3-ease),box-shadow .24s var(--h3-ease)}
+}
+.case3d .topbar.is-pill{background:linear-gradient(to bottom,rgba(236,240,237,.96) 0%,rgba(236,240,237,.96) 58px,rgba(236,240,237,0) 100%);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom-color:transparent;pointer-events:none}
+.case3d .topbar.is-pill .topbar__inner{pointer-events:auto;height:48px;width:min(820px,100% - 24px);padding:0 8px 0 18px;border-radius:999px;color:var(--ink);
+  background:rgba(255,255,255,.82);backdrop-filter:saturate(1.2) blur(12px);-webkit-backdrop-filter:saturate(1.2) blur(12px);box-shadow:inset 0 0 0 1px var(--rule),0 10px 26px -14px rgba(14,42,39,.35)}
+.case3d .topbar.is-pill .brand{font-size:1.125rem;color:var(--ink)}
+.case3d .topbar.is-pill .brand__dot{box-shadow:0 0 0 2px #fff,0 0 0 3px var(--ink)}
+.case3d .topbar.is-pill .brand__sub{color:var(--ink-2)}
+.case3d .topbar.is-pill .nav a{padding:6px 11px;color:var(--ink)}
+.case3d .topbar.is-pill .nav a:hover{background:rgba(14,42,39,.06)}
+.case3d .topbar.is-pill .nav a[aria-current="page"]{background:rgba(14,42,39,.08);box-shadow:inset 0 0 0 1px var(--rule)}
+.case3d .topbar.is-pill .nav .nav__lang{box-shadow:inset 0 0 0 1px var(--rule-strong)}
+.case3d .topbar.is-pill .menu-btn{height:34px;padding:0 12px;color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule-strong)}
+.case3d .topbar.is-pill :focus-visible{outline-color:var(--ink);box-shadow:0 0 0 6px rgba(247,119,95,.55)}
+@media (max-width:860px){
+  .case3d .topbar.is-pill .nav.is-open{pointer-events:auto;left:12px;right:12px;top:66px;border:1px solid var(--rule);border-radius:20px;background:rgba(255,255,255,.97);color:var(--ink);box-shadow:0 20px 40px -18px rgba(14,42,39,.35)}
+  .case3d .topbar.is-pill .nav.is-open a{border-bottom-color:var(--rule)}
+}
+/* 「松开并加宽」只在电脑宽度：胶囊 820 → 900px；导航字之间 18px；当前页的灰块变矮（30px）、去掉描边；语言按钮变小，和导航隔开 34px，离胶囊右边 14px */
+@media (min-width:861px){
+  .case3d .topbar.is-pill .topbar__inner{width:min(900px,100% - 24px);padding:0 14px 0 22px}
+  .case3d .topbar.is-pill .nav{gap:18px}
+  .case3d .topbar.is-pill .nav a{padding:4px 12px;line-height:22px}
+  .case3d .topbar.is-pill .nav a[aria-current="page"]{background:rgba(14,42,39,.07);box-shadow:none}
+  .case3d .topbar.is-pill .nav .nav__lang{display:grid;place-items:center;min-width:30px;height:30px;padding:0 8px;margin-left:16px;font-size:.75rem;line-height:1}
+}
+/* 当前页去掉描边以后，键盘焦点的那圈珊瑚光照样要有（这一条要比上面去描边的那条特指度高） */
+.case3d .topbar.is-pill .nav a[aria-current="page"]:focus-visible{box-shadow:0 0 0 6px rgba(247,119,95,.55)}
+
 /* ---------- 第 2、3 条：页头是通到两边的深色块，顶上一行渐变巨字 ---------- */
 .case3d .case-top{color:var(--h3-fg)}
 .case3d .case-top>.wrap{container-type:inline-size}

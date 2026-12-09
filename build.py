@@ -932,7 +932,9 @@ def case_page(slug, lang):
     # 2026-12-08（预览分支 preview/3d-subpages，做法单 worktrees/portfolio-3d-subpages-brief/做法单-子页面.md）：
     # 案例页的「壳」接上首页的 3D 首屏：深色顶栏、深色页头（上面一行渐变巨字）、正文装进一张圆角浅色纸、深色「下一个项目」和页脚。
     # 样式在 dist/case3d.css，全部挂在 body.case3d 下面；纸里面的东西原样不动。main 仍带 .wrap（test_zoom_below 认这串），case3d.css 把它放宽成整屏，宽度交给里面的 .wrap。
-    extra = f'<link rel="stylesheet" href="/case3d.css?v={VERSION}">\n'
+    # 2026-12-09（卡 20261209-003 选「白玻璃 · 松开并加宽」）：脚本 dist/case3d.js 也只在案例页引入，顶栏压在浅色纸上时变成白玻璃胶囊（样式在 case3d.css 末尾）。
+    extra = (f'<link rel="stylesheet" href="/case3d.css?v={VERSION}">\n'
+             f'<script src="/case3d.js?v={VERSION}" defer></script>\n')
     h = head(f"{p['name']} — {title} — Tobie", c['deck'][i], lang, path, theme='#0C0C0C', extra=extra, body_cls='case3d') + topbar(lang, path, 'work')
     top = giant(CASE_GIANT[slug], 'case-giant')
     facts = ''.join(f'<div><dt>{f[i]}</dt><dd>{f[i + 2]}</dd></div>' for f in c['facts'])

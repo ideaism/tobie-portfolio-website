@@ -2,7 +2,8 @@
 //   node tests/browser_regress.mjs            （在 portfolio-web/ 下）
 // 查什么：
 //   1. 每一页 0 条控制台报错（脚本异常、console.error、浏览器 Log 里的 error；warn 只列出来不算失败）；
-//   2. 首页往下滚以后：作品叠卡、图带、关于都出来了（1440×900 上还要真的叠起来：.can-stack + sticky）；
+//   2. 首页往下滚以后：作品叠卡、图带、关于、课程与实验的巨字都出来了（1440×900 上还要真的叠起来：.can-stack + sticky）；
+//      口味第 3、4、6、8 件（2026-12-09）的样子：卡片淡边、巨字上亮下暗（白底 HOW I WORK 不变）、EXPLORATIONS 在栏里、图带两头渐隐；
 //   3. 案例页的壳：顶栏吸顶、浅色纸有圆角（1440 是 60px，390 是 28px）、巨字不出栏、整页没有横向滚动条；
 //      顶栏胶囊（卡 20261209-003）：页面顶部不是胶囊，滚到纸中间是胶囊（1440 宽 900、390 宽 366），滚过纸底又不是；
 //   4. 开「减少动态效果」：首页和案例页不滚也全部看得见（没有停在透明的东西），也不叠卡、字全亮。
@@ -173,8 +174,30 @@ async function homeChecks(p, label, s) {
   await p.wheelTo(charsTop - s.h * 0.3);
   const lit = await p.ev(`(()=>{const cs=[...document.querySelectorAll('[data-chars] .c')];return cs.length?Math.min(...cs.map(c=>+getComputedStyle(c).opacity)):-1})()`);
   check(label, '关于那段话滚到窗口上部时字全亮', lit >= 0.99, 'min opacity=' + lit);
+  // 课程与实验段头的巨字 EXPLORATIONS（口味第 6 件）：滚到段头，巨字看得见、整词在段头栏里、在 h2 上面、靠左、读屏跳过
+  const exTop = await p.ev(`document.querySelector('.h3-explore').getBoundingClientRect().top+scrollY`);
+  await p.wheelTo(exTop - s.h * 0.2);
+  const ex = await p.ev(`(()=>{${VISIBLE_FN}const h=document.querySelector('.h3-explore .h3-head'),g=h&&h.querySelector('.h3-giant'),t=h&&h.querySelector('h2');
+    if(!g||!t)return {missing:true};const hb=h.getBoundingClientRect(),gb=g.firstElementChild.getBoundingClientRect(),tb=t.getBoundingClientRect();
+    return {in:h.classList.contains('is-in'),vis:vis(g),text:g.textContent,aria:g.getAttribute('aria-hidden'),fs:parseFloat(getComputedStyle(g).fontSize),
+      inCol:gb.left>=hb.left-1&&gb.right<=hb.right+1,above:gb.bottom<=tb.top+1,left:Math.abs(gb.left-tb.left)<=4}})()`);
+  check(label, '课程与实验：巨字 EXPLORATIONS 出来了、整词在栏里、在 h2 上面靠左、读屏跳过（口味第 6 件）',
+    ex.in && ex.vis && ex.text === 'EXPLORATIONS' && ex.aria === 'true' && ex.fs >= 40 && ex.inCol && ex.above && ex.left, JSON.stringify(ex));
+  // 口味第 3、4、8 件（2026-12-09）：算出来的样式
+  const taste = await p.ev(`(()=>{const cs=e=>getComputedStyle(e);const c=document.querySelector('.h3-card'),band=document.querySelector('.h3-band');
+    return {card:[cs(c).borderTopWidth,cs(c).borderTopStyle,cs(c).borderTopColor,cs(c).backgroundColor,cs(c).boxShadow],mask:cs(band).maskImage||cs(band).webkitMaskImage,
+      giants:[...document.querySelectorAll('.h3-giant')].map(e=>({t:e.textContent,how:!!e.closest('.h3-how'),bg:cs(e).backgroundImage}))}})()`);
+  const [bw, bs, bc, bg, sh] = taste.card;
+  check(label, '作品卡：1px 22% 淡边、#111214 底、卡顶上方投影（口味第 3 件）',
+    bw === '1px' && bs === 'solid' && bc === 'rgba(215, 226, 234, 0.22)' && bg === 'rgb(17, 18, 20)' && sh === 'rgba(0, 0, 0, 0.65) 0px -24px 48px 0px', JSON.stringify(taste.card));
+  const dark = taste.giants.filter(g => !g.how), white = taste.giants.filter(g => g.how);
+  check(label, '巨字：深色底上 4 个（首屏、WORK、ABOUT ME、EXPLORATIONS）都是上亮下暗，白底 HOW I WORK 仍是深色渐变（口味第 4 件）',
+    dark.length === 4 && dark.every(g => g.bg === GIANT_BG) && white.length === 1 && white[0].bg === 'linear-gradient(rgb(12, 12, 12) 0%, rgb(100, 105, 115) 100%)', JSON.stringify(taste.giants));
+  check(label, '图带：左右各 5% 渐隐（口味第 8 件）', taste.mask === 'linear-gradient(90deg, rgba(0, 0, 0, 0), rgb(0, 0, 0) 5%, rgb(0, 0, 0) 95%, rgba(0, 0, 0, 0))', taste.mask);
   check(label, '没有横向滚动条', await p.ev(NO_HSCROLL));
 }
+// 深色底巨字的渐变（口味第 4 件：上亮下暗；首页和案例页页头共用 styles.css 第 21 节同一条）
+const GIANT_BG = 'linear-gradient(rgb(232, 239, 245) 0%, rgb(152, 166, 179) 65%, rgb(92, 100, 110) 100%)';
 
 async function caseChecks(p, label, s) {
   const r = await p.ev(`(()=>{const g=document.querySelector('.case-giant');const gb=g.getBoundingClientRect();const w=g.parentElement.getBoundingClientRect();

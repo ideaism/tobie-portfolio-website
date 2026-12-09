@@ -4,10 +4,11 @@
 //   1. 每一页 0 条控制台报错（脚本异常、console.error、浏览器 Log 里的 error；warn 只列出来不算失败）；
 //   2. 首页往下滚以后：作品叠卡、图带、关于都出来了（1440×900 上还要真的叠起来：.can-stack + sticky）；
 //   3. 案例页的壳：顶栏吸顶、浅色纸有圆角（1440 是 60px，390 是 28px）、巨字不出栏、整页没有横向滚动条；
+//      顶栏胶囊（卡 20261209-003）：页面顶部不是胶囊，滚到纸中间是胶囊（1440 宽 900、390 宽 366），滚过纸底又不是；
 //   4. 开「减少动态效果」：首页和案例页不滚也全部看得见（没有停在透明的东西），也不叠卡、字全亮。
 // 只用 Node 自带的东西（node:http、fetch、WebSocket，要 Node ≥ 22）和本机装的 Chrome，不装任何包。
 // 退出码：0 = 全过；1 = 有没过的；2 = 跳过（找不到 Chrome 或 Node 太旧），跳过不算通过。
-// Chrome 位置：先看环境变量 CHROME，再按系统找常见位置（Windows / Mac / Linux）。调试端口 9399。
+// Chrome 位置：先看环境变量 CHROME，再按系统找常见位置（Windows / Mac / Linux）。调试端口 9399（环境变量 CHROME_DEBUG_PORT 可换）。
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -17,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const DIST = join(ROOT, 'dist');
-const DEBUG_PORT = 9399;
+const DEBUG_PORT = Number(process.env.CHROME_DEBUG_PORT) || 9399;   // 9399 被别的东西占着时用环境变量换一个
 const SLUGS = ['agent-matrix', 'playbook', 'smt', 'commons-fridge', 'qingju'];
 const SIZES = [{ name: '1440', w: 1440, h: 900, mobile: false }, { name: '390', w: 390, h: 844, mobile: true }];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -189,6 +190,25 @@ async function caseChecks(p, label, s) {
   const bar = await p.ev(`(()=>{const b=document.querySelector('.topbar').getBoundingClientRect();return {top:Math.round(b.top),h:Math.round(b.height),y:scrollY}})()`);
   check(label, '往下滚 1600px 后顶栏还贴在屏幕顶上', bar.y > 1000 && bar.top === 0 && bar.h > 40, JSON.stringify(bar));
   check(label, '往下滚以后仍没有横向滚动条', await p.ev(NO_HSCROLL));
+  await pillChecks(p, label, s);
+}
+
+// 顶栏压在浅色纸上变白玻璃胶囊（2026-12-09，卡 20261209-003；case3d.js 加 .is-pill）：页面顶部是深色、滚到纸中间是胶囊、滚过纸底又是深色
+const PILL = `(()=>{const b=document.querySelector('.topbar'),i=b.querySelector('.topbar__inner').getBoundingClientRect();
+  return {pill:b.classList.contains('is-pill'),w:Math.round(i.width),h:Math.round(i.height),y:Math.round(scrollY)}})()`;
+const PAPER = `[...document.querySelectorAll('.case-paper')].find(e=>e.offsetParent!==null)`;   // 兴业 SMT 有两张纸，取显示着的那张
+async function pillChecks(p, label, s) {
+  await p.wheelTo(0);
+  const top = await p.ev(PILL);
+  check(label, '胶囊：页面顶部（深色页头上）不是胶囊', !top.pill && top.h === 68, JSON.stringify(top));
+  await p.wheelTo(await p.ev(`(()=>{const r=${PAPER}.getBoundingClientRect();return r.top+scrollY+r.height/2-innerHeight/2})()`));
+  const m = await p.ev(PILL);
+  const want = Math.min(s.w >= 861 ? 900 : 820, s.w - 24);
+  check(label, `胶囊：滚到纸中间是胶囊（宽 ${want}、高 48）`, m.pill && m.w === want && m.h === 48, JSON.stringify(m));
+  check(label, '胶囊：纸中间没有横向滚动条', await p.ev(NO_HSCROLL));
+  await p.wheelTo(await p.ev(`(()=>{const r=${PAPER}.getBoundingClientRect();return r.bottom+scrollY-40})()`));   // 纸底滚到顶栏底边以上
+  const x = await p.ev(PILL);
+  check(label, '胶囊：滚过纸底以后又不是胶囊', !x.pill && x.h === 68, JSON.stringify(x));
 }
 
 async function reducedChecks(p, label, isHome) {

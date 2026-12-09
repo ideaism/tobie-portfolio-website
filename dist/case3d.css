@@ -52,8 +52,9 @@
 .case3d .topbar.is-pill .nav .nav__lang{box-shadow:inset 0 0 0 1px var(--rule-strong)}
 .case3d .topbar.is-pill .menu-btn{height:34px;padding:0 12px;color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule-strong)}
 .case3d .topbar.is-pill :focus-visible{outline-color:var(--ink);box-shadow:0 0 0 6px rgba(247,119,95,.55)}
+/* 手机菜单展开的面板用不透明的白（评审：小样里是 97% 白，后面纸上的字和按钮隐约透出来） */
 @media (max-width:860px){
-  .case3d .topbar.is-pill .nav.is-open{pointer-events:auto;left:12px;right:12px;top:66px;border:1px solid var(--rule);border-radius:20px;background:rgba(255,255,255,.97);color:var(--ink);box-shadow:0 20px 40px -18px rgba(14,42,39,.35)}
+  .case3d .topbar.is-pill .nav.is-open{pointer-events:auto;left:12px;right:12px;top:66px;border:1px solid var(--rule);border-radius:20px;background:#fff;color:var(--ink);box-shadow:0 20px 40px -18px rgba(14,42,39,.35)}
   .case3d .topbar.is-pill .nav.is-open a{border-bottom-color:var(--rule)}
 }
 /* 「松开并加宽」只在电脑宽度：胶囊 820 → 900px；导航字之间 18px；当前页的灰块变矮（30px）、去掉描边；语言按钮变小，和导航隔开 34px，离胶囊右边 14px */

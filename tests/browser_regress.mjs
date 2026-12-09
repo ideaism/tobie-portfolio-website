@@ -207,6 +207,12 @@ async function tasteChecks(p, label, s) {
     return {gap:Math.round(gb.top-bb.bottom),above:bb.bottom<=gb.top,srcFirst:!!(b.compareDocumentPosition(g)&Node.DOCUMENT_POSITION_FOLLOWING),
       firstFocus:foc===b,outsideHead:!b.closest('.case-head,.case-tabs'),tabsBelow:tl?tl.getBoundingClientRect().top>=gb.bottom:null}})()`);
   check(label, '口味 2：返回链接在巨字上面、下面留 20px、源码和 Tab 顺序在巨字前', b2.above && b2.gap === 20 && b2.srcFirst && b2.firstFocus && b2.outsideHead && b2.tabsBelow !== false, JSON.stringify(b2));
+  // 第 3 处：「下一个项目」缩小一档：上 48 / 下 clamp(56,4.5vw,64)；项目名上限 52px、一行；箭头圆钮上限 68px
+  const n3 = await p.ev(`(()=>{const n=document.querySelector('.case-next'),nm=n.querySelector('.next__name'),a=n.querySelector('.next__arrow'),cs=getComputedStyle(n);
+    return {pt:parseFloat(cs.paddingTop),pb:parseFloat(cs.paddingBottom),name:parseFloat(getComputedStyle(nm).fontSize),lines:Math.round(nm.getBoundingClientRect().height/parseFloat(getComputedStyle(nm).lineHeight)),
+      arrow:Math.round(a.getBoundingClientRect().width)}})()`);
+  const w3 = s.w >= 1440 ? { pb: 64, name: [50, 52], arrow: 65 } : { pb: 56, name: [28, 28], arrow: 48 };
+  check(label, '口味 3：下一个项目缩小（留白、项目名、箭头）', n3.pt === 48 && n3.pb === w3.pb && n3.name >= w3.name[0] && n3.name <= w3.name[1] && n3.lines === 1 && n3.arrow === w3.arrow, JSON.stringify(n3));
 }
 
 // 顶栏压在浅色纸上变白玻璃胶囊（2026-12-09，卡 20261209-003；case3d.js 加 .is-pill）：页面顶部是深色、滚到纸中间是胶囊、滚过纸底又是深色

@@ -178,6 +178,13 @@ class Case3DScope(unittest.TestCase):
         self.assertIn('.case3d .case-top .case-giant{--k:9.4;font-size:min(4.5rem,calc(100cqw / var(--k)))', css)
         self.assertNotIn('min(6rem', css)
 
+    def test_next_project_smaller(self):
+        """口味卡第 3 件（2026-12-09）：「下一个项目」的留白、项目名、箭头圆钮都缩小一档。"""
+        css = (DIST / 'case3d.css').read_text(encoding='utf-8')
+        self.assertIn('.case3d .case-next{padding:48px 0 clamp(56px,4.5vw,64px);', css)
+        self.assertIn('font-size:clamp(1.75rem,1rem + 2.4vw,3.25rem)', css)
+        self.assertIn('width:clamp(48px,4.5vw,68px);height:clamp(48px,4.5vw,68px);font-size:clamp(18px,1.8vw,26px)', css)
+
     def test_checker_catches_the_old_leak(self):
         with self.assertRaises(AssertionError):
             self.check(css_selectors('.case3d .case-brief dt,.case3d .case-spec dt{color:red}'))

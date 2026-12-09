@@ -114,11 +114,13 @@ html:not(.js) .case3d .case-tab+.case-tab{border-top-color:var(--h3-line)}   /* 
 .case3d .case-paper .case-hero__actions .btn:not(.btn--ghost){min-height:48px}
 
 /* ---------- 第 5 条：「下一个项目」在深色区 ---------- */
-.case3d .case-next{padding:clamp(48px,6vw,88px) 0 clamp(56px,7vw,104px);color:var(--h3-fg)}
+/* 2026-12-09 口味卡第 3 件：整块缩小一档，和下面页脚的大标题拉开主次。上留白 48；下留白 clamp(56px,4.5vw,64px)（电脑 64，手机保持原来的 56）；
+   项目名上限 72 → 52px；箭头圆钮上限 88 → 68px，箭头字号跟着缩 */
+.case3d .case-next{padding:48px 0 clamp(56px,4.5vw,64px);color:var(--h3-fg)}
 .case3d .case-next .next{border-top:0;margin:0;padding:0;gap:24px}
 .case3d .case-next .next .label{color:var(--h3-dim)}
-.case3d .case-next .next__name{color:#fff;font-size:clamp(2rem,1.2rem + 3.2vw,4.5rem);letter-spacing:-.02em;margin-top:12px;transition:color var(--t-fast)}
-.case3d .case-next .next__arrow{flex:none;width:clamp(56px,6vw,88px);height:clamp(56px,6vw,88px);font-size:clamp(22px,2.2vw,32px);font-weight:800;
+.case3d .case-next .next__name{color:#fff;font-size:clamp(1.75rem,1rem + 2.4vw,3.25rem);letter-spacing:-.02em;margin-top:12px;transition:color var(--t-fast)}
+.case3d .case-next .next__arrow{flex:none;width:clamp(48px,4.5vw,68px);height:clamp(48px,4.5vw,68px);font-size:clamp(18px,1.8vw,26px);font-weight:800;
   background:linear-gradient(100deg,#F7775F 0%,#FF9B45 100%);color:#0C0C0C;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);
   transition:filter .2s var(--h3-ease),transform .2s var(--h3-ease)}
 /* B3：悬停时亮一点、往右推 4px（带了 .case-next 后特指度高过 styles.css 的 .next:hover .next__arrow，原来那条青色底和 6px 位移都盖掉了，不用再重复写渐变） */

@@ -22,49 +22,6 @@ if ('IntersectionObserver' in window && reveal.length) {
   reveal.forEach(el => io.observe(el));
 } else reveal.forEach(el => el.classList.add('is-in'));
 
-/* hero: the objects in the portrait and the method steps point at each other.
-   Hover / focus shows a note beside the object and dims the rest; a tap pins it (touch has no hover). */
-const hot = document.querySelector('.portrait .hot');
-if (hot) {
-  const dim = hot.querySelector('.hot__dim'), note = hot.querySelector('.hot__note');
-  const spots = [...hot.querySelectorAll('.hot__spot')], steps = [...document.querySelectorAll('.method__step')];
-  let pinned = null;
-  const show = key => {
-    const mine = spots.filter(s => s.dataset.key === key), step = steps.find(s => s.dataset.key === key);
-    if (!mine.length || (!step && !mine[0].dataset.title)) return;
-    const w = hot.clientWidth;
-    // one round hole in the dim layer per object
-    const holes = mine.map(s => { const r = s.dataset.r * w / 100; return `radial-gradient(circle at ${s.dataset.x}% ${s.dataset.y}%, transparent ${r}px, #000 ${r + 16}px)`; }).join(',');
-    dim.style.maskImage = dim.style.webkitMaskImage = holes;
-    dim.style.maskComposite = 'intersect'; dim.style.webkitMaskComposite = 'source-in';
-    note.querySelector('b').textContent = step ? step.querySelector('b').textContent : mine[0].dataset.title;   // objects that are not a method step carry their own note
-    note.querySelector('span').textContent = step ? step.querySelector('small').textContent : mine[0].dataset.sub;
-    // which side of the object the note sits on, so it never leaves the frame
-    const { x, y, r, side } = mine[0].dataset, X = +x, Y = +y, R = +r;
-    note.style.cssText = '';
-    if (side === 'right') { note.style.left = (X + R + 2) + '%'; note.style.top = (Y - 6) + '%'; }
-    if (side === 'left') { note.style.right = (100 - X + R + 2) + '%'; note.style.top = (Y - 6) + '%'; }
-    if (side === 'below') { note.style.right = (100 - X - R) + '%'; note.style.top = (Y + R + 2) + '%'; }
-    hot.classList.add('is-on');
-    spots.forEach(s => s.classList.toggle('is-active', s.dataset.key === key));
-    steps.forEach(s => s.classList.toggle('is-active', s.dataset.key === key));
-  };
-  const clear = () => {
-    if (pinned) return show(pinned);
-    hot.classList.remove('is-on');
-    spots.forEach(s => s.classList.remove('is-active')); steps.forEach(s => s.classList.remove('is-active'));
-  };
-  [...spots, ...steps].forEach(el => {
-    el.addEventListener('mouseenter', () => show(el.dataset.key));
-    el.addEventListener('mouseleave', clear);
-    el.addEventListener('focus', () => show(el.dataset.key));
-    el.addEventListener('blur', clear);
-    el.addEventListener('click', e => { e.stopPropagation(); pinned = pinned === el.dataset.key ? null : el.dataset.key; pinned ? show(pinned) : clear(); });
-  });
-  document.addEventListener('click', () => { if (pinned) { pinned = null; clear(); } });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && pinned) { pinned = null; clear(); } });
-}
-
 /* case tabs (2026-11-18, only smt for now): one case page holding two projects.
    The page is built as jump links over stacked panels (readable without JS); this turns them into tabs.
    A hash opens its tab: #daton opens that panel, and a hash inside a panel (#section-3, #try) opens the panel holding it. */

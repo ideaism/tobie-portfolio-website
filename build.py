@@ -281,16 +281,8 @@ def has_try(slug):
     """这个案例有没有可以亲手试的演示（页面里有没有 #try 这个锚点）。没有的案例不出「试原型」的按钮。"""
     return any('id="try"' in section_demo(slug, n + 1, 'zh') for n in range(len(CASES[slug]['sections'])))
 
-# 自画像上的五个物件，顺序和 METHOD 一致：(x%, y%, 半径%, 说明纸条贴在物件的哪一侧)
-# 2026-11-15 本人要求：去掉图上的数字圆点。平时只有很小的呼吸点，碰到或点到物件才压暗其余部分并贴出说明。
-PORTRAIT_SPOTS = [
-    (12.2, 63.5, 9, 'right'), (88.2, 44.5, 6.5, 'left'), (70.2, 10.5, 8, 'below'), (74.5, 32.5, 9, 'left'), (11.5, 29.0, 10, 'right')]
-# 肩上的两个小人是 MBTI（卡 20261115-053，本人答：INTP 和 ENTP，偏 INTP 一点）。
-# 它们不对应「我怎么工作」的步骤，只在图上能碰：(key, x%, y%, 半径%, 纸条贴哪一侧, 四个字母, 小字)
-PORTRAIT_MBTI = [
-    ('mbti-intp', 28.5, 55.0, 12.5, 'right', 'INTP', ['MBTI · 更偏这一型', 'MBTI · I lean this way']),
-    ('mbti-entp', 78.0, 56.5, 12.0, 'left', 'ENTP', ['MBTI · 有时是这一型', 'MBTI · sometimes this one']),
-]
+# 「我怎么工作」五步：首页 3D 版的五行列表（h3-steps），每行右边一个 3D 小物件（METHOD_PROPS）。
+# 原首页自画像上能碰的五个物件和两个 MBTI 小人（PORTRAIT_SPOTS / PORTRAIT_MBTI）2026-12-09 随旧头像交互一起删了，见 docs/design-system.md「首页 3D 首屏」。
 METHOD = [
     (['看清情境', 'Read the context'], ['指南针 · 研究', 'compass · research']),
     (['问清卡在哪', 'Ask why it hurts'], ['问号 · 问题定义', 'question mark · framing']),

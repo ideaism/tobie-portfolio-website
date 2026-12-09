@@ -750,3 +750,11 @@ PlayBook
 
 - Commons Fridge 事实卡「我的职责」加「独立完成」：本人 2026-12-05 在审核卡 20261205-004 上确认。
 - 兴业 SMT 简介新增「按业务划分的这套组件用于跨项目复用和日夜两套主题」：依据 `04-shared/SMT-交接单-存档-2026-11-17.md:314`（本人 2026-09 确认的「组件被用于跨项目复用与日夜主题适配」）。
+
+## 2026-12-09：首页 3D 首屏的生成图（半身像、五个小物件）
+
+- 图：首页首屏的 3D 半身像 `tobie/bust`，「我怎么工作」五行和「关于」四角用的五个小物件 `home3d/prop-compass`、`prop-question`、`prop-bulb`、`prop-pen`、`prop-sparkle`。都是 AI 生成的，2026-12-08 做首页「3D 首屏」试做稿时出的（预览分支 preview/3d-hero，卡 2026-12-09 通过）。
+- 怎么生成：用 Codex 出图（透明底），参考图是 ai头像系列那张插画自画像（`sources/tobie-avatar.png`，见文件开头 Personal identity；这是照提示词里「参考插画里的年轻人，周围有小人、图标和物件」推断的，出图时传的是哪个文件：未核实）：半身像照着他本人的样子出 3D 卡通版，五个小物件是自画像周围那几样东西（指南针、问号、灯泡、笔、闪光）的 3D 版。提示词在 `worktrees/portfolio-3d-hero-assets/prompts/`（半身像出了 a、b、c 三版，最后用的是哪一版：未核实），每次出图的记录和 Codex 原图位置在同文件夹 `raw/run-*.txt`；`cut/finish.py` 只清透明边的噪点和溢色、裁边，不抠图、不改画面，半身像另用 `cut/add_rim.py` 加了一道轮廓光。
+- 原图：成品 PNG 在 `sources/home3d/`（不进 git），另存一份在 `04-shared/网站原图/home3d/`（2026-12-09 拷入，六个文件和 `portfolio-3d-hero-assets/final/` 的 SHA-256 一致）。网页版由 `tools/prepare_assets.py` 导出（半身像 1040 宽，小物件 420 宽，WebP 82）。
+- 页面上怎么标：用站里已有的来源标签「生成插画 / AI illustration」（`figures.py` 的 `cover-gen`），半身像右下、「我怎么工作」列表下、「关于」右下各一个。只当装饰和自我介绍的形象，不当项目成果。规则见 `docs/design-system.md` 5.3 和 4.1。
+- 同一天删掉了首页旧头像交互（自画像上的五个热点、两个 MBTI 小人、步骤条）的代码，旧头像图 `tobie/avatar` 留着当半身像导不出来时的占位。

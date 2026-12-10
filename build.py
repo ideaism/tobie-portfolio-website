@@ -39,7 +39,7 @@ def _site_email():
     return v
 
 EMAIL = _site_email()
-VERSION = '20261210p'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
+VERSION = '20261210r'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
 SITE = 'https://www.tobiefeng.com'       # 线上地址，必须带 www；canonical、分享卡片、站点地图都用它
 
 def t(zh, en, lang): return zh if lang == 'zh' else en
@@ -549,11 +549,19 @@ BRIEF_LABELS = [['问题', 'Problem'], ['我的关键决定', 'Key decisions'], 
 DECISION_LABELS = [['问题', 'Problem'], ['考虑过的方案', 'Alternative considered'], ['为什么没选', 'Why not'], ['结果', 'Outcome']]
 
 # 2026-12-10 第二轮（Agent Matrix 项目汇报厚度，预览分支 preview/am-regroup，做法单 side-session-notes/.../10-第二轮做法单.md 第 3 节）：
-# 每版正文下面三样：版本概览（四格，沿用 .case-spec）、决策记录（一行一条折叠，点开五行细线表，沿用 .case-brief）、迭代日志（一行折叠里一张三列表）。
-# 字段名、标签都在这里，cases.py 里只写内容。没有这几个键的章节一个字都不变
-OVERVIEW_LABELS = [['场景', 'Context'], ['核心问题', 'Core problem'], ['这一版的判断', 'The call in this version'], ['怎么看结果', 'How results were read']]
-RECORD_FIELDS = {'signal': ['问题信号', 'Signal'], 'options': ['方案对比', 'Options'], 'call': ['我的决定', 'My call'],
-                 'rollout': ['上线和验证', 'Rollout & check'], 'open': ['遗留', 'Open issues']}
+# 每版正文下面：版本概览（四格，沿用 .case-spec）。决策记录、迭代日志第二轮是折叠，第三轮换成下面的 decisions_html。
+# 没有这几个键的章节一个字都不变
+# 第三轮文字（14-第三轮做法单-文字.md 第 2 节）：四格改成产品评审的四问
+OVERVIEW_LABELS = [['谁在用、什么场景', 'Who uses it, and where'], ['要解决的问题', 'The problem to solve'], ['我的判断', 'My call'], ['怎么算做成', 'What counts as done']]
+
+# 2026-12-10 第三轮（预览分支 preview/am-regroup，做法单 side-session-notes/.../13-第三轮做法单-交互.md）：
+# 决策记录不再是一条一个折叠，换成一个「左边选、右边看」的部件（decisions_html），迭代日志并进它的最后一项「其他改动 · N 条」。
+# 页面上先是平铺的（每个决定带日期和短标题，一个接一个，迭代日志表排最后）：没开脚本、打印都是这样；
+# site.js [data-decisions] 加上 .is-tabs 才变成左栏选、右栏看（窄屏是吸顶的横滑选择条）。只有一个决定的那一节（04）不出左栏。
+# 字段名、标签都在这里，cases.py 里只写内容。每个决定：date、short、tag、call、signal、quote（一句或几句本人原话）、evidence_note + evidence（「查到的」，最多四个小数字）、
+# options（每项 key、text、then 一句后果、rec、picked）、options_note、stats、result、table、open、next（「引出」：带出了后面哪一步）、roles
+DECISION_FIELDS = {'signal': ['信号', 'Signal'], 'evidence': ['查到的', 'What the data showed'], 'options': ['选项', 'Options'], 'result': ['结果', 'Outcome'],
+                   'open': ['遗留', 'Still open'], 'next': ['引出', 'Led to']}
 RECORD_TAGS = {'reject': ['我打回', 'Rejected'], 'nonrec': ['我选了非推荐项', 'Chose non‑recommended'], 'chose': ['我在选项里定', 'Chose among options'],
                'approved': ['照建议通过', 'Approved as proposed'], 'need': ['我提的需求', 'My request']}
 
@@ -566,42 +574,97 @@ def mini_table(tb, lang, cls=''):
     """细线小表（决策记录里的线上统计、迭代日志、04 的两张表）：tb = {'cols': [[zh, en]…], 'rows': [[[zh, en]…]…], 'note': [zh, en]}。
     ≤520 宽每行竖排，每格前面带列名（styles.css .case-table）"""
     head = ''.join(f'<th scope="col">{T(c, lang)}</th>' for c in tb['cols'])
-    body = ''.join('<tr>' + ''.join(f'<td data-k="{escape(T(c, lang))}">{T(v, lang)}</td>' for c, v in zip(tb['cols'], r)) + '</tr>' for r in tb['rows'])
+    cell = lambda c, v: f'<td data-k="{escape(T(c, lang))}"{"" if T(v, lang) else " class=\"is-empty\""}>{T(v, lang)}</td>'   # 空格（日志的「结果」记录里没有）窄屏不出列名
+    body = ''.join('<tr>' + ''.join(cell(c, v) for c, v in zip(tb['cols'], r)) + '</tr>' for r in tb['rows'])
     note = f'<p class="case-table__note">{T(tb["note"], lang)}</p>' if tb.get('note') else ''
     return f'<div class="case-table{" " + cls if cls else ""}"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>{note}'
 
-def record_html(r, lang, open_=False):
-    """决策记录的一条：一行折叠（fold 同一套 .case-module），合上时 日期 · 标题 · 标签；点开五行细线表 + 末尾分工小字。
-    全部先带 open 出页面，不是默认展开的标 data-closed，紧跟着的一小段脚本把它们合上：没开脚本、打印时（site.js beforeprint）都是全展开"""
-    rows = ''.join(f'<div><dt>{T(RECORD_FIELDS[k], lang)}</dt><dd>{T(v, lang)}</dd></div>' for k, v in r['rows'])
-    extra = mini_table(r['table'], lang, 'case-table--stats') if r.get('table') else ''
-    roles = f'<p class="case-record__roles">{T(r["roles"], lang)}</p>' if r.get('roles') else ''
-    tag = T(RECORD_TAGS[r['tag']], lang)
-    return (f'<details class="case-module case-module--fold case-record" open{"" if open_ else " data-closed"}><summary><span class="case-module__name">'
-            f'<span class="case-record__date">{T(r["date"], lang)}</span><span class="case-record__title">{T(r["title"], lang)}</span>'
-            f'<span class="chip case-record__tag">{tag}</span></span><span class="case-module__mark" aria-hidden="true"></span></summary>'
-            f'<div class="case-module__body"><dl class="case-brief case-decision case-record__rows">{rows}</dl>{extra}{roles}</div></details>')
+def decision_panel(d, lang, pid):
+    """右栏的一个决定：标签 + 结论一句（最大），下面 信号（本人原话单独一行引语）/ 选项（一排小卡：Claude 推荐描边、我选的实底加勾）/
+    结果（最多两个大数字 + 一两句）/ 遗留（浅一档），末尾分工小字。没有的块不出"""
+    L = lambda k: T(DECISION_FIELDS[k], lang)
+    row = lambda k, body, cls='': f'<div class="decision__row{" decision__row--" + cls if cls else ""}"><dt>{L(k)}</dt><dd>{body}</dd></div>'
+    rows = ''
+    sig = f'<p>{T(d["signal"], lang)}</p>' if d.get('signal') else ''
+    qs = d.get('quote') or []
+    for q in (qs if qs and isinstance(qs[0], list) else [qs] if qs else []):
+        sig += f'<blockquote class="decision__quote"><p>{T(q, lang)}</p></blockquote>'
+    if sig:
+        rows += row('signal', sig)
+    if d.get('evidence'):
+        ev = f'<p class="decision__note">{T(d["evidence_note"], lang)}</p>' if d.get('evidence_note') else ''
+        ev += ('<dl class="decision__evidence">' + ''.join(f'<div><dd>{T(e["num"], lang)}</dd><dt>{T(e["label"], lang)}</dt></div>' for e in d['evidence'][:4]) + '</dl>')
+        rows += row('evidence', ev)
+    opts = ''
+    if d.get('options_note'):   # 第三轮：说明在前（多以「：」引出下面的选项）
+        opts += f'<p class="decision__note">{T(d["options_note"], lang)}</p>'
+    if d.get('options'):
+        def opt(o):
+            key = f'<b class="decision__key">{o["key"]}</b>' if o.get('key') else ''
+            rec = o.get('rec')
+            rec = f'<span class="decision__rec">{T(rec, lang) if isinstance(rec, list) else t("Claude 推荐", "Claude recommended", lang)}</span>' if rec else ''
+            mine = f'<span class="decision__mine"><span class="decision__tick" aria-hidden="true"></span>{t("我选的", "My pick", lang)}</span>' if o.get('picked') else ''
+            then = f'<span class="decision__then">{T(o["then"], lang)}</span>' if o.get('then') else ''
+            badges = f'<span class="decision__badges">{rec}{mine}</span>' if rec or mine else ''
+            return (f'<li class="decision__opt{" is-picked" if o.get("picked") else ""}">{key}'
+                    f'<span class="decision__optbody"><span class="decision__opttext">{T(o["text"], lang)}</span>{then}</span>{badges}</li>')
+        opts += '<ul class="decision__opts">' + ''.join(opt(o) for o in d['options']) + '</ul>'
+    if opts:
+        rows += row('options', opts)
+    res = ''
+    if d.get('stats'):
+        res += ('<dl class="decision__stats">' + ''.join(f'<div><dt>{T(s["label"], lang)}</dt><dd>{T(s["num"], lang)}</dd></div>' for s in d['stats'][:2]) + '</dl>')
+    if d.get('result'):
+        res += f'<p>{T(d["result"], lang)}</p>'
+    if d.get('table'):
+        if d['table'].get('title'):
+            res += f'<p class="decision__tabletitle">{T(d["table"]["title"], lang)}</p>'
+        res += mini_table(d['table'], lang, 'case-table--stats')
+    if res:
+        rows += row('result', res)
+    if d.get('open'):
+        rows += row('open', f'<p>{T(d["open"], lang)}</p>', 'open')
+    if d.get('next'):
+        rows += row('next', f'<p>{T(d["next"], lang)}</p>', 'next')
+    roles = f'<p class="decision__roles">{T(d["roles"], lang)}</p>' if d.get('roles') else ''
+    tag = f'<span class="chip decision__tag">{T(RECORD_TAGS[d["tag"]], lang)}</span>' if d.get('tag') else ''
+    return (f'<article class="decision__panel" id="{pid}" data-panel>'
+            f'<p class="decision__flat"><span class="decision__date">{T(d["date"], lang)}</span>{T(d["short"], lang)}</p>'
+            f'<div class="decision__head">{tag}<h4 class="decision__call">{T(d["call"], lang)}</h4></div>'
+            f'<dl class="decision__rows">{rows}</dl>{roles}</article>')
 
-# 默认合上的那几条：页面解析到这里就合上（不等 site.js，免得先展开再收起跳一下）
-FOLD_CLOSE_JS = "<script>document.currentScript.previousElementSibling.querySelectorAll('details[data-closed]').forEach(function(d){d.open=false})</script>"
+def decisions_html(s, lang, uid):
+    """一版的决策记录部件。uid 用来拼面板和左栏按钮的 id（同一页中英各一份，不会撞）"""
+    ds = s.get('decisions', [])
+    cl = s.get('changelog')
+    items = [(T(d['date'], lang), T(d['short'], lang), decision_panel(d, lang, f'{uid}-p{j}')) for j, d in enumerate(ds)]
+    if cl:
+        n = len(cl['rows'])
+        body = mini_table({'cols': [['日期', 'Date'], ['改了什么', 'What changed'], ['起因', 'Why'], ['结果', 'Result']], 'rows': cl['rows'], 'note': cl.get('note')}, lang, 'case-table--log')
+        name = t(f'其他改动 · {n} 条', f'Other changes · {n}', lang)
+        items.append(('', name, f'<article class="decision__panel decision__panel--log" id="{uid}-p{len(ds)}" data-panel>'
+                                f'<p class="decision__flat">{name}</p><div class="decision__head"><h4 class="decision__call">{t("这一版还改了什么", "What else changed in this version", lang)}</h4></div>'
+                                f'<div class="decision__scroll">{body}</div></article>'))
+    if not items:
+        return ''
+    title = f'<h3 class="case-then decision-title">{t("决策记录", "Decision log", lang)}</h3>'
+    if len(items) == 1:
+        return title + f'<div class="decision decision--single">{items[0][2]}</div>'
+    tabs = ''.join(f'<button type="button" class="decision__tab{" decision__tab--log" if cl and j == len(items) - 1 else ""}" id="{uid}-t{j}" role="tab" aria-controls="{uid}-p{j}" aria-selected="false" tabindex="-1">'
+                   + (f'<span class="decision__date">{date}</span>' if date else '') + f'<span class="decision__short">{short}</span></button>'
+                   for j, (date, short, _) in enumerate(items))
+    pager = (f'<div class="decision__pager"><button type="button" class="decision__step" data-step="-1"><span aria-hidden="true">‹ </span>{t("上一个", "Previous", lang)}</button>'
+             f'<span class="decision__count" aria-hidden="true"></span>'
+             f'<button type="button" class="decision__step" data-step="1">{t("下一个", "Next", lang)}<span aria-hidden="true"> ›</span></button></div>')
+    return (title + f'<div class="decision" data-decisions data-default="{s.get("decisions_open", 0)}" data-component="Decision log">'
+            f'<div class="decision__rail" role="tablist" aria-orientation="vertical" aria-label="{t("决策记录", "Decision log", lang)}">{tabs}</div>'
+            f'<div class="decision__panels">' + ''.join(p for _, _, p in items) + f'{pager}</div></div>')
 
-def records_html(s, lang):
-    """一节的决策记录 + 迭代日志 + 04 的表（'decisions'、'changelog'、'tables'、'coda'），接在正文和图后面、注释前面。
-    决策记录按日期排；默认展开哪一条由 'decisions_open' 定（下标，缺省 0）"""
-    h = ''
-    if s.get('decisions'):
-        h += (f'<h3 class="case-then case-records__title">{t("决策记录", "Decision log", lang)}</h3><div class="case-folds case-records">'
-              + ''.join(record_html(r, lang, j == s.get('decisions_open', 0)) for j, r in enumerate(s['decisions'])) + '</div>' + FOLD_CLOSE_JS)
+def records_html(s, lang, uid='dl'):
+    """一节的决策记录部件 + 04 的表（'decisions'、'changelog'、'tables'、'coda'），接在正文和图后面、注释前面"""
+    h = decisions_html(s, lang, uid)
     for tb in s.get('tables', []):
         h += f'<h3 class="case-then">{T(tb["title"], lang)}</h3>' + mini_table(tb, lang)
-    if s.get('changelog'):
-        cl = s['changelog']
-        n = len(cl['rows'])
-        body = mini_table({'cols': [['日期', 'Date'], ['改了什么', 'What changed'], ['起因', 'Why']], 'rows': cl['rows'], 'note': cl.get('note')}, lang, 'case-table--log')
-        h += (f'<h3 class="case-then case-records__title">{t("这一版还改了什么", "What else changed in this version", lang)}</h3><div class="case-folds case-records">'
-              f'<details class="case-module case-module--fold case-record case-record--log" open data-closed><summary><span class="case-module__name">'
-              f'{t(f"迭代日志 · {n} 条", f"Changelog · {n} entries", lang)}</span><span class="case-module__mark" aria-hidden="true"></span></summary>'
-              f'<div class="case-module__body">{body}</div></details></div>' + FOLD_CLOSE_JS)
     if s.get('coda'):
         h += f'<div class="prose"><p>{T(s["coda"], lang)}</p></div>'
     return h
@@ -921,7 +984,7 @@ def _section_inner(s, key, n, lang):
                 run = []
         if run:
             h += f'<div class="{box}">{"".join(run)}</div>'
-        h += records_html(s, lang)
+        h += records_html(s, lang, f'dec{n}')
         if 'insight' in s:
             h += f'<div class="note" data-component="Tobie’s note"><span class="note__face" aria-hidden="true"></span><div><div class="note__who">{t("Tobie 的注释", "Tobie’s note", lang)}</div><p class="note__text">{s["insight"][i]}</p></div></div>'
         return h

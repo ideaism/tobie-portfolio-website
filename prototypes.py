@@ -1065,7 +1065,7 @@ LOOP_BLOCKS = [
     ('pre', 's2', 3, ['交之前 Codex 先查', 'Codex checks before it’s raised'],
      ['卡被退回 34 次。66 条意见里 45 条是同一类：写的话比证据多。', 'Cards were sent back 34 times. Of 66 objections, 45 were the same kind: the card claimed more than its evidence showed.'],
      ['交卡前照这几类先查一遍。意见分「要退」和「建议」，建议不退卡。到 12 月 10 日查过 142 张：31 张一轮过，87 张退过一次，24 张退过两次。', 'Each card is checked for these before it is raised. An objection is either “send back” or “suggestion”, and a suggestion does not send the card back. By 10 December it had checked 142 cards: 31 passed first time, 87 were sent back once and 24 twice.'], None),
-    ('second', 's2', 3, ['请 Gemini 出第二份', 'A second opinion from Gemini'],
+    ('second', 's2', 3, ['Gemini 另出一份方案', 'Gemini drafts its own plan'],
      ['想听第二家的意见，得我自己去问，再把回答贴回来。', 'To hear a second model’s view, I had to ask it myself and paste the answer back.'],
      ['写方案前 Claude 自己去请 Gemini 出一份，只读。卡上两份并排，写明采纳了谁的。', 'Before drafting a plan, Claude asks Gemini for its own version, read-only. The card shows both and says whose points were taken.'], None),
     ('center', 's3', 1, ['审核中心', 'Review centre'],
@@ -1084,13 +1084,13 @@ LOOP_BLOCKS = [
     ('shift', 's3', 3, ['上下班', 'On and off shift'],
      ['我不在的时候，agent 交完卡干等，群里照样响。', 'When I was away, agents raised a card and sat waiting, and the group chat kept pinging.'],
      ['不在班：agent 做完能做的就收工，消息攒成一条。', 'Off shift, agents finish what they can and stop, and the messages are held and sent as one.'], None),
-    ('dispatch', 's4', 1, ['接班和结论分发', 'Successors and dispatch'],
+    ('dispatch', 's4', 1, ['接班会话、结论分发', 'Successor sessions, dispatch'],
      ['会话收工后没人接班，我的结论也没人收', 'When a session ends nobody takes over, and my decisions reach nobody'],
      ['一条命令开完接班会话；结论定时送回 agent。12 月 4 日起，我点完结论过 8 秒，直接叫醒提卡的会话；定时分发留着兜底。实测过一次：结论到服务器后不到 14 秒，会话就被叫醒。', 'One command opens successor sessions; decisions are delivered on a schedule. Since 4 December, 8 seconds after I give a decision, it wakes the session that raised the card directly; the scheduled dispatch stays as a fallback. Tested once: the session woke less than 14 seconds after the decision reached the server.'], None),
     ('level', 'trust', 2, ['信任等级', 'Trust levels'],
      ['要我看的事还是太多', 'Too many things still need me'],
      ['一类任务一类任务地放手。最低一级先说打算，我点头才动手。做法参考了 Lauren Tan 的一次分享，等级这部分是 Claude 加的。', 'Hand over one type of task at a time. At the lowest level the AI states its plan and acts only after I agree. The approach follows a post by Lauren Tan; the levels were added by Claude.'], None),
-    ('gate', 'trust', 2, ['写完自动查', 'Checked after writing'],
+    ('gate', 'trust', 2, ['写完文件自动查规则', 'Files checked on save'],
      ['规矩写在文件里，照不照做靠自觉。', 'The rules lived in a file, and following them was left to the agent.'],
      ['agent 写完文件，自动照四条写法规则查一遍，不过就拦下来改。', 'When an agent finishes writing a file, it is checked automatically against four writing rules. If it fails, it is stopped and fixed.'], None),
     ('weekly', 'trust', 3, ['每周回顾', 'Weekly review'],
@@ -1190,7 +1190,7 @@ def review_demo(lang, anchor):
   <div class="proto__tools"><a class="tool-btn" href="{REVIEW_URL}" target="_blank" rel="noopener">↗ {T('新窗口全屏打开', 'Open full screen')}</a><button type="button" class="tool-btn" data-action="reset-frame" disabled>↺ {T('重新载入', 'Reload')}</button></div>
  </div>
 </div>
-<p class="proto__prov">{T('嵌入的是审核中心的网页代码本身，换上了 8 张示例卡。', 'This is the review centre’s own web code, running on eight example cards.')}</p>
+<p class="proto__prov">{T('嵌入的是审核中心的网页代码本身，卡换成了 8 张演示用的。', 'This is the review centre’s own web code, with eight demo cards swapped in.')}</p>
 </div></section>'''
 
 def section_demo(slug, number, lang):

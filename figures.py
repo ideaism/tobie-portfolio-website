@@ -570,7 +570,7 @@ FIGURES = {
             'notes': [['要我做什么', 'What I am being asked to do'], ['为什么走到这一步', 'Why we are at this point'], ['看哪里', 'Where to look'],
                       ['可以怎么选', 'What the options are'], ['定了以后会怎样', 'What happens once I decide']]},
    'label': ['一张审核卡', 'A review card'],
-   'caption': ['五个问题答满才能交，少一个提交时就被拒。这是示例卡，不是真实待办。', 'All five must be answered before a card can be raised; leave one out and the submission is rejected. This is an example card, not a live item.']},
+   'caption': ['五个问题答满才能交，少一个提交时就被拒。', 'All five must be answered before a card can be raised; leave one out and the submission is rejected.']},
  ],
  # 02：第 1 段后每天卡数（cards_full.json 按卡片创建日重算，见 docs/sources.md；图上 11-15 到 11-20 是 57、17、26、34、38、18，和「头六天每天 17 到 57 张」对得上）；
  # 第 3 段后封面那一行（cases.py 'feature'）和改前改后对比（'at_feature'）
@@ -585,7 +585,7 @@ FIGURES = {
    'before': ('agent-matrix/ba-covers-before-w', 'agent-matrix/ba-covers-before-en-w'),
    'after': ('agent-matrix/ba-covers-after-w', 'agent-matrix/ba-covers-after-en-w'),
    'tags': [['改之前', 'Before'], ['改之后', 'After']],
-   'caption': ['PlayBook 的摆法留着，另外三张各换一种。图里是现在的首页：冰箱和青桔两张在 11 月底又重做过一轮。', 'PlayBook keeps its layout; the other three each get their own. The picture shows the home page as it is now: the Fridge and Qingju covers were redone once more at the end of November.']},
+   'caption': ['图里是现在的首页：冰箱和青桔两张在 11 月底又重做过一轮。', 'The picture shows the home page as it is now: the Fridge and Qingju covers were redone once more at the end of November.']},
  ],
  # 03：第 3 段后 sittings()（prototypes.py section_demo）；第 4 段后不放图（`pre` 那一块没有现成的详情图）；第 5 段后 AI 初审那张截图（原 '4-first'）
  ('agent-matrix', 3): [

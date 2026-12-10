@@ -1947,18 +1947,9 @@ button.lp-b:hover{border-color:var(--teal)}
 /* 首页修改单 F2：窄屏上四个链接排成两列，「回到顶部」不再单独掉一行 */
 @media (max-width:639px){:is(.home3d,.case3d) .contact__links{display:grid;grid-template-columns:repeat(2,max-content);gap:14px 28px;align-items:baseline}}
 
-/* ---------- 2026-12-10 第二轮：Agent Matrix 版本概览、决策记录、迭代日志（build.py overview_html / record_html / mini_table） ----------
-   都沿用已有样式：概览 = .case-spec 四格；记录 = .case-module--fold 一行折叠 + .case-brief 细线表；标签 = .chip。这里只补间距和小表 */
+/* ---------- 2026-12-10 第二轮：Agent Matrix 版本概览、细线小表（build.py overview_html / mini_table） ----------
+   概览 = .case-spec 四格；这里只补间距和小表 */
 .case-overview{margin:var(--s-6) 0}
-.case-records__title{margin-bottom:var(--s-2)}
-.case-records{margin-top:0}
-.case-record>summary .case-module__name{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px var(--s-3)}
-.case-record__date{font-family:var(--mono);font-size:var(--fs-micro);font-weight:500;color:var(--ink-3);letter-spacing:.04em;min-width:5.5em}
-.case-record__title{flex:1 1 16em;min-width:0}
-.case-record__tag{font-weight:500;align-self:center}
-.case-record__rows{margin:var(--s-3) 0 var(--s-4);max-width:none}
-.case-record__rows>div{grid-template-columns:8em minmax(0,1fr)}
-.case-record__roles{margin:var(--s-3) 0 0;font-family:var(--mono);font-size:var(--fs-micro);color:var(--ink-3);letter-spacing:.02em}
 .case-table{margin:var(--s-3) 0 var(--s-4);border-top:1px solid var(--ink)}
 .case-table table{width:100%;border-collapse:collapse;font-size:var(--fs-small);line-height:1.55}
 .case-table th{text-align:left;font-family:var(--mono);font-size:var(--fs-micro);font-weight:500;color:var(--ink-3);letter-spacing:.04em;padding:var(--s-3) var(--s-4) var(--s-3) 0;border-bottom:1px solid var(--rule);vertical-align:bottom}
@@ -1969,7 +1960,6 @@ button.lp-b:hover{border-color:var(--teal)}
 .stack__row--wrap{align-items:flex-start}
 @media (max-width:640px){.stack__row--wrap{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}}
 @media (max-width:520px){
-  .case-record__rows>div{grid-template-columns:minmax(0,1fr)}
   .case-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .case-table table,.case-table tbody,.case-table tr,.case-table td{display:block}
   .case-table tr{padding:var(--s-3) 0;border-bottom:1px solid var(--rule)}
@@ -1977,4 +1967,153 @@ button.lp-b:hover{border-color:var(--teal)}
   .case-table td::before{content:attr(data-k);display:block;font-family:var(--mono);font-size:var(--fs-micro);color:var(--ink-3);letter-spacing:.04em}
   .case-table--log td:first-child{padding-top:2px}
   .case-table--log td:first-child::before{display:none}
+}
+
+/* ---------- 2026-12-10 第三轮：决策记录部件（build.py decisions_html，site.js [data-decisions]） ----------
+   一张白卡。HTML 先是平铺的：每个决定带日期和短标题，一个接一个（没开脚本、打印、只有一个决定的 04 节都是这样）。
+   site.js 加上 .is-tabs（只在屏幕上生效）：宽屏左栏一条竖线串起圆点（照「三版一览」.eras 的线和点），右栏所有面板叠在同一格，
+   非当前的 visibility:hidden，卡高天然等于最高的那个，切换时下面的东西不动；≤1000 宽左栏变成吸在顶栏下面的横滑选择条，只显示当前面板。
+   大数字照「可以拖的图」.sit__stats；标签 = .chip；引语左边一条 --beak（站里「Tobie 的注释」同一个颜色）。不加新颜色、字体 */
+.decision-title{margin-bottom:var(--s-4)}
+.decision{position:relative;margin:0 0 var(--s-7);background:var(--frame);border-radius:var(--r-card);box-shadow:var(--shadow-frame)}
+.decision__rail,.decision__pager{display:none}
+.decision__panel{padding:var(--s-6) var(--s-7);min-width:0}
+.decision__panel+.decision__panel{border-top:1px solid var(--rule)}
+.decision__flat{display:flex;align-items:baseline;gap:var(--s-3);margin:0 0 var(--s-3);font-size:var(--fs-small);line-height:1.45;font-weight:700;color:var(--ink-2)}
+.decision__date{flex:none;font-family:var(--mono);font-size:var(--fs-micro);font-weight:500;line-height:1.5;color:var(--ink-3);letter-spacing:.04em}
+.decision__head{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-3)}
+.decision__tag{font-weight:500}
+.decision__call{font-size:var(--fs-h3);line-height:1.4;font-weight:700;max-width:32em;text-wrap:pretty}
+.decision__rows{display:grid;gap:var(--s-5);margin:var(--s-5) 0 0;padding-top:var(--s-5);border-top:1px solid var(--rule)}
+.decision__row{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:var(--s-4)}
+.decision__row dt{padding-top:.3em;font-family:var(--mono);font-size:var(--fs-micro);line-height:1.5;color:var(--ink-3);letter-spacing:.05em;text-transform:uppercase}
+:lang(zh-CN) .decision__row dt{text-transform:none}
+.decision__row dd{margin:0;min-width:0;font-size:var(--fs-small);line-height:1.7;color:var(--ink)}
+.decision__row dd>*+*{margin-top:var(--s-3)}
+.decision__row--open dd{color:var(--ink-3)}
+.decision__quote{margin:var(--s-3) 0 0;padding:2px 0 2px var(--s-4);border-left:3px solid var(--beak);font-weight:700;color:var(--ink);quotes:'“' '”'}
+:lang(zh-CN) .decision__quote{quotes:'「' '」'}
+.decision__quote p::before{content:open-quote}
+.decision__quote p::after{content:close-quote}
+.decision__opts{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+/* 第三轮文字：选项每项一行，后面一句后果（浅一档）；推荐、我选的靠右 */
+.decision__opt{display:flex;align-items:flex-start;gap:var(--s-3);padding:10px 14px;border-radius:8px;background:var(--frame);box-shadow:inset 0 0 0 1px var(--rule-strong);font-size:var(--fs-small);line-height:1.45;color:var(--ink);
+  transition:background var(--t-state) var(--ease),color var(--t-state) var(--ease),box-shadow var(--t-state) var(--ease)}
+.decision__key{flex:none;min-width:1em;padding-top:1px;font-family:var(--mono);font-size:var(--fs-label);font-weight:700;color:var(--teal);transition:color var(--t-state)}
+.decision__optbody{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.decision__then{font-size:.875rem;line-height:1.5;color:var(--ink-3);transition:color var(--t-state)}
+.decision__badges{flex:none;display:flex;align-items:center;gap:var(--s-2);padding-top:1px}
+.decision__rec{font-family:var(--mono);font-size:var(--fs-micro);line-height:1;padding:4px 7px;border-radius:var(--r-pill);box-shadow:inset 0 0 0 1px var(--teal);color:var(--teal);white-space:nowrap;transition:color var(--t-state),box-shadow var(--t-state)}
+.decision__mine{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:var(--fs-micro);font-weight:700;line-height:1;white-space:nowrap;transition:opacity var(--t-state) var(--ease),transform var(--t-state) var(--ease)}
+.decision__tick{width:10px;height:6px;margin-top:-3px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.decision__opt.is-picked{background:var(--teal);color:#fff;box-shadow:inset 0 0 0 1px var(--teal)}
+.decision__opt.is-picked .decision__key{color:#fff}
+.decision__opt.is-picked .decision__then{color:rgba(255,255,255,.8)}
+.decision__opt.is-picked .decision__rec{color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.75)}
+.decision__note{color:var(--ink-2)}
+.decision__stats{display:flex;flex-wrap:wrap;gap:var(--s-3) var(--s-6);margin:0}
+.decision__stats>div{display:flex;flex-direction:column;flex:1 1 11em;max-width:22em}
+.decision__stats dt{font-family:var(--mono);font-size:var(--fs-micro);line-height:1.4;color:var(--ink-3)}
+.decision__stats dd{margin:auto 0 0;padding-top:4px;font-size:1.6rem;line-height:1.2;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.decision__evidence{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-4);margin:0}
+.decision__evidence div{padding-top:var(--s-2);border-top:2px solid var(--rule-strong)}
+.decision__evidence dd{margin:0;font-size:1.125rem;line-height:1.3;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.decision__row .decision__evidence dt{margin-top:2px;padding-top:0;font-family:inherit;font-size:.8125rem;line-height:1.45;color:var(--ink-3);letter-spacing:0;text-transform:none}
+.decision__row--next dd{color:var(--ink-2)}
+.decision__row--next dd p::before{content:'→ ';color:var(--teal);font-weight:700}
+.decision__tabletitle{font-family:var(--mono);font-size:var(--fs-micro);line-height:1.5;color:var(--ink-2);letter-spacing:.02em}
+.decision__roles{margin:var(--s-5) 0 0;font-family:var(--mono);font-size:var(--fs-micro);line-height:1.5;color:var(--ink-3);letter-spacing:.02em}
+.decision .case-table{margin-bottom:var(--s-2)}
+.decision__scroll{margin-top:var(--s-4)}
+.decision .case-table__note{margin-bottom:0}
+.decision--single .decision__flat{margin-bottom:var(--s-3)}
+@media screen{
+  /* 「我选的」那一个：面板第一次露出来时先是原样，约 200ms 后盖上实底和勾（site.js 去掉 .is-pre）。减少动效时不加 .is-pre */
+  .decision__panel.is-pre .decision__opt.is-picked{background:var(--frame);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--rule-strong)}
+  .decision__panel.is-pre .decision__opt.is-picked .decision__key{color:var(--teal)}
+  .decision__panel.is-pre .decision__opt.is-picked .decision__then{color:var(--ink-3)}
+  .decision__panel.is-pre .decision__opt.is-picked .decision__rec{color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+  .decision__panel.is-pre .decision__mine{opacity:0;transform:scale(.6)}
+
+  .decision.is-tabs{display:grid;grid-template-columns:clamp(216px,29%,268px) minmax(0,1fr)}
+  .is-tabs .decision__rail{position:sticky;top:calc(var(--decision-top,69px) + var(--s-4));align-self:start;display:flex;flex-direction:column;padding:var(--s-5) 0}
+  .is-tabs .decision__tab{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:var(--s-3) var(--s-4) var(--s-3) 52px;text-align:left;color:var(--ink-2);transition:background var(--t-fast),color var(--t-fast)}
+  .is-tabs .decision__tab::before{content:'';position:absolute;left:26px;top:0;bottom:0;width:2px;background:var(--rule-strong)}
+  .is-tabs .decision__tab:first-child::before{top:22px}
+  .is-tabs .decision__tab:nth-last-child(1 of :not(.decision__tab--log))::before{bottom:auto;height:22px}
+  .is-tabs .decision__tab:first-child:nth-last-child(1 of :not(.decision__tab--log))::before{display:none}
+  .is-tabs .decision__tab::after{content:'';position:absolute;left:20px;top:16px;width:14px;height:14px;border-radius:50%;background:var(--frame);box-shadow:inset 0 0 0 2px var(--teal);transition:background var(--t-fast)}
+  .is-tabs .decision__short{font-size:var(--fs-small);line-height:1.4;text-wrap:pretty}
+  .is-tabs .decision__tab:hover{color:var(--teal)}
+  .is-tabs .decision__tab:hover::after{background:var(--teal-wash)}
+  .is-tabs .decision__tab[aria-selected="true"]{color:var(--ink);background:linear-gradient(90deg,rgba(8,109,112,.07),rgba(8,109,112,0));box-shadow:inset 3px 0 0 var(--teal)}
+  .is-tabs .decision__tab[aria-selected="true"] .decision__short{font-weight:700}
+  .is-tabs .decision__tab[aria-selected="true"]::after{background:var(--teal)}
+  .is-tabs .decision__tab:focus-visible{outline-offset:-3px}
+  .is-tabs .decision__tab--log{margin-top:var(--s-3);padding-top:var(--s-4);border-top:1px dashed var(--rule-strong)}
+  .is-tabs .decision__tab--log::before{display:none}
+  .is-tabs .decision__tab--log::after{top:calc(var(--s-4) + 4px);border-radius:3px;box-shadow:inset 0 0 0 2px var(--rule-strong)}
+  .is-tabs .decision__tab--log[aria-selected="true"]::after{background:var(--ink-3);box-shadow:inset 0 0 0 2px var(--ink-3)}
+  .is-tabs .decision__panels{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;min-width:0;border-left:1px solid var(--rule)}
+  .is-tabs .decision__panel{grid-area:1/1;visibility:hidden}
+  .is-tabs .decision__panel+.decision__panel{border-top:0}
+  .is-tabs .decision__panel.is-current{visibility:visible}
+  .is-tabs .decision__panel.is-enter{animation:decision-in var(--t-fast) var(--ease)}
+  .is-tabs .decision__flat{display:none}
+  .is-tabs .decision__panel:focus-visible{outline-offset:-4px}
+  /* 「其他改动」那张表：面板高度 0、最少撑满格子，所以不参与定高，正好等于最高的那个决定；表在里面自己上下滚，滚到头不带整页 */
+  .is-tabs .decision__panel--log{display:flex;flex-direction:column;height:0;min-height:100%}
+  .is-tabs .decision__scroll{flex:1 1 0;min-height:160px;overflow:auto;overscroll-behavior:contain}
+  .is-tabs .decision__scroll thead th{position:sticky;top:0;z-index:1;background:var(--frame)}
+  .is-tabs .decision__scroll .case-table{margin-top:0}
+  .is-tabs .decision__pager{grid-area:2/1;display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);margin:0 var(--s-7);padding:var(--s-3) 0 var(--s-4);border-top:1px solid var(--rule)}
+  .decision__step{padding:6px 0;font-size:var(--fs-small);font-weight:700;color:var(--teal);transition:color var(--t-fast),opacity var(--t-fast)}
+  .decision__step:hover{color:var(--teal-deep)}
+  .decision__step[aria-disabled="true"]{opacity:.3;cursor:default}
+  .decision__count{font-family:var(--mono);font-size:var(--fs-micro);color:var(--ink-3);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+}
+@keyframes decision-in{from{opacity:0;transform:translateY(6px)}}
+@media screen and (max-width:1000px){
+  .decision.is-tabs{display:block}
+  .is-tabs .decision__rail{top:var(--decision-top,69px);z-index:5;flex-direction:row;gap:var(--s-2);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--s-4);
+    padding:var(--s-3) var(--s-4);background:var(--frame);border-bottom:1px solid var(--rule);border-radius:var(--r-card) var(--r-card) 0 0;scrollbar-width:none}
+  .is-tabs .decision__rail::-webkit-scrollbar{display:none}
+  .is-tabs .decision__tab,.is-tabs .decision__tab--log{flex:none;flex-direction:row;align-items:baseline;gap:var(--s-2);width:auto;margin:0;padding:8px 14px;border:0;border-radius:var(--r-pill);box-shadow:inset 0 0 0 1px var(--rule-strong);white-space:nowrap;scroll-snap-align:start}
+  .is-tabs .decision__tab::before,.is-tabs .decision__tab::after{display:none}
+  .is-tabs .decision__tab--log{margin-left:var(--s-2)}
+  .is-tabs .decision__tab[aria-selected="true"]{color:#fff;background:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+  .is-tabs .decision__tab[aria-selected="true"] .decision__date{color:rgba(255,255,255,.8)}
+  .is-tabs .decision__panels{display:block;border-left:0}
+  .is-tabs .decision__panel{display:none}
+  .is-tabs .decision__panel.is-current{display:block}
+  .is-tabs .decision__panel--log{height:auto;min-height:0}
+  .is-tabs .decision__scroll{flex:none;min-height:0;overflow:visible}
+  .is-tabs .decision__pager{margin:0 var(--s-6)}
+}
+@media (max-width:1000px){.decision__panel{padding:var(--s-5) var(--s-6)}}
+@media (max-width:640px){
+  .decision__panel{padding:var(--s-5) var(--s-4)}
+  .decision__call{font-size:1.1875rem}
+  .decision__row{grid-template-columns:minmax(0,1fr);gap:4px}
+  .decision__row dt{padding-top:0}
+  .decision__opt{flex-wrap:wrap;padding:10px 12px}
+  .decision__optbody{flex-basis:calc(100% - 1em - var(--s-3))}
+  .decision__badges{flex-basis:100%;padding-left:calc(1em + var(--s-3))}
+  .decision__mine{margin-left:auto}
+  .decision__evidence{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .decision__stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4)}
+  .is-tabs .decision__pager{margin:0 var(--s-4)}
+}
+@media (max-width:520px){
+  /* 迭代日志：两行一组，日期 + 改了什么，下面一行起因 */
+  .decision .case-table--log tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px var(--s-3)}
+  .decision .case-table--log td:first-child{grid-row:1 / span 3;padding-top:4px}
+  .decision .case-table--log td.is-empty{display:none}
+  .decision .case-table--log td:nth-child(2)::before{display:none}
+  .decision .case-table--log td:nth-child(n+3){font-size:var(--fs-micro);line-height:1.5;color:var(--ink-3)}
+  .decision .case-table--log td:nth-child(n+3)::before{display:inline;content:attr(data-k) ' · '}
+}
+@media (prefers-reduced-motion:reduce){
+  .is-tabs .decision__panel.is-enter{animation:none}
+  .decision__opt,.decision__mine,.decision__key,.decision__rec,.decision__then,.is-tabs .decision__tab,.is-tabs .decision__tab::after{transition:none}
 }

@@ -135,17 +135,68 @@ document.querySelectorAll('.case-module > summary').forEach(sum => {
   });
 });
 
-/* decision logs (2026-12-10, round 2 of the Agent Matrix page): every row leaves the server open, and the ones not open by default
-   are closed by a tiny inline script right after them (build.py FOLD_CLOSE_JS), so without scripts everything shows.
-   Printing opens them all, and puts back the ones the reader had closed afterwards */
-(() => {
-  let shut = [];
-  window.addEventListener('beforeprint', () => {
-    shut = [...document.querySelectorAll('.case-record:not([open])')];
-    shut.forEach(d => { d.open = true; });
+/* decision log (2026-12-10, round 3 of the Agent Matrix page; build.py decisions_html): the page ships every decision laid flat,
+   one after another (that is what shows without scripts and in print). Here it becomes "pick on the left, read on the right":
+   a vertical tablist; all panels sit in one grid cell (CSS), so the card is as tall as the tallest and nothing below moves on a switch.
+   At <=1000px the list is a sticky, sideways-scrolling strip under the top bar and only the current panel shows.
+   If the panel's top has scrolled away when the reader switches, bring it back under the bar (or under the strip).
+   "My pick" in the options row fills in ~200ms after a panel is first seen, once per panel; not with reduced motion */
+document.querySelectorAll('[data-decisions]').forEach(box => {
+  const tabs = [...box.querySelectorAll('[role="tab"]')];
+  const panels = [...box.querySelectorAll('[data-panel]')];
+  if (tabs.length < 2 || tabs.length !== panels.length) return;
+  const rail = box.querySelector('[role="tablist"]');
+  const count = box.querySelector('.decision__count');
+  const steps = [...box.querySelectorAll('[data-step]')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = matchMedia('(max-width: 1000px)');
+  const topbar = document.querySelector('.topbar');
+  const setTop = () => box.style.setProperty('--decision-top', (topbar ? topbar.offsetHeight : 0) + 'px');
+  setTop(); window.addEventListener('resize', setTop, { passive: true });
+  box.classList.add('is-tabs');
+  panels.forEach((p, k) => {
+    p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', tabs[k].id); p.tabIndex = 0;
+    if (!still.matches && p.querySelector('.decision__opt.is-picked')) p.classList.add('is-pre');
   });
-  window.addEventListener('afterprint', () => { shut.forEach(d => { d.open = false; }); shut = []; });
-})();
+  let cur = -1;
+  const play = p => { if (!p.classList.contains('is-pre') || p.dataset.play) return; p.dataset.play = '1'; setTimeout(() => p.classList.remove('is-pre'), 200); };
+  const seen = el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top < innerHeight * 0.85 && r.bottom > innerHeight * 0.15; };
+  const maybePlay = p => { const o = p.querySelector('.decision__opts'); if (o && seen(o)) play(p); };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { const p = e.target.closest('[data-panel]'); if (e.isIntersecting && p === panels[cur]) play(p); }),
+      { rootMargin: '-15% 0px -15% 0px' });
+    panels.forEach(p => { const o = p.querySelector('.decision__opts'); if (o) io.observe(o); });
+  } else panels.forEach(p => p.classList.remove('is-pre'));
+  const select = (i, focus) => {
+    if (i === cur || i < 0 || i >= tabs.length) return;
+    const first = cur < 0; cur = i;
+    tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+    panels.forEach((p, k) => { p.classList.toggle('is-current', k === i); p.classList.remove('is-enter'); });
+    if (!first && !still.matches) { void panels[i].offsetWidth; panels[i].classList.add('is-enter'); }
+    if (count) count.textContent = `${i + 1} / ${tabs.length}`;
+    steps.forEach(b => b.setAttribute('aria-disabled', String(b.dataset.step < 0 ? i === 0 : i === tabs.length - 1)));
+    if (focus) tabs[i].focus({ preventScroll: true });
+    if (narrow.matches) {   // keep the current pill in view inside the strip only: never moves the page
+      const t = tabs[i];
+      rail.scrollTo({ left: t.offsetLeft - (rail.clientWidth - t.offsetWidth) / 2, behavior: first || still.matches ? 'instant' : 'smooth' });
+    }
+    if (first) return;
+    const under = narrow.matches ? rail.getBoundingClientRect().bottom : (topbar ? topbar.getBoundingClientRect().bottom : 0) + 16;
+    const top = (narrow.matches ? panels[i].parentElement : box).getBoundingClientRect().top;   // the panel itself is mid fade-in (moved down a few px)
+    if (top < under - 1) window.scrollBy({ top: top - under, behavior: 'instant' });   // not scrollIntoView: the page's scroll-padding would leave a gap
+    maybePlay(panels[i]);
+  };
+  tabs.forEach((t, k) => t.addEventListener('click', () => select(k)));
+  rail.addEventListener('keydown', e => {
+    const k = e.key;
+    const to = k === 'ArrowDown' || k === 'ArrowRight' ? cur + 1 : k === 'ArrowUp' || k === 'ArrowLeft' ? cur - 1 : k === 'Home' ? 0 : k === 'End' ? tabs.length - 1 : null;
+    if (to === null) return;
+    e.preventDefault(); select((to + tabs.length) % tabs.length, true);
+  });
+  steps.forEach(b => b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') !== 'true') select(cur + Number(b.dataset.step)); }));
+  const d = Number(box.dataset.default) || 0;
+  select(d < tabs.length ? d : 0);
+});
 
 /* numbered pins (2026-11-26): pointing at or tabbing to a line under a figure enlarges the pin with the same number
    (styles.css keeps it still when the system asks for reduced motion) */

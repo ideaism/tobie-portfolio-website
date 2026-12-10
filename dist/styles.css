@@ -1946,3 +1946,35 @@ button.lp-b:hover{border-color:var(--teal)}
 :is(.home3d,.case3d) .contact__mail:hover{color:var(--h3-accent)}
 /* 首页修改单 F2：窄屏上四个链接排成两列，「回到顶部」不再单独掉一行 */
 @media (max-width:639px){:is(.home3d,.case3d) .contact__links{display:grid;grid-template-columns:repeat(2,max-content);gap:14px 28px;align-items:baseline}}
+
+/* ---------- 2026-12-10 第二轮：Agent Matrix 版本概览、决策记录、迭代日志（build.py overview_html / record_html / mini_table） ----------
+   都沿用已有样式：概览 = .case-spec 四格；记录 = .case-module--fold 一行折叠 + .case-brief 细线表；标签 = .chip。这里只补间距和小表 */
+.case-overview{margin:var(--s-6) 0}
+.case-records__title{margin-bottom:var(--s-2)}
+.case-records{margin-top:0}
+.case-record>summary .case-module__name{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px var(--s-3)}
+.case-record__date{font-family:var(--mono);font-size:var(--fs-micro);font-weight:500;color:var(--ink-3);letter-spacing:.04em;min-width:5.5em}
+.case-record__title{flex:1 1 16em;min-width:0}
+.case-record__tag{font-weight:500;align-self:center}
+.case-record__rows{margin:var(--s-3) 0 var(--s-4);max-width:none}
+.case-record__rows>div{grid-template-columns:8em minmax(0,1fr)}
+.case-record__roles{margin:var(--s-3) 0 0;font-family:var(--mono);font-size:var(--fs-micro);color:var(--ink-3);letter-spacing:.02em}
+.case-table{margin:var(--s-3) 0 var(--s-4);border-top:1px solid var(--ink)}
+.case-table table{width:100%;border-collapse:collapse;font-size:var(--fs-small);line-height:1.55}
+.case-table th{text-align:left;font-family:var(--mono);font-size:var(--fs-micro);font-weight:500;color:var(--ink-3);letter-spacing:.04em;padding:var(--s-3) var(--s-4) var(--s-3) 0;border-bottom:1px solid var(--rule);vertical-align:bottom}
+.case-table td{padding:var(--s-3) var(--s-4) var(--s-3) 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.case-table--log td:first-child{font-family:var(--mono);font-size:var(--fs-micro);color:var(--ink-2);white-space:nowrap;padding-top:calc(var(--s-3) + 2px)}
+.case-table--stats td:not(:first-child),.case-table--stats th:not(:first-child){font-variant-numeric:tabular-nums}
+.case-table__note{margin:0 0 var(--s-5);font-size:var(--fs-micro);color:var(--ink-3);line-height:1.5}
+.stack__row--wrap{align-items:flex-start}
+@media (max-width:640px){.stack__row--wrap{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}}
+@media (max-width:520px){
+  .case-record__rows>div{grid-template-columns:minmax(0,1fr)}
+  .case-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .case-table table,.case-table tbody,.case-table tr,.case-table td{display:block}
+  .case-table tr{padding:var(--s-3) 0;border-bottom:1px solid var(--rule)}
+  .case-table td{border:0;padding:2px 0}
+  .case-table td::before{content:attr(data-k);display:block;font-family:var(--mono);font-size:var(--fs-micro);color:var(--ink-3);letter-spacing:.04em}
+  .case-table--log td:first-child{padding-top:2px}
+  .case-table--log td:first-child::before{display:none}
+}

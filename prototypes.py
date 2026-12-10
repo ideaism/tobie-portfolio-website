@@ -1010,14 +1010,14 @@ def sittings(lang):
     stats = ''.join(f'<div><dt>{T(*lab)}</dt><dd data-stat="{k}">–</dd></div>' for k, lab in [
         ('n', ('分成几批', 'Sittings')), ('med', ('一批中位几张', 'Median per sitting')), ('one', ('只处理 1 张的批', 'Sittings of one card')), ('max', ('最大一批', 'Largest sitting'))])
     return f'''<section class="proto frame-block" id="sittings" data-sittings data-config="{_json(cfg)}" data-component="Data chart">
-{_frame_label(T('审核中心 · 203 张卡的处理记录', 'Review centre · how 203 cards were handled'), T('按项目记录绘制', 'Drawn from project records'), '', 'matrix')}
+{_frame_label(T('审核中心 · 203 张卡上我的 225 个处理动作', 'Review centre · my 225 actions on 203 cards'), T('按项目记录绘制', 'Drawn from project records'), '', 'matrix')}
 <div class="frame frame--canvas"><div class="sit">
  <div class="proto__intro"><span class="label label--teal">{T('可以拖的图', 'Try it')}</span><h3>{T('我每次坐下来，处理了几张。', 'How many cards I handled per sitting.')}</h3><p>{T('隔 15 分钟算新的一批，一批中位只有 2 张；拉到 60 分钟也只有 5 张。拖滑杆试试；指着或点一个圆点，看那一批。', 'With a 15-minute pause starting a new sitting, the median sitting is 2 cards; at 60 minutes it is still only 5. Drag the slider; point at or tap a dot to see that sitting.')}</p></div>
  <dl class="sit__stats" aria-live="polite">{stats}</dl>
  <label class="sit__ctl"><span class="label">{T('隔多久算新的一批', 'A new sitting after')}</span><input type="range" min="1" max="120" step="1" value="{d['default_gap_min']}" data-gap><output data-gap-out>{d['default_gap_min']}{T(' 分钟', ' min')}</output></label>
  <div class="sit__plot" data-plot><svg role="img" aria-label="{T('每个圆点是一批，圆点越大，那一批处理得越多。', 'Each dot is one sitting; larger dots mean more cards handled.')}"></svg><div class="sit__tip" data-tip hidden></div></div>
 </div>
-<p class="proto__prov">{T('203 张真卡的处理时间，不含标题和意见。', 'Handling times of 203 real cards, without titles or comments.')}</p>
+<p class="proto__prov">{T('203 张真卡上我的 225 个处理动作的时间，不含标题和意见。', 'Times of my 225 actions on 203 real cards, without titles or comments.')}</p>
 </div>
 <noscript><p class="frame-caption">{T('启用 JavaScript 后可以拖这张图。', 'Enable JavaScript to use this chart.')}</p></noscript>
 </section>'''
@@ -1058,13 +1058,13 @@ LOOP_BLOCKS = [
      ['会话开工、收工自动报到。新开的会话先被告知别人在改什么。', 'Sessions check in when they start and stop. A new session is told first what the others are changing.'], 'agent-matrix/rc-who'),
     ('worker', 's1', 3, ['小活派给 Codex', 'Small jobs go to Codex'],
      ['所有的活都压在一家模型的额度上。', 'All the work drew on one model’s usage.'],
-     ['边界清楚的小活派给 Codex，在单独一份代码里做，做出来的只当候选。', 'Well-bounded small jobs go to Codex, done in a separate copy of the code. The result is only a candidate.'], None),
+     ['边界清楚的小活派给 Codex，在单独一份代码里做，做出来的只当候选。到现在只真跑过一次。', 'Well-bounded small jobs go to Codex, done in a separate copy of the code. The result is only a candidate. It has run for real only once so far.'], None),
     ('card', 's2', 1, ['卡上答五个问题', 'Five questions on a card'],
      ['光看文字，我不知道要审什么', 'From text alone I cannot tell what I am reviewing'],
      ['每件要我看的事写成一张卡。五个问题答满才能交，结论只能我给。', 'Everything that needs me becomes a card. All five questions must be answered before it is raised, and only I can decide.'], None),
     ('pre', 's2', 3, ['交之前 Codex 先查', 'Codex checks before it’s raised'],
      ['卡被退回 34 次。66 条意见里 45 条是同一类：写的话比证据多。', 'Cards were sent back 34 times. Of 66 objections, 45 were the same kind: the card claimed more than its evidence showed.'],
-     ['交卡前照这几类先查一遍。意见分「要退」和「建议」，建议不退卡。', 'Each card is checked for these before it is raised. An objection is either “send back” or “suggestion”, and a suggestion does not send the card back.'], None),
+     ['交卡前照这几类先查一遍。意见分「要退」和「建议」，建议不退卡。到 12 月 10 日查过 142 张：31 张一轮过，87 张退过一次，24 张退过两次。', 'Each card is checked for these before it is raised. An objection is either “send back” or “suggestion”, and a suggestion does not send the card back. By 10 December it had checked 142 cards: 31 passed first time, 87 were sent back once and 24 twice.'], None),
     ('second', 's2', 3, ['请 Gemini 出第二份', 'A second opinion from Gemini'],
      ['想听第二家的意见，得我自己去问，再把回答贴回来。', 'To hear a second model’s view, I had to ask it myself and paste the answer back.'],
      ['写方案前 Claude 自己去请 Gemini 出一份，只读。卡上两份并排，写明采纳了谁的。', 'Before drafting a plan, Claude asks Gemini for its own version, read-only. The card shows both and says whose points were taken.'], None),
@@ -1073,10 +1073,10 @@ LOOP_BLOCKS = [
      ['审核中心搬到服务器，手机能开。', 'The review centre moved to a server and opens on a phone.'], None),
     ('first', 's3', 3, ['AI 初审', 'AI first review'],
      ['11 月 18 日起的 144 张卡里，78 张是验收卡，每张都等我从头读。', 'Of the 144 cards since 18 November, 78 were acceptance cards, and each waited for me to read it from the top.'],
-     ['Gemini 或 Codex 先看一遍，写「建议通过」或「有问题」。结论还是我点。每 5 张抽 1 张先不给我看它的意见，对一下准不准。', 'Gemini or Codex reads it first and writes “suggest approve” or “has problems”. The decision is still mine. On one card in five its view is hidden until I have decided, to check how often it is right.'], 'agent-matrix/rc-first'),
+     ['Gemini 或 Codex 先看一遍，写「建议通过」或「有问题」。结论还是我点。每 5 张抽 1 张先不给我看它的意见，对一下准不准。上线前拿 5 张旧卡回放过：我唯一打回的那张，Gemini 建议通过，Codex 说有问题、理由却不是我那条。', 'Gemini or Codex reads it first and writes “suggest approve” or “has problems”. The decision is still mine. On one card in five its view is hidden until I have decided, to check how often it is right. Before launch it was replayed on 5 old cards: on the one card I had rejected, Gemini suggested approval, and Codex flagged a problem but not my reason.'], 'agent-matrix/rc-first'),
     ('wait', 's3', 2, ['等 3 天默认推进', 'Proceed after 3 days'],
-     ['能点了，不急的卡还在等我', 'I can open them, yet non-urgent cards still wait for me'],
-     ['等满 3 天，按卡上的推荐选项先推进，我可以改回。', 'After three days it goes ahead on the option the card recommends. I can reverse it.'], None),
+     ['11 月上旬我人在国外，6 张卡等了近 10 天没人点。', 'In early November I was abroad, and 6 cards waited nearly 10 days with nobody acting on them.'],
+     ['等满 3 天，按卡上的推荐选项先推进，我可以改回。到现在一次没触发。', 'After three days it goes ahead on the option the card recommends. I can reverse it. It has never fired so far.'], None),
     # 2026-12-10 新块（做法单 07）：字照做法单原样；图用现成的审核中心看卡页截图（示例卡，带改前改后对比），不新画
     ('point', 's3', 2, ['对着东西说', 'Talk about the thing itself'],
      ['作品集第一天来了 57 张卡。我说不清要什么，手机上也看不了图。', 'The portfolio brought 57 cards on its first day. I could not say what I wanted, and images did not show on my phone.'],
@@ -1086,16 +1086,16 @@ LOOP_BLOCKS = [
      ['不在班：agent 做完能做的就收工，消息攒成一条。', 'Off shift, agents finish what they can and stop, and the messages are held and sent as one.'], None),
     ('dispatch', 's4', 1, ['接班和结论分发', 'Successors and dispatch'],
      ['会话收工后没人接班，我的结论也没人收', 'When a session ends nobody takes over, and my decisions reach nobody'],
-     ['一条命令开完接班会话；结论定时送回 agent。12 月 4 日起，我点完结论过 8 秒，直接叫醒提卡的会话；定时分发留着兜底。', 'One command opens successor sessions; decisions are delivered on a schedule. Since 4 December, 8 seconds after I give a decision, it wakes the session that raised the card directly; the scheduled dispatch stays as a fallback.'], None),
+     ['一条命令开完接班会话；结论定时送回 agent。12 月 4 日起，我点完结论过 8 秒，直接叫醒提卡的会话；定时分发留着兜底。实测过一次：结论到服务器后不到 14 秒，会话就被叫醒。', 'One command opens successor sessions; decisions are delivered on a schedule. Since 4 December, 8 seconds after I give a decision, it wakes the session that raised the card directly; the scheduled dispatch stays as a fallback. Tested once: the session woke less than 14 seconds after the decision reached the server.'], None),
     ('level', 'trust', 2, ['信任等级', 'Trust levels'],
      ['要我看的事还是太多', 'Too many things still need me'],
-     ['一类任务一类任务地放手。最低一级先说打算，我点头才动手。', 'Hand over one type of task at a time. At the lowest level the AI states its plan and acts only after I agree.'], None),
+     ['一类任务一类任务地放手。最低一级先说打算，我点头才动手。做法参考了 Lauren Tan 的一次分享，等级这部分是 Claude 加的。', 'Hand over one type of task at a time. At the lowest level the AI states its plan and acts only after I agree. The approach follows a post by Lauren Tan; the levels were added by Claude.'], None),
     ('gate', 'trust', 2, ['写完自动查', 'Checked after writing'],
      ['规矩写在文件里，照不照做靠自觉。', 'The rules lived in a file, and following them was left to the agent.'],
      ['agent 写完文件，自动照四条写法规则查一遍，不过就拦下来改。', 'When an agent finishes writing a file, it is checked automatically against four writing rules. If it fails, it is stopped and fixed.'], None),
     ('weekly', 'trust', 3, ['每周回顾', 'Weekly review'],
      ['打回了，同样的错下次还犯。', 'I sent something back, and the same mistake came again.'],
-     ['每周回顾一次，把打回变成一条检查。', 'Once a week, rejections are turned into checks.'], None),
+     ['每周回顾一次，把打回变成一条检查。到现在做过两次。', 'Once a week, rejections are turned into checks. Done twice so far.'], None),
 ]
 LOOP_T = {
     'title': ['现在的全貌：点一版，看那一版加了什么。', 'The whole picture now: pick a version to see what it added.'],

@@ -39,7 +39,7 @@ def _site_email():
     return v
 
 EMAIL = _site_email()
-VERSION = '20261210n'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
+VERSION = '20261210p'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
 SITE = 'https://www.tobiefeng.com'       # 线上地址，必须带 www；canonical、分享卡片、站点地图都用它
 
 def t(zh, en, lang): return zh if lang == 'zh' else en
@@ -548,6 +548,63 @@ BRIEF_LABELS = [['问题', 'Problem'], ['我的关键决定', 'Key decisions'], 
 # 决策块（2026-11-16）：section 上的可选键 'decision'，四行，每行 [zh, en]；沿用开头摘要的细线表格样式，放在正文之后、图之前
 DECISION_LABELS = [['问题', 'Problem'], ['考虑过的方案', 'Alternative considered'], ['为什么没选', 'Why not'], ['结果', 'Outcome']]
 
+# 2026-12-10 第二轮（Agent Matrix 项目汇报厚度，预览分支 preview/am-regroup，做法单 side-session-notes/.../10-第二轮做法单.md 第 3 节）：
+# 每版正文下面三样：版本概览（四格，沿用 .case-spec）、决策记录（一行一条折叠，点开五行细线表，沿用 .case-brief）、迭代日志（一行折叠里一张三列表）。
+# 字段名、标签都在这里，cases.py 里只写内容。没有这几个键的章节一个字都不变
+OVERVIEW_LABELS = [['场景', 'Context'], ['核心问题', 'Core problem'], ['这一版的判断', 'The call in this version'], ['怎么看结果', 'How results were read']]
+RECORD_FIELDS = {'signal': ['问题信号', 'Signal'], 'options': ['方案对比', 'Options'], 'call': ['我的决定', 'My call'],
+                 'rollout': ['上线和验证', 'Rollout & check'], 'open': ['遗留', 'Open issues']}
+RECORD_TAGS = {'reject': ['我打回', 'Rejected'], 'nonrec': ['我选了非推荐项', 'Chose non‑recommended'], 'chose': ['我在选项里定', 'Chose among options'],
+               'approved': ['照建议通过', 'Approved as proposed'], 'need': ['我提的需求', 'My request']}
+
+def overview_html(rows, lang):
+    """版本概览：四格一行（≤860 两格、≤520 一格，跟案例头事实卡同一套 .case-spec）"""
+    return ('<dl class="case-spec case-overview" data-component="Version overview">'
+            + ''.join(f'<div><dt>{T(k, lang)}</dt><dd>{T(v, lang)}</dd></div>' for k, v in zip(OVERVIEW_LABELS, rows)) + '</dl>')
+
+def mini_table(tb, lang, cls=''):
+    """细线小表（决策记录里的线上统计、迭代日志、04 的两张表）：tb = {'cols': [[zh, en]…], 'rows': [[[zh, en]…]…], 'note': [zh, en]}。
+    ≤520 宽每行竖排，每格前面带列名（styles.css .case-table）"""
+    head = ''.join(f'<th scope="col">{T(c, lang)}</th>' for c in tb['cols'])
+    body = ''.join('<tr>' + ''.join(f'<td data-k="{escape(T(c, lang))}">{T(v, lang)}</td>' for c, v in zip(tb['cols'], r)) + '</tr>' for r in tb['rows'])
+    note = f'<p class="case-table__note">{T(tb["note"], lang)}</p>' if tb.get('note') else ''
+    return f'<div class="case-table{" " + cls if cls else ""}"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>{note}'
+
+def record_html(r, lang, open_=False):
+    """决策记录的一条：一行折叠（fold 同一套 .case-module），合上时 日期 · 标题 · 标签；点开五行细线表 + 末尾分工小字。
+    全部先带 open 出页面，不是默认展开的标 data-closed，紧跟着的一小段脚本把它们合上：没开脚本、打印时（site.js beforeprint）都是全展开"""
+    rows = ''.join(f'<div><dt>{T(RECORD_FIELDS[k], lang)}</dt><dd>{T(v, lang)}</dd></div>' for k, v in r['rows'])
+    extra = mini_table(r['table'], lang, 'case-table--stats') if r.get('table') else ''
+    roles = f'<p class="case-record__roles">{T(r["roles"], lang)}</p>' if r.get('roles') else ''
+    tag = T(RECORD_TAGS[r['tag']], lang)
+    return (f'<details class="case-module case-module--fold case-record" open{"" if open_ else " data-closed"}><summary><span class="case-module__name">'
+            f'<span class="case-record__date">{T(r["date"], lang)}</span><span class="case-record__title">{T(r["title"], lang)}</span>'
+            f'<span class="chip case-record__tag">{tag}</span></span><span class="case-module__mark" aria-hidden="true"></span></summary>'
+            f'<div class="case-module__body"><dl class="case-brief case-decision case-record__rows">{rows}</dl>{extra}{roles}</div></details>')
+
+# 默认合上的那几条：页面解析到这里就合上（不等 site.js，免得先展开再收起跳一下）
+FOLD_CLOSE_JS = "<script>document.currentScript.previousElementSibling.querySelectorAll('details[data-closed]').forEach(function(d){d.open=false})</script>"
+
+def records_html(s, lang):
+    """一节的决策记录 + 迭代日志 + 04 的表（'decisions'、'changelog'、'tables'、'coda'），接在正文和图后面、注释前面"""
+    h = ''
+    if s.get('decisions'):
+        h += (f'<h3 class="case-then case-records__title">{t("决策记录", "Decision log", lang)}</h3><div class="case-folds case-records">'
+              + ''.join(record_html(r, lang, j == 0) for j, r in enumerate(s['decisions'])) + '</div>' + FOLD_CLOSE_JS)
+    for tb in s.get('tables', []):
+        h += f'<h3 class="case-then">{T(tb["title"], lang)}</h3>' + mini_table(tb, lang)
+    if s.get('changelog'):
+        cl = s['changelog']
+        n = len(cl['rows'])
+        body = mini_table({'cols': [['日期', 'Date'], ['改了什么', 'What changed'], ['起因', 'Why']], 'rows': cl['rows'], 'note': cl.get('note')}, lang, 'case-table--log')
+        h += (f'<h3 class="case-then case-records__title">{t("这一版还改了什么", "What else changed in this version", lang)}</h3><div class="case-folds case-records">'
+              f'<details class="case-module case-module--fold case-record case-record--log" open data-closed><summary><span class="case-module__name">'
+              f'{t(f"迭代日志 · {n} 条", f"Changelog · {n} entries", lang)}</span><span class="case-module__mark" aria-hidden="true"></span></summary>'
+              f'<div class="case-module__body">{body}</div></details></div>' + FOLD_CLOSE_JS)
+    if s.get('coda'):
+        h += f'<div class="prose"><p>{T(s["coda"], lang)}</p></div>'
+    return h
+
 CASE_TITLES = {   # conclusion headlines, aligned with the PDF deck
     'agent-matrix': ['一组 AI 干活，要我定的事写成一张卡。', 'A group of AI agents does the work, and what needs my decision comes to me as a card.'],   # 2026-12-10 按三版重排（预览分支），和 PROJECTS 一起换；之前是卡 20261124-012 选 A 的标题；PDF 里还没有这个案例
     'qingju': ['把成长奖励接到骑行上。', 'Connect cycling rewards to the reasons people ride.'],
@@ -805,7 +862,8 @@ def figure_html(f, lang):
             top = max(aspect(src) for src, _ in it['row'])
             h = min(min(it['w'], MANIFEST[src][0]) / aspect(src) for src, _ in it['row'])   # 这一行能做到的最大共同高度
             return ''.join(cell(src, lbl, round(h * aspect(src), 1), f';flex:{aspect(src) / top:.4f} 1 0') for src, lbl in it['row'])
-        rows = ''.join(f'<div class="stack__row">{row_html(it)}</div>' if isinstance(it, dict)
+        # 2026-12-10 第二轮（Agent Matrix 01 飞书两张）：row 带 'wrap': True 的，≤640 宽改回上下排（styles.css .stack__row--wrap）
+        rows = ''.join(f'<div class="stack__row{" stack__row--wrap" if it.get("wrap") else ""}">{row_html(it)}</div>' if isinstance(it, dict)
                        else cell(pick(it), it[1], MANIFEST[pick(it)][0]) for it in f['items'])
         # 'cap_hidden'（2026-11-28，Agent Matrix 01 节）：图注已经写在外面那一行折叠里，下面不再出一遍；图注照样当 alt
         return f'<figure class="figure frame-block">{label}<div class="frame frame--canvas"><div class="stack">{rows}</div></div>{"" if f.get("cap_hidden") else cap}</figure>'
@@ -848,6 +906,8 @@ def _section_inner(s, key, n, lang):
         for k, para in enumerate(paras, 1):
             run.append(para)
             here = ''
+            if k == 1 and s.get('overview'):
+                here += overview_html(s['overview'], lang)
             if ft and ft['after'] == k:
                 r = ft['row']
                 here += f'<div class="ba-lead"><p class="label">{r[0][i]}</p><p class="ba-lead__quote"><strong>{r[1][i]}</strong></p><p>{r[2][i]}</p></div>'
@@ -860,6 +920,7 @@ def _section_inner(s, key, n, lang):
                 run = []
         if run:
             h += f'<div class="{box}">{"".join(run)}</div>'
+        h += records_html(s, lang)
         if 'insight' in s:
             h += f'<div class="note" data-component="Tobie’s note"><span class="note__face" aria-hidden="true"></span><div><div class="note__who">{t("Tobie 的注释", "Tobie’s note", lang)}</div><p class="note__text">{s["insight"][i]}</p></div></div>'
         return h

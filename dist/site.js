@@ -135,6 +135,18 @@ document.querySelectorAll('.case-module > summary').forEach(sum => {
   });
 });
 
+/* decision logs (2026-12-10, round 2 of the Agent Matrix page): every row leaves the server open, and the ones not open by default
+   are closed by a tiny inline script right after them (build.py FOLD_CLOSE_JS), so without scripts everything shows.
+   Printing opens them all, and puts back the ones the reader had closed afterwards */
+(() => {
+  let shut = [];
+  window.addEventListener('beforeprint', () => {
+    shut = [...document.querySelectorAll('.case-record:not([open])')];
+    shut.forEach(d => { d.open = true; });
+  });
+  window.addEventListener('afterprint', () => { shut.forEach(d => { d.open = false; }); shut = []; });
+})();
+
 /* numbered pins (2026-11-26): pointing at or tabbing to a line under a figure enlarges the pin with the same number
    (styles.css keeps it still when the system asks for reduced motion) */
 document.querySelectorAll('.pin-notes li[data-pin]').forEach(li => {

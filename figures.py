@@ -557,11 +557,12 @@ FIGURES = {
   # 2026-11-29（PM 面试官清单 P2-8）：两张图各有自己的替代文字和短名（'alts'，build.py 的 stack 读它）
   {'kind': 'stack', 'prov': 'original', 'project': 'matrix', 'after': 2,
    'label': ['', ''],
-   'items': [('agent-matrix/feishu-gantt-top13', ['', '']), ('agent-matrix/feishu-kanban', ['', ''])],
+   # 2026-12-10 第二轮（做法单 10 第 4.1 节）：两张改成左右并排一行（'row'），≤640 宽回到上下排（'wrap'）
+   'items': [{'row': [('agent-matrix/feishu-gantt-top13', ['', '']), ('agent-matrix/feishu-kanban', ['', ''])], 'w': 1418, 'wrap': True}],
    'alts': {
     'agent-matrix/feishu-gantt-top13': (['飞书多维表的甘特视图：13 行任务，每行有状态、进度条和横跨 2026 年 10 月到 12 月的时间条。', 'The Gantt view of a Feishu Base table: 13 tasks, each with a status, a progress bar and a time bar running from October to December 2026.'], ['飞书甘特视图', 'Feishu Gantt view']),
     'agent-matrix/feishu-kanban': (['飞书多维表的看板视图：按未开始、进行中、完成分三列，每张卡写着计划开始、计划结束、进度和项目。', 'The kanban view of a Feishu Base table, in three columns (not started, in progress, done); each card shows planned start, planned end, progress and project.'], ['飞书看板视图', 'Feishu kanban view'])},
-   'caption': ['上：我定的计划。下：agent 此刻在做什么。', 'Top: the plan I set. Bottom: what each agent is doing now.']},
+   'caption': ['甘特图：我定的计划。看板：agent 此刻在做什么。', 'Gantt: the plan I set. Kanban: what each agent is doing now.']},
   # 2026-11-30（PM 面试官清单 P1-5，卡 20261130-004 本人选 A）：解剖图。整张卡缩小放左边，五个问题各钉一个编号，右边五行短注；窄屏短注排到图下面。
   # 原图上量的位置见 ~/其他任务/claudestudy/evidence/2026-11-29-作品集-AgentMatrix-PM面试官清单/P1-拍板/五问位置.md。图和钉没动，只从 02 节挪到 01 节
   {'kind': 'image', 'src': 'agent-matrix/review-card', 'prov': 'original', 'project': 'matrix', 'after': 4,
@@ -576,7 +577,7 @@ FIGURES = {
  ('agent-matrix', 2): [
   {'kind': 'image', 'src': 'agent-matrix/fig-daily-cards-zh', 'src_en': 'agent-matrix/fig-daily-cards-en', 'prov': 'diagram', 'project': 'matrix', 'after': 1,
    'label': ['每天新来的卡', 'New cards each day'],
-   'caption': ['柱子上的数是当天所有项目的卡，深色是作品集的。', 'The number above each bar counts every project that day; the dark part is the portfolio.']},
+   'caption': ['柱子上的数是当天所有项目的卡，深色是作品集的。11-24 只数到北京时间晚上 9 点半。', 'The number above each bar counts every project that day; the dark part is the portfolio. 24 November is counted only to about 9:30 pm Beijing time.']},
   # 2026-11-28（做法单 03节拆短，卡 20261126-009 选 A）：首页封面那组一个框里的前后对比（用按这一栏两倍宽另导的一份，-w，1904 宽）。
   # 2026-11-30（卡 20261130-007 选 A）：「改之后」照现在的本机首页重截；11-18 那版原图留着：sources/work/agent-matrix/ba-covers-after-1118.png、ba-covers-after-en-1118.png
   {'kind': 'compare', 'prov': 'original', 'project': 'matrix', 'at_feature': True,
@@ -588,7 +589,7 @@ FIGURES = {
  ],
  # 03：第 3 段后 sittings()（prototypes.py section_demo）；第 4 段后不放图（`pre` 那一块没有现成的详情图）；第 5 段后 AI 初审那张截图（原 '4-first'）
  ('agent-matrix', 3): [
-  {'kind': 'image', 'src': 'agent-matrix/rc-first', 'prov': 'original', 'project': 'matrix', 'label': ['', ''], 'after': 5,
+  {'kind': 'image', 'src': 'agent-matrix/rc-first', 'prov': 'original', 'project': 'matrix', 'label': ['', ''], 'after': 4,   # 2026-12-10 第二轮：正文缩成四段，跟着「AI 初审」那段
    'caption': ['审核中心截图，示例数据', 'Review centre screenshot, example data']},
  ],
 }

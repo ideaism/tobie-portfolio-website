@@ -39,7 +39,7 @@ def _site_email():
     return v
 
 EMAIL = _site_email()
-VERSION = '20261210r'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
+VERSION = '20261210s'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
 SITE = 'https://www.tobiefeng.com'       # 线上地址，必须带 www；canonical、分享卡片、站点地图都用它
 
 def t(zh, en, lang): return zh if lang == 'zh' else en
@@ -590,11 +590,19 @@ def decision_panel(d, lang, pid):
     for q in (qs if qs and isinstance(qs[0], list) else [qs] if qs else []):
         sig += f'<blockquote class="decision__quote"><p>{T(q, lang)}</p></blockquote>'
     if sig:
-        rows += row('signal', sig)
+        rows += row('signal', sig, 'signal')
+    # 第四段（2026-12-10）：宽屏（≥1100）照「一页纸」排：信号 | 查到的（没有就放结果的大数字）/ 选项通栏 / 结果两列 | 遗留、引出 / 统计表通栏。
+    # 窄屏照旧一列，styles.css 用 order 排回 信号 → 查到的 → 选项 → 结果 → 遗留 → 引出
+    stats = ('<dl class="decision__stats">' + ''.join(f'<div><dt>{T(s["label"], lang)}</dt><dd>{T(s["num"], lang)}</dd></div>' for s in d['stats'][:2]) + '</dl>') if d.get('stats') else ''
+    side = ''
     if d.get('evidence'):
         ev = f'<p class="decision__note">{T(d["evidence_note"], lang)}</p>' if d.get('evidence_note') else ''
         ev += ('<dl class="decision__evidence">' + ''.join(f'<div><dd>{T(e["num"], lang)}</dd><dt>{T(e["label"], lang)}</dt></div>' for e in d['evidence'][:4]) + '</dl>')
-        rows += row('evidence', ev)
+        if d.get('evidence_after'):   # 查到的数下面那句结论跟着数走，不放进选项
+            ev += f'<p class="decision__after">{T(d["evidence_after"], lang)}</p>'
+        rows += row('evidence', ev, 'evidence'); side = 'evidence'
+    elif stats:
+        rows += row('result', stats, 'stats'); side = 'stats'
     opts = ''
     if d.get('options_note'):   # 第三轮：说明在前（多以「：」引出下面的选项）
         opts += f'<p class="decision__note">{T(d["options_note"], lang)}</p>'
@@ -608,30 +616,30 @@ def decision_panel(d, lang, pid):
             badges = f'<span class="decision__badges">{rec}{mine}</span>' if rec or mine else ''
             return (f'<li class="decision__opt{" is-picked" if o.get("picked") else ""}">{key}'
                     f'<span class="decision__optbody"><span class="decision__opttext">{T(o["text"], lang)}</span>{then}</span>{badges}</li>')
-        opts += '<ul class="decision__opts">' + ''.join(opt(o) for o in d['options']) + '</ul>'
+        n = len(d['options'])
+        opts += f'<ul class="decision__opts decision__opts--{min(n, 3)}">' + ''.join(opt(o) for o in d['options']) + '</ul>'
     if opts:
-        rows += row('options', opts)
-    res = ''
-    if d.get('stats'):
-        res += ('<dl class="decision__stats">' + ''.join(f'<div><dt>{T(s["label"], lang)}</dt><dd>{T(s["num"], lang)}</dd></div>' for s in d['stats'][:2]) + '</dl>')
+        rows += row('options', opts, 'options')
+    res = stats if side != 'stats' else ''
     if d.get('result'):
         res += f'<p>{T(d["result"], lang)}</p>'
-    if d.get('table'):
-        if d['table'].get('title'):
-            res += f'<p class="decision__tabletitle">{T(d["table"]["title"], lang)}</p>'
-        res += mini_table(d['table'], lang, 'case-table--stats')
     if res:
-        rows += row('result', res)
+        rows += row('result', res, 'result' + (' is-cont' if side == 'stats' else ''))
     if d.get('open'):
         rows += row('open', f'<p>{T(d["open"], lang)}</p>', 'open')
     if d.get('next'):
         rows += row('next', f'<p>{T(d["next"], lang)}</p>', 'next')
+    if d.get('table'):
+        tb = f'<p class="decision__tabletitle">{T(d["table"]["title"], lang)}</p>' if d['table'].get('title') else ''
+        tb += mini_table(d['table'], lang, 'case-table--stats')
+        rows += f'<div class="decision__row decision__row--table"><dt aria-hidden="true"></dt><dd>{tb}</dd></div>'
+    flags = ' '.join(['has-side' if side else 'no-side', 'has-open' if d.get('open') else '', 'has-next' if d.get('next') else ''])
     roles = f'<p class="decision__roles">{T(d["roles"], lang)}</p>' if d.get('roles') else ''
     tag = f'<span class="chip decision__tag">{T(RECORD_TAGS[d["tag"]], lang)}</span>' if d.get('tag') else ''
     return (f'<article class="decision__panel" id="{pid}" data-panel>'
             f'<p class="decision__flat"><span class="decision__date">{T(d["date"], lang)}</span>{T(d["short"], lang)}</p>'
             f'<div class="decision__head">{tag}<h4 class="decision__call">{T(d["call"], lang)}</h4></div>'
-            f'<dl class="decision__rows">{rows}</dl>{roles}</article>')
+            f'<dl class="decision__rows {flags.strip()}">{rows}</dl>{roles}</article>')
 
 def decisions_html(s, lang, uid):
     """一版的决策记录部件。uid 用来拼面板和左栏按钮的 id（同一页中英各一份，不会撞）"""
@@ -657,7 +665,8 @@ def decisions_html(s, lang, uid):
              f'<span class="decision__count" aria-hidden="true"></span>'
              f'<button type="button" class="decision__step" data-step="1">{t("下一个", "Next", lang)}<span aria-hidden="true"> ›</span></button></div>')
     return (title + f'<div class="decision" data-decisions data-default="{s.get("decisions_open", 0)}" data-component="Decision log">'
-            f'<div class="decision__rail" role="tablist" aria-orientation="vertical" aria-label="{t("决策记录", "Decision log", lang)}">{tabs}</div>'
+            f'<div class="decision__side"><div class="decision__rail" role="tablist" aria-orientation="vertical" aria-label="{t("决策记录", "Decision log", lang)}">{tabs}</div>'
+            f'<p class="decision__who">{t("方案多数由 Claude 起草；我提需求、打回、在选项里选。", "Claude drafts most of the plans; I set the brief, send work back and choose among the options.", lang)}</p></div>'
             f'<div class="decision__panels">' + ''.join(p for _, _, p in items) + f'{pager}</div></div>')
 
 def records_html(s, lang, uid='dl'):

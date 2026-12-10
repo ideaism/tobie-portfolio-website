@@ -39,7 +39,7 @@ def _site_email():
     return v
 
 EMAIL = _site_email()
-VERSION = '20261210a'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
+VERSION = '20261210c'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
 SITE = 'https://www.tobiefeng.com'       # 线上地址，必须带 www；canonical、分享卡片、站点地图都用它
 
 def t(zh, en, lang): return zh if lang == 'zh' else en
@@ -614,7 +614,9 @@ def figure_html(f, lang):
     # 图名留空（['', '']）、来源标签也不显示时，整行 frame-label 不出（2026-11-23：交接单只给了图注的图）
     has_label = T(f.get('label', ['', '']), lang) or T(prov_text, lang)
     # 'scroll' 的图（2026-11-27 第 2 版，卡 20261127-004：「可上下滑动」压住了表单和正文）：提示挪到图名那一行右边，不盖界面
-    hint = f'<span class="shot-scroll__hint" aria-hidden="true">{t("可上下滑动", "Scroll to see more", lang)}</span>' if f.get('scroll') else ''
+    # 2026-12-10（设计审查库试审「滚动卡住」）：手机上窗口里不滑、点开看整张，提示换成另一句（styles.css 按屏宽二选一）
+    hint = (f'<span class="shot-scroll__hint" aria-hidden="true"><span class="shot-scroll__swipe">{t("可上下滑动", "Scroll to see more", lang)}</span>'
+            f'<span class="shot-scroll__tap">{t("点开看整张", "Tap to see it all", lang)}</span></span>') if f.get('scroll') else ''
     # 2026-11-27 第 2 版：PlayBook 的提示挪到图名那一行，不压界面；Agent Matrix 归另一条线，先不跟着改
     # 2026-11-29（PM 面试官清单 P1-5）：Agent Matrix 的示例审核卡也跟着挪上去，全站带 'scroll' 的图都不再压界面
     hint_up = hint

@@ -106,6 +106,8 @@ class Case3D(unittest.TestCase):
             if old is None:
                 self.skipTest(f'取不到 {BASE} 的旧文件')
             new = re.sub(r'<p class="h3-giant case-giant".*?</p>', ' ', p.read_text(encoding='utf-8'), flags=re.S)
+            # 2026-12-10（设计审查库试审「滚动卡住」）：滑动窗多了手机上才显示的「点开看整张」，这里不算改文案
+            new = re.sub(r'<span class="shot-scroll__tap">[^<]*</span>', '', new)
             self.assertEqual(visible_text(new), visible_text(old), (lang, s))
 
     def test_home_html_unchanged_except_version(self):

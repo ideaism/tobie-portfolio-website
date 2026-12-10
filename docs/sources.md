@@ -773,3 +773,18 @@ PlayBook
 - 怎么做的：不是整张重画。Codex 照原图出过三版（只睁眼、睁眼放松、淡淡的笑），都把整张图重画了：皮肤块面被抹平、变粉，人显年轻。所以最后用的版本 A 是在原图上贴补：线上原图一个像素都不动，只把“淡淡的笑”那版的两只眼睛（镜片里面一小块）、“睁眼放松”那版的嘴贴回去。边缘羽化 4–6 像素，按周围皮肤校色；镜框下缘、外眼角的发梢扣回原图；右眼高光改成和左眼一样的小圆点。脚本是 `worktrees/portfolio-avatar-v2/raw/r7/composite.py`（证据文件夹 `卡/附件/` 里也有一份）。深度图、法线图照旧用 `depth.py` 从新图算，和原表情那套只有 700 个像素差 1 级。
 - 原图：`sources/home3d/bust-25d.png`、`bust-25d-depth.png`、`bust-25d-normal.png` 换成了版本 A。原表情那三张改名留着：`bust-25d-原表情.png`、`bust-25d-原表情-depth.png`、`bust-25d-原表情-normal.png`。`04-shared/网站原图/home3d/` 里同样换了、同样留着，md5 一致。版本 A 的出图原件在 `worktrees/portfolio-avatar-v2/raw/r7/`（`mix-pad.png`、`maps-mix/`）。证据：`~/其他任务/claudestudy/evidence/2026-12-10-作品集-新形象柔和表情`。
 - 回退到原表情：把改名留着的三张改回 `bust-25d*.png`，`python3 tools/prepare_assets.py tobie/bust tobie/bust-depth tobie/bust-normal`，`python3 build.py`，再部署。
+
+## 2026-12-10：PlayBook 滑动窗和活动页三栏滑到头不再卡住整页（设计审查库试审；卡 20261210-012 通过后合进 main 部署）
+
+- 起因：设计审查库第一次试审（`~/其他任务/设计审查库/试用/2026-12-10-作品集-首页和PlayBook.md` 第三节第 1 处）。05 Studio 活动页原型的三栏、06 节的三个滑动窗口一直开着 `overscroll-behavior: contain`（卡 20261126-005 定的 M-11：滑到头那一下不带着整页走），结果滑到头以后，指针或手指在框上，整页怎么都滚不动。1440、390 都复现。
+- 改了什么：
+  - `styles.css`：框本身不再写 `contain`，只有 `[data-held]` 时才 contain。手机（≤640）框里不滑：活动页三栏 `overflow-y:hidden`，滑动窗也是，点一下打开整张大图（原来的放大灯箱），提示换成「点开看整张 / Tap to see it all」（`build.py` 两句都出，按屏宽显示一句）。打印时窗口和图的高度退回 `auto`。
+  - `site.js`「Scroll hand-off」：滚轮或方向键正在滚框时加 `data-held`，框停 350ms 后去掉；顶着头继续滚轮会续上。「滑到头没有」按框上次停下的位置算（滚轮监听是被动的，跑的时候框已经被滚过了，物品、配方两栏只能滑 96，一格滚轮就到底，不这样算永远留不住）。手指不加 `data-held`，浏览器自己会把一次手势留在开始的框里。滑动窗和里面的图高度取整到整像素（526.5 高的窗口配 957.83 高的图，能滑 431.33，手指停在 431，下一下拖会白花在剩下的三分之一像素上）。
+  - `prototype.js` 只改了注释；`docs/design-system.md` 原则 5、Figure 滑动窗、活动页三栏三处跟着改。
+- 量的：`tests/scroll_handoff.mjs`（新）用本机 Chrome 无头真滚：1440 和 390，滚轮一串（每 50ms 一下）+ `Input.dispatchTouchEvent` 手指拖，每一下记整页 scrollY 和框的 scrollTop。改前 69 项没过 48 项；改后第 1 轮没过 7 项（96 像素的两栏、挑战页窗口的小数高度、测试自己认图地址的正则），改完再量见证据里的 `前后对比.md`。单元测试加 `tests/test_scroll_handoff.py`，改了 `test_campaign.py`、`test_prototypes.py`、`test_case3d.py`（多出的手机提示不算改文案）。
+- 证据：`~/其他任务/claudestudy/evidence/2026-12-10-作品集-PlayBook滚动卡住/`（`改前/`、`改后-第1轮/`、`改后/` 各有 `scroll_handoff.json` 和截图，`前后对比.md` 一张表看完）。
+- 第 2 版（卡 20261210-012 本人通过，意见「按照 Gemini 的建议修改然后直接部署」）：Gemini 初审挑了两条。
+  - 活动页侧边卡第 1 条「任务、物品、配方三栏各自滑」在手机上不对了（手机三栏不在栏里滑）：`prototypes.py` 的 STUDIO 加 `how_wide`（只在宽屏显示的提示序号），出成 `<li class="studio__how-wide">`，`styles.css` 在 ≤640 藏掉，编号跟着变成 1、2。
+  - 提示胶囊没拍近景、没查桌面会不会两句重影：`tests/scroll_handoff.mjs` 加「看字」一段，1440 / 390 中英文逐个查滑动窗的提示只显示一句、一行、不出图框，侧边卡宽屏 3 条、手机 2 条，并拍近景图。
+  - `VERSION` 换成 `20261210c`。
+- 回退：`git revert` 这次的提交，`python3 build.py`。

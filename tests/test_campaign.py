@@ -121,7 +121,11 @@ class CampaignCodeTests(unittest.TestCase):
     def test_columns_scroll_on_their_own(self):
         rule = re.search(r'\.cp__col\{([^}]+)\}', CSS).group(1)
         self.assertIn('overflow-y:auto', rule)
-        self.assertIn('overscroll-behavior:contain', rule, 'reaching the end of a column must not drag the page')
+        # 2026-12-10 (设计审查库 trial 「滚动卡住」): contain only while the column is being scrolled; all the time it trapped the page
+        self.assertNotIn('overscroll-behavior', rule, 'a column at its end must let the next push scroll the page')
+        self.assertRegex(CSS, r'\.cp__col\[data-held\]\{overscroll-behavior:contain\}|\.cp__col\[data-held\]\s*[,{][^}]*overscroll-behavior:contain',
+                         'the push that reaches the end must not drag the page')
+        self.assertRegex(CSS, r'@media \(max-width:640px\)\{\.cp__col\{overflow-y:hidden\}\}', 'phones: the columns do not scroll inside')
 
     def test_hover_shows_the_card_click_opens_the_item(self):
         body = lab_body()

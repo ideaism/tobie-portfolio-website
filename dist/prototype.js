@@ -1889,7 +1889,8 @@ function drafterLab(root) {
 
 /* 6f. Campaign page (2026-11-27, card 20261127-006 option A)
    The Studio campaign page at its own 1440 × 810 size, scaled to the stage. Missions, items and recipes are three
-   scroll boxes of their own (overscroll stays inside them); pointing at an item shows the source's hover card;
+   scroll boxes of their own (the push that reaches an end stays inside, the next one scrolls the page: site.js «Scroll
+   hand-off», 2026-12-10; on phones they do not scroll inside); pointing at an item shows the source's hover card;
    clicking it opens the item page, and "‹ Christmas Event" comes back with every column where it was. */
 const CP_EXCL = '<svg class="cp__excl" viewBox="0 0 24 24" fill="none" aria-hidden="true"><mask id="cp-m" fill="#fff"><path d="M14.5981 20.5C13.4434 22.5 10.5566 22.5 9.40192 20.5L2.47372 8.5C1.31902 6.5 2.7624 4 5.0718 4L18.9282 4C21.2376 4 22.681 6.5 21.5263 8.5L14.5981 20.5Z"/></mask><path d="M18.9282 4L5.0718 4C2.7624 4 1.31902 6.5 2.47372 8.5L9.40192 20.5C10.5566 22.5 13.4434 22.5 14.5981 20.5L21.5263 8.5C22.681 6.5 21.2376 4 18.9282 4Z" stroke-width="4" stroke="#F95757" mask="url(#cp-m)"/><path d="M13 7V9H11V7H13ZM11 17V10H13V17H11Z" fill-rule="evenodd" clip-rule="evenodd" fill="#F95757"/></svg>';
 const CP_EMPTY = '<svg class="cp__empty" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 13.5h3.2l1.3 2h4l1.3-2h3.2M5.5 13.5 7.4 9h9.2l1.9 4.5v4.5H5.5zM12 3.5v2.5M7 5l1.3 2M17 5l-1.3 2" fill="none" stroke="#555" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';

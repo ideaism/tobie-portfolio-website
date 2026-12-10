@@ -51,6 +51,14 @@ class ScrollHandoff(unittest.TestCase):
             self.assertGreaterEqual(n, 3)
             self.assertEqual(html.count(f'<span class="shot-scroll__tap">{tap}</span>'), n)
 
+    def test_campaign_tip_only_on_wide_screens(self):
+        # 2026-12-10, card 20261210-012 (Gemini's first review): phones do not scroll the columns, so the tip that says they do is wide-only
+        self.assertIn('@media (max-width:640px){ol.studio__how li.studio__how-wide{display:none}}', CSS)
+        for lang, tip in (('', '任务、物品、配方三栏各自滑'), ('en/', 'Missions, items and recipes scroll on their own')):
+            html = (ROOT / 'dist' / lang / 'work' / 'playbook' / 'index.html').read_text(encoding='utf-8')
+            self.assertEqual(html.count(f'<li class="studio__how-wide">{tip}</li>'), 1)
+            self.assertEqual(html.count('studio__how-wide'), 1, 'only that tip is wide-only')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -99,9 +99,9 @@ async function launch(chrome, prof) {
       await sleep(60);
       await cmd('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     },
-    async shot(name) {
+    async shot(name, clip) {
       if (!OUT) return;
-      const r = await cmd('Page.captureScreenshot', { format: 'jpeg', quality: 80 });
+      const r = await cmd('Page.captureScreenshot', { format: 'jpeg', quality: 85, ...(clip ? { clip: { ...clip, scale: 1 } } : {}) });
       writeFileSync(join(OUT, name + '.jpg'), Buffer.from(r.result.data, 'base64'));
     },
     async close() {
@@ -225,6 +225,45 @@ async function tapTest(page, where, key) {
   return { 输入: '点一下', 框: BOXES[key].name, 提示: hint, 灯箱: lb, 整页: [Y0, Y1] };
 }
 
+// 截图的 clip 是按整页算的（不是按窗口），所以坐标要加上 scrollX / scrollY。
+// 字：滑动窗的提示胶囊按屏宽只显示一句（宽屏「可上下滑动」、手机「点开看整张」），不重影、不折行、不出框；
+// 活动页侧边卡「三栏各自滑」那条只在宽屏有（手机三栏不在栏里滑）。截近景图（卡 20261210-012 Gemini 初审要的）。
+const HINT = { zh: ['可上下滑动', '点开看整张'], en: ['Scroll to see more', 'Tap to see it all'] };
+const COLS_TIP = { zh: '三栏各自滑', en: 'scroll on their own' };
+async function copyTest(page, where, lang, phone) {
+  const out = {};
+  const [swipe, tap] = HINT[lang], want = phone ? tap : swipe;
+  for (const key of ['remix-detail', 'remix-page']) {
+    const g = await prep(page, key);
+    if (!g) { check(where, `${BOXES[key].name}：找到框`, false, '页面上没找到'); continue; }
+    const h = await page.ev(`(()=>{const v=${BOXES[key].find};const f=v.closest('figure');const h=f.querySelector('.frame-label .shot-scroll__hint')||f.querySelector('.shot-scroll__hint');
+      if(!h) return null; const r=h.getBoundingClientRect(), fr=f.getBoundingClientRect(), vr=v.getBoundingClientRect();
+      const lh=parseFloat(getComputedStyle(h).fontSize)*1.2+16;
+      return {text:h.innerText.trim(), shown:[...h.children].filter(c=>getComputedStyle(c).display!=='none').length, op:+getComputedStyle(h).opacity,
+        r:{x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height)}, lh:Math.round(lh),
+        inside:r.left>=fr.left-1&&r.right<=fr.right+1, clip:{x:Math.max(0,Math.round(fr.left+scrollX)),y:Math.round(scrollY+Math.max(0,Math.min(r.top,vr.top)-12)),
+        w:Math.round(Math.min(fr.width,innerWidth)),h:Math.round(Math.min(vr.bottom,innerHeight)-Math.max(0,Math.min(r.top,vr.top)-12))}}})()`);
+    if (!h) { check(where, `${BOXES[key].name}：有提示胶囊`, false, '没找到'); continue; }
+    check(where, `${BOXES[key].name}：提示只显示一句「${want}」`, h.text === want && h.shown === 1 && h.op > 0.5, `显示「${h.text}」，可见 ${h.shown} 句，不透明度 ${h.op}`);
+    check(where, `${BOXES[key].name}：提示一行、不出框`, h.r.h <= h.lh && h.inside, `胶囊 ${h.r.w}×${h.r.h}（一行上限 ${h.lh}），${h.inside ? '在图框里' : '出了图框'}`);
+    await page.shot(`${where}-${key}-提示近景`.replace(/[\\/:*?"<>| ]/g, '_'), { x: h.clip.x, y: h.clip.y, width: h.clip.w, height: Math.max(40, Math.min(h.clip.h, 420)) });
+    out[key] = h.text;
+  }
+  const how = await page.ev(`(()=>{const s=document.querySelector('[data-studio="campaign"]');const ol=s&&s.querySelector('ol.studio__how');if(!ol) return null;
+    ol.scrollIntoView({block:'center',behavior:'instant'});
+    const vis=[...ol.children].filter(li=>getComputedStyle(li).display!=='none').map(li=>li.innerText.trim());
+    const r=ol.closest('div').getBoundingClientRect();
+    return {vis, clip:{x:Math.max(0,Math.round(r.left+scrollX)),y:Math.round(scrollY+Math.max(0,r.top)),w:Math.round(Math.min(r.width,innerWidth)),h:Math.round(Math.min(r.height,innerHeight-Math.max(0,r.top)))}}})()`);
+  if (!how) { check(where, '活动页侧边卡：找到操作提示', false, '没找到'); return out; }
+  await sleep(300);
+  const tip = how.vis.some(t => t.includes(COLS_TIP[lang]));
+  check(where, phone ? '活动页侧边卡：手机上不写「三栏各自滑」' : '活动页侧边卡：宽屏写「三栏各自滑」', phone ? !tip && how.vis.length === 2 : tip && how.vis.length === 3,
+    `显示 ${how.vis.length} 条：${how.vis.join(' / ')}`);
+  await page.shot(`${where}-活动页侧边卡-提示近景`.replace(/[\\/:*?"<>| ]/g, '_'), { x: how.clip.x, y: how.clip.y, width: how.clip.w, height: Math.max(40, how.clip.h) });
+  out.活动页提示 = how.vis;
+  return out;
+}
+
 const chrome = findChrome();
 if (!chrome) { console.log('跳过：找不到 Chrome。这不算通过。'); process.exit(2); }
 const srv = await serve();
@@ -241,6 +280,8 @@ try {
       const phone = w < 768;
       // 滚轮（不开触屏模拟）
       await page.size(w, h, false); await page.go(url);
+      report.测了.push({ 页: lang, 宽: w, 输入: '看字', ...(await copyTest(page, `${lang} ${w}`, lang, phone)) });
+      await page.go(url);
       for (const key of keys) {
         const where = `${lang} ${w}`;
         const r = await wheelTest(page, where, key, phone);

@@ -626,6 +626,7 @@ html:not(.js) .case-tab+.case-tab{margin-top:var(--s-9);border-top:1px solid var
 /* 2026-11-25（优化方案第 1 批）：三条提示改成编号小圆点，和 SMT 第二个 Tab 的编号气泡一个说法 */
 ol.studio__how{list-style:none;padding-left:0;counter-reset:how}
 ol.studio__how li{counter-increment:how;display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:baseline}
+@media (max-width:640px){ol.studio__how li.studio__how-wide{display:none}}   /* 2026-12-10: a tip that does not hold on phones (the campaign columns do not scroll there); the counter skips it */
 ol.studio__how li::before{content:counter(how);display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--teal);color:#fff;font-size:.75rem;font-weight:700;line-height:1;transform:translateY(-1px)}
 .studio__right{display:grid;gap:var(--s-4)}
 .studio__right .proto__note{min-height:0}

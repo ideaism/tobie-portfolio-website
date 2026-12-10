@@ -774,7 +774,7 @@ PlayBook
 - 原图：`sources/home3d/bust-25d.png`、`bust-25d-depth.png`、`bust-25d-normal.png` 换成了版本 A。原表情那三张改名留着：`bust-25d-原表情.png`、`bust-25d-原表情-depth.png`、`bust-25d-原表情-normal.png`。`04-shared/网站原图/home3d/` 里同样换了、同样留着，md5 一致。版本 A 的出图原件在 `worktrees/portfolio-avatar-v2/raw/r7/`（`mix-pad.png`、`maps-mix/`）。证据：`~/其他任务/claudestudy/evidence/2026-12-10-作品集-新形象柔和表情`。
 - 回退到原表情：把改名留着的三张改回 `bust-25d*.png`，`python3 tools/prepare_assets.py tobie/bust tobie/bust-depth tobie/bust-normal`，`python3 build.py`，再部署。
 
-## 2026-12-10：PlayBook 滑动窗和活动页三栏滑到头不再卡住整页（设计审查库试审；只在本机分支 `preview/scroll-handoff`，没部署、没推送）
+## 2026-12-10：PlayBook 滑动窗和活动页三栏滑到头不再卡住整页（设计审查库试审；卡 20261210-012 通过后合进 main 部署）
 
 - 起因：设计审查库第一次试审（`~/其他任务/设计审查库/试用/2026-12-10-作品集-首页和PlayBook.md` 第三节第 1 处）。05 Studio 活动页原型的三栏、06 节的三个滑动窗口一直开着 `overscroll-behavior: contain`（卡 20261126-005 定的 M-11：滑到头那一下不带着整页走），结果滑到头以后，指针或手指在框上，整页怎么都滚不动。1440、390 都复现。
 - 改了什么：
@@ -783,4 +783,8 @@ PlayBook
   - `prototype.js` 只改了注释；`docs/design-system.md` 原则 5、Figure 滑动窗、活动页三栏三处跟着改。
 - 量的：`tests/scroll_handoff.mjs`（新）用本机 Chrome 无头真滚：1440 和 390，滚轮一串（每 50ms 一下）+ `Input.dispatchTouchEvent` 手指拖，每一下记整页 scrollY 和框的 scrollTop。改前 69 项没过 48 项；改后第 1 轮没过 7 项（96 像素的两栏、挑战页窗口的小数高度、测试自己认图地址的正则），改完再量见证据里的 `前后对比.md`。单元测试加 `tests/test_scroll_handoff.py`，改了 `test_campaign.py`、`test_prototypes.py`、`test_case3d.py`（多出的手机提示不算改文案）。
 - 证据：`~/其他任务/claudestudy/evidence/2026-12-10-作品集-PlayBook滚动卡住/`（`改前/`、`改后-第1轮/`、`改后/` 各有 `scroll_handoff.json` 和截图，`前后对比.md` 一张表看完）。
+- 第 2 版（卡 20261210-012 本人通过，意见「按照 Gemini 的建议修改然后直接部署」）：Gemini 初审挑了两条。
+  - 活动页侧边卡第 1 条「任务、物品、配方三栏各自滑」在手机上不对了（手机三栏不在栏里滑）：`prototypes.py` 的 STUDIO 加 `how_wide`（只在宽屏显示的提示序号），出成 `<li class="studio__how-wide">`，`styles.css` 在 ≤640 藏掉，编号跟着变成 1、2。
+  - 提示胶囊没拍近景、没查桌面会不会两句重影：`tests/scroll_handoff.mjs` 加「看字」一段，1440 / 390 中英文逐个查滑动窗的提示只显示一句、一行、不出图框，侧边卡宽屏 3 条、手机 2 条，并拍近景图。
+  - `VERSION` 换成 `20261210c`。
 - 回退：`git revert` 这次的提交，`python3 build.py`。

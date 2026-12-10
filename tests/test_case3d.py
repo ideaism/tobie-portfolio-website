@@ -43,6 +43,28 @@ BUST_URL = re.compile(r'/assets/work/tobie/bust\.webp\?v=\w+')
 BUST_SIZE_NEW, BUST_SIZE_OLD = 'width="1042" height="1414" alt="" class="h3-bust__img"', 'width="1040" height="1448" alt="" class="h3-bust__img"'
 
 
+# 2026-12-10（预览分支 preview/am-regroup，做法单 07「Agent Matrix 按三版重排」）：这个案例的正文整个重写了，标题、导语跟着换。
+# 案例页的可见文字不再和 527b18b 比；首页只放行这个案例卡片的标题和摘要（换回旧字以后别的地方仍然一个字都不许变）。
+AM_REGROUP = 'agent-matrix'
+
+
+def am_home_back(h):
+    """首页里 Agent Matrix 卡片的新标题、新摘要换回 527b18b 那一版的字（中英文各一处）。"""
+    from build import PROJECTS
+    old = at_base('cases.py'), at_base('build.py')
+    if None in old:
+        return h
+    p = next(x for x in PROJECTS if x['slug'] == AM_REGROUP)
+    ns = {}
+    exec(compile(old[0], 'cases_527b18b', 'exec'), ns)
+    old_deck = ns['CASES'][AM_REGROUP]['deck']
+    old_title = (['我先设计 AI 怎么问我，再用它改这份作品集。', 'I designed how AI asks me. Then I used it to rework this portfolio.'])
+    for new, prev in zip(p['title'] + p['summary'], old_title + old_deck):
+        if new in h:
+            h = h.replace(new, prev)
+    return h
+
+
 def no_version(h):
     return re.sub(r'\?v=\d{8}[a-z]?', '?v=X', h)
 
@@ -102,6 +124,8 @@ class Case3D(unittest.TestCase):
     def test_visible_text_unchanged_except_giant(self):
         """文案一个字不加不改：和 527b18b 比，可见文字只多了巨字那个词。"""
         for (lang, s), p in PAGES.items():
+            if s == AM_REGROUP:
+                continue
             old = at_base(p.relative_to(ROOT).as_posix())
             if old is None:
                 self.skipTest(f'取不到 {BASE} 的旧文件')
@@ -123,7 +147,7 @@ class Case3D(unittest.TestCase):
             new, n_script = AVATAR_SCRIPT.subn('', new)
             new, n_maps = AVATAR_MAPS.subn('', new)
             self.assertEqual((n_script, n_maps, new.count(BUST_SIZE_NEW)), (1, 1, 1), rel)
-            new = BUST_URL.sub('BUST', new.replace(BUST_SIZE_NEW, BUST_SIZE_OLD))
+            new = BUST_URL.sub('BUST', am_home_back(new.replace(BUST_SIZE_NEW, BUST_SIZE_OLD)))
             old = BUST_URL.sub('BUST', old)
             self.assertEqual(no_version(new), no_version(old), rel)
 

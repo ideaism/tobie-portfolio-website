@@ -1013,14 +1013,14 @@ def sittings(lang):
     stats = ''.join(f'<div><dt>{T(*lab)}</dt><dd data-stat="{k}">–</dd></div>' for k, lab in [
         ('n', ('分成几批', 'Sittings')), ('med', ('一批中位几张', 'Median per sitting')), ('one', ('只处理 1 张的批', 'Sittings of one card')), ('max', ('最大一批', 'Largest sitting'))])
     return f'''<section class="proto frame-block" id="sittings" data-sittings data-config="{_json(cfg)}" data-component="Data chart">
-{_frame_label(T('审核中心 · 203 张卡的处理记录', 'Review centre · how 203 cards were handled'), T('按项目记录绘制', 'Drawn from project records'), '', 'matrix')}
+{_frame_label(T('审核中心 · 203 张卡上我的 225 个处理动作', 'Review centre · my 225 actions on 203 cards'), T('按项目记录绘制', 'Drawn from project records'), '', 'matrix')}
 <div class="frame frame--canvas"><div class="sit">
  <div class="proto__intro"><span class="label label--teal">{T('可以拖的图', 'Try it')}</span><h3>{T('我每次坐下来，处理了几张。', 'How many cards I handled per sitting.')}</h3><p>{T('隔 15 分钟算新的一批，一批中位只有 2 张；拉到 60 分钟也只有 5 张。拖滑杆试试；指着或点一个圆点，看那一批。', 'With a 15-minute pause starting a new sitting, the median sitting is 2 cards; at 60 minutes it is still only 5. Drag the slider; point at or tap a dot to see that sitting.')}</p></div>
  <dl class="sit__stats" aria-live="polite">{stats}</dl>
  <label class="sit__ctl"><span class="label">{T('隔多久算新的一批', 'A new sitting after')}</span><input type="range" min="1" max="120" step="1" value="{d['default_gap_min']}" data-gap><output data-gap-out>{d['default_gap_min']}{T(' 分钟', ' min')}</output></label>
  <div class="sit__plot" data-plot><svg role="img" aria-label="{T('每个圆点是一批，圆点越大，那一批处理得越多。', 'Each dot is one sitting; larger dots mean more cards handled.')}"></svg><div class="sit__tip" data-tip hidden></div></div>
 </div>
-<p class="proto__prov">{T('203 张真卡的处理时间，不含标题和意见。', 'Handling times of 203 real cards, without titles or comments.')}</p>
+<p class="proto__prov">{T('203 张真卡上我的 225 个处理动作的时间，不含标题和意见。', 'Times of my 225 actions on 203 real cards, without titles or comments.')}</p>
 </div>
 <noscript><p class="frame-caption">{T('启用 JavaScript 后可以拖这张图。', 'Enable JavaScript to use this chart.')}</p></noscript>
 </section>'''
@@ -1028,101 +1028,90 @@ def sittings(lang):
 
 # --------------------------------------------------------------------------
 # Agent Matrix「一张卡走一圈」（2026-11-27，卡 20261127-009 本人选 A；做法单 05-agent-matrix/portfolio/03节拆短-做法单.md 第二部分）
-# 放在案例头下面、01 节上面（build.py 套一层 <section class="case-section case-how" id="how">）。字照做法单的表，一个字不改。
-# 页面上先照「现在」画好（没开 JS、打印都是这个样子，块是 <span> 不能点）；site.js 里 [data-loop] 那一段读 data-config，
-# 把块换成按钮、切三个状态、出详情。详情里的图（审核中心截图，示例数据）点开那一块才设 src，点开前不加载。
+# 2026-12-10 按三版重排（预览分支 preview/am-regroup，做法单 07 第三节 B）：从案例头下面挪到 04 节正文后面（section_demo）；
+# 三个状态从「一开始 / 现在 / 往后加」改成「第一版 / 第二版 / 第三版」，每版显示到这一版为止有的块，这一版新加的带橙点；
+# 「往后加」和三个加号块（LOOP_PLUS）拿掉，原来的配置在 git 历史里（88b6827）。加了新块 point，gate、dispatch 改了字。 2026-12-10 小改：gate 挪到第二版（依据上是 11-14 做的）。
+# 页面上先照「第三版」画好（没开 JS、打印都是这个样子，块是 <span> 不能点）；site.js 里 [data-loop] 那一段读 data-config，
+# 把块换成按钮、切三版、出详情。详情里的图（审核中心截图，示例数据）点开那一块才设 src，点开前不加载。
 # --------------------------------------------------------------------------
 LOOP_BOXES = ['plan', 's1', 's2', 's3', 's4', 'trust']          # 上横栏、四站、下横栏，从上到下
 LOOP_STATIONS = {'s1': ['agent 干活', 'Agents work'], 's2': ['交一张卡', 'A card is raised'],
                  's3': ['我给结论', 'I decide'], 's4': ['结论送回去', 'The decision goes back']}
 LOOP_RAILS = {'plan': ['排计划', 'Planning'], 'trust': ['放多少手', 'How much I hand over']}
 LOOP_DARK = 's3'                                                 # 第 ③ 站深色底
-LOOP_START = {'s2': ['card']}                                    # 「一开始」只有这一块
-# (id, 在哪, 新, 块名, 当时的问题, 加了什么, 图)
+# (id, 在哪, 第几版加的, 块名, 当时的问题, 加了什么, 图)。版次照做法单 07 的表（2026-12-10）
 LOOP_BLOCKS = [
-    ('plan', 'plan', False, ['早报、周计划', 'Morning brief, weekly plan'],
+    ('plan', 'plan', 1, ['早报、周计划', 'Morning brief, weekly plan'],
      ['没人提醒我先做哪一件', 'Nobody tells me what to do first'],
      ['每天定时跑，排出今天先做的几件。周一排这一周。', 'Runs on a schedule and ranks today’s first few items. On Mondays it lays out the week.'], None),
-    ('lines', 'plan', True, ['时间表分线', 'Timeline in lanes'],
+    ('lines', 'plan', 3, ['时间表分线', 'Timeline in lanes'],
      ['进度页写「走到第 8 步」，其实第 13 步已经有卡在等我，另有 6 步同时在做。', 'The progress page said “step 8”, while step 13 already had a card waiting for me and six other steps were under way.'],
      ['时间表按线摆，分「挡着」和「不挡」两组。', 'The timeline is laid out in lanes, grouped into blocking and not blocking.'], 'agent-matrix/rc-lines'),
-    ('proj', 'plan', True, ['项目能搁置、归档', 'Pause or archive a project'],
+    ('proj', 'plan', 3, ['项目能搁置、归档', 'Pause or archive a project'],
      ['项目停了，它的卡还在待处理里占着数。', 'A project had stopped, but its cards still counted as waiting on me.'],
      ['项目能搁置、归档，各写明后果。', 'A project can be paused or archived, and each states what follows.'], 'agent-matrix/rc-proj'),
-    ('board', 's1', False, ['看板', 'Board'],
+    ('board', 's1', 1, ['看板', 'Board'],
      ['十几个会话同时在跑，我看不见谁在做什么', 'A dozen sessions run at once and I cannot see who is doing what'],
      ['会话自己把进度写进看板。', 'Sessions write their own progress to the board.'], None),
-    ('batch', 's1', False, ['一批一会话', 'One batch per session'],
+    ('batch', 's1', 1, ['一批一会话', 'One batch per session'],
      ['会话越开越长，额度烧得快', 'Sessions grow long and burn through usage'],
      ['交完一批写一页状态，换干净的新会话。', 'Write one page of state, start a clean session.'], None),
-    ('who', 's1', True, ['谁在干', 'Who’s on what'],
+    ('who', 's1', 3, ['谁在干', 'Who’s on what'],
      ['没交卡的会话，页面上看不到。', 'A session that had not raised a card did not show up anywhere.'],
      ['会话开工、收工自动报到。新开的会话先被告知别人在改什么。', 'Sessions check in when they start and stop. A new session is told first what the others are changing.'], 'agent-matrix/rc-who'),
-    ('worker', 's1', True, ['小活派给 Codex', 'Small jobs go to Codex'],
+    ('worker', 's1', 3, ['小活派给 Codex', 'Small jobs go to Codex'],
      ['所有的活都压在一家模型的额度上。', 'All the work drew on one model’s usage.'],
-     ['边界清楚的小活派给 Codex，在单独一份代码里做，做出来的只当候选。', 'Well-bounded small jobs go to Codex, done in a separate copy of the code. The result is only a candidate.'], None),
-    ('card', 's2', False, ['卡上答五个问题', 'Five questions on a card'],
+     ['边界清楚的小活派给 Codex，在单独一份代码里做，做出来的只当候选。到现在只真跑过一次。', 'Well-bounded small jobs go to Codex, done in a separate copy of the code. The result is only a candidate. It has run for real only once so far.'], None),
+    ('card', 's2', 1, ['卡上答五个问题', 'Five questions on a card'],
      ['光看文字，我不知道要审什么', 'From text alone I cannot tell what I am reviewing'],
      ['每件要我看的事写成一张卡。五个问题答满才能交，结论只能我给。', 'Everything that needs me becomes a card. All five questions must be answered before it is raised, and only I can decide.'], None),
-    ('pre', 's2', True, ['交之前 Codex 先查', 'Codex checks before it’s raised'],
+    ('pre', 's2', 3, ['交之前 Codex 先查', 'Codex checks before it’s raised'],
      ['卡被退回 34 次。66 条意见里 45 条是同一类：写的话比证据多。', 'Cards were sent back 34 times. Of 66 objections, 45 were the same kind: the card claimed more than its evidence showed.'],
-     ['交卡前照这几类先查一遍。意见分「要退」和「建议」，建议不退卡。', 'Each card is checked for these before it is raised. An objection is either “send back” or “suggestion”, and a suggestion does not send the card back.'], None),
-    ('second', 's2', True, ['请 Gemini 出第二份', 'A second opinion from Gemini'],
+     ['交卡前照这几类先查一遍。意见分「要退」和「建议」，建议不退卡。到 12 月 10 日查过 142 张：31 张一轮过，87 张退过一次，24 张退过两次。', 'Each card is checked for these before it is raised. An objection is either “send back” or “suggestion”, and a suggestion does not send the card back. By 10 December it had checked 142 cards: 31 passed first time, 87 were sent back once and 24 twice.'], None),
+    ('second', 's2', 3, ['Gemini 另出一份方案', 'Gemini drafts its own plan'],
      ['想听第二家的意见，得我自己去问，再把回答贴回来。', 'To hear a second model’s view, I had to ask it myself and paste the answer back.'],
      ['写方案前 Claude 自己去请 Gemini 出一份，只读。卡上两份并排，写明采纳了谁的。', 'Before drafting a plan, Claude asks Gemini for its own version, read-only. The card shows both and says whose points were taken.'], None),
-    ('center', 's3', False, ['审核中心', 'Review centre'],
+    ('center', 's3', 1, ['审核中心', 'Review centre'],
      ['我不在电脑前，就点不了卡', 'Away from my desk, I cannot open the cards'],
      ['审核中心搬到服务器，手机能开。', 'The review centre moved to a server and opens on a phone.'], None),
-    ('first', 's3', True, ['AI 初审', 'AI first review'],
+    ('first', 's3', 3, ['AI 初审', 'AI first review'],
      ['11 月 18 日起的 144 张卡里，78 张是验收卡，每张都等我从头读。', 'Of the 144 cards since 18 November, 78 were acceptance cards, and each waited for me to read it from the top.'],
-     ['Gemini 或 Codex 先看一遍，写「建议通过」或「有问题」。结论还是我点。每 5 张抽 1 张先不给我看它的意见，对一下准不准。', 'Gemini or Codex reads it first and writes “suggest approve” or “has problems”. The decision is still mine. On one card in five its view is hidden until I have decided, to check how often it is right.'], 'agent-matrix/rc-first'),
-    ('wait', 's3', False, ['等 3 天默认推进', 'Proceed after 3 days'],
-     ['能点了，不急的卡还在等我', 'I can open them, yet non-urgent cards still wait for me'],
-     ['等满 3 天，按卡上的推荐选项先推进，我可以改回。', 'After three days it goes ahead on the option the card recommends. I can reverse it.'], None),
-    ('shift', 's3', True, ['上下班', 'On and off shift'],
+     ['Gemini 或 Codex 先看一遍，写「建议通过」或「有问题」。结论还是我点。每 5 张抽 1 张先不给我看它的意见，对一下准不准。上线前拿 5 张旧卡回放过：我唯一打回的那张，Gemini 建议通过，Codex 说有问题、理由却不是我那条。', 'Gemini or Codex reads it first and writes “suggest approve” or “has problems”. The decision is still mine. On one card in five its view is hidden until I have decided, to check how often it is right. Before launch it was replayed on 5 old cards: on the one card I had rejected, Gemini suggested approval, and Codex flagged a problem but not my reason.'], 'agent-matrix/rc-first'),
+    ('wait', 's3', 2, ['等 3 天默认推进', 'Proceed after 3 days'],
+     ['11 月上旬我人在国外，6 张卡等了近 10 天没人点。', 'In early November I was abroad, and 6 cards waited nearly 10 days with nobody acting on them.'],
+     ['等满 3 天，按卡上的推荐选项先推进，我可以改回。到现在一次没触发。', 'After three days it goes ahead on the option the card recommends. I can reverse it. It has never fired so far.'], None),
+    # 2026-12-10 新块（做法单 07）：字照做法单原样；图用现成的审核中心看卡页截图（示例卡，带改前改后对比），不新画
+    ('point', 's3', 2, ['对着东西说', 'Talk about the thing itself'],
+     ['作品集第一天来了 57 张卡。我说不清要什么，手机上也看不了图。', 'The portfolio brought 57 cards on its first day. I could not say what I wanted, and images did not show on my phone.'],
+     ['网页照审批工具重做。图和文件直接点开；我的意见里能贴图，能对着文件的某一段写一句。第一版就有的改前改后对比，从这时真正用起来。', 'The page was rebuilt along the lines of an approval tool. Images and files open directly. My comments can include images, and a line can point at one part of a file. The before-and-after comparison, there since version 1, came into real use from here.'], 'agent-matrix/review-demo-poster'),
+    ('shift', 's3', 3, ['上下班', 'On and off shift'],
      ['我不在的时候，agent 交完卡干等，群里照样响。', 'When I was away, agents raised a card and sat waiting, and the group chat kept pinging.'],
      ['不在班：agent 做完能做的就收工，消息攒成一条。', 'Off shift, agents finish what they can and stop, and the messages are held and sent as one.'], None),
-    ('dispatch', 's4', False, ['接班和结论分发', 'Successors and dispatch'],
+    ('dispatch', 's4', 1, ['接班会话、结论分发', 'Successor sessions, dispatch'],
      ['会话收工后没人接班，我的结论也没人收', 'When a session ends nobody takes over, and my decisions reach nobody'],
-     ['一条命令开完接班会话；结论定时送回 agent。', 'One command opens successor sessions; decisions are delivered on a schedule.'], None),
-    ('level', 'trust', False, ['信任等级', 'Trust levels'],
+     ['一条命令开完接班会话；结论定时送回 agent。12 月 4 日起，我点完结论过 8 秒，直接叫醒提卡的会话；定时分发留着兜底。实测过一次：结论到服务器后不到 14 秒，会话就被叫醒。', 'One command opens successor sessions; decisions are delivered on a schedule. Since 4 December, 8 seconds after I give a decision, it wakes the session that raised the card directly; the scheduled dispatch stays as a fallback. Tested once: the session woke less than 14 seconds after the decision reached the server.'], None),
+    ('level', 'trust', 2, ['信任等级', 'Trust levels'],
      ['要我看的事还是太多', 'Too many things still need me'],
-     ['一类任务一类任务地放手。最低一级先说打算，我点头才动手。', 'Hand over one type of task at a time. At the lowest level the AI states its plan and acts only after I agree.'], None),
-    ('gate', 'trust', True, ['动手前先拦', 'A check before acting'],
+     ['一类任务一类任务地放手。最低一级先说打算，我点头才动手。做法参考了 Lauren Tan 的一次分享，等级这部分是 Claude 加的。', 'Hand over one type of task at a time. At the lowest level the AI states its plan and acts only after I agree. The approach follows a post by Lauren Tan; the levels were added by Claude.'], None),
+    ('gate', 'trust', 2, ['写完文件自动查规则', 'Files checked on save'],
      ['规矩写在文件里，照不照做靠自觉。', 'The rules lived in a file, and following them was left to the agent.'],
-     ['agent 写文件前先过一道自动检查，对不上等级就拦。', 'Before an agent writes a file it passes an automatic check, and is stopped if the task’s level does not allow it.'], None),
-    ('weekly', 'trust', True, ['每周回顾', 'Weekly review'],
+     ['agent 写完文件，自动照四条写法规则查一遍，不过就拦下来改。', 'When an agent finishes writing a file, it is checked automatically against four writing rules. If it fails, it is stopped and fixed.'], None),
+    ('weekly', 'trust', 3, ['每周回顾', 'Weekly review'],
      ['打回了，同样的错下次还犯。', 'I sent something back, and the same mistake came again.'],
-     ['每周回顾一次，把打回变成一条检查。', 'Once a week, rejections are turned into checks.'], None),
-]
-# 三种加号，只在「往后加」出现：(id, 在哪几处, 块名, 怎么加, 已经加过一次, 图)。「＋同事」出现两次（第 ② 站、第 ③ 站）
-LOOP_PLUS = [
-    ('p-mate', ['s2', 's3'], ['＋同事', '+ A colleague'],
-     ['再来一家模型，接在同样两个位置：交卡之前，我点之前。', 'Another model plugs into the same two places: before a card is raised, and before I decide.'],
-     ['Codex 和 Gemini 就是这么接进来的。我给结论那一步没让出去。每个项目自己选用哪个模型。', 'Codex and Gemini came in this way. The deciding step stayed with me. Each project picks which model it uses.'], 'agent-matrix/rc-model'),
-    ('p-proj', ['plan'], ['＋项目', '+ A project'],
-     ['新项目排一张时间表就进来。', 'A new project joins by getting a timeline.'],
-     ['作品集、审核中心、信任系统、游戏，四个项目用的是同一种卡。', 'The portfolio, the review centre, the trust system and the game all run on the same kind of card.'], None),
-    ('p-trust', ['trust'], ['＋哪类活、哪个 agent', '+ A task type or an agent'],
-     ['新 agent、新一类活，在台账上加一格，从最低一级做起。', 'A new agent or a new type of task gets a cell in the ledger and starts at the lowest level.'],
-     ['Codex 接进来时就是这样。它现在还在最低一级。', 'That is how Codex came in. It is still at the lowest level.'], None),
+     ['每周回顾一次，把打回落成一条检查。到现在做过两次。', 'Once a week, each rejection is turned into a check. Done twice so far.'], None),
 ]
 LOOP_T = {
-    'eyebrow': ['怎么搭的', 'How it was built'],
-    'title': ['一张卡走一圈。别的都是后来挂上去的。', 'One card goes round a loop. Everything else was hung on later.'],
+    'title': ['现在的全貌：点一版，看那一版加了什么。', 'The whole picture now: pick a version to see what it added.'],
     'name': ['一张卡走一圈', 'One card, one loop'],
-    'states': [('start', ['一开始', 'At first']), ('now', ['现在', 'Now']), ('next', ['往后加', 'To add'])],
-    'group': ['看哪个时候', 'Which point in time'],
+    'states': [('v1', ['第一版', 'Version 1']), ('v2', ['第二版', 'Version 2']), ('v3', ['第三版', 'Version 3'])],
+    'group': ['看哪一版', 'Which version'],
     'back': ['下一件活', 'Next piece of work'],
     'q': ['当时的问题', 'The problem then'], 'a': ['加了什么', 'What was added'],
-    'pq': ['怎么加', 'How it is added'], 'pa': ['已经加过一次', 'Already done once'],
     'cap': ['审核中心截图，示例数据', 'Review centre screenshot, example data'],
-    'new': ['新加的', 'Added since'],
-    'hint': ['点任何一块，看它是被哪个问题逼出来的', 'Click any block to see the problem that forced it'],
     'close': ['收起', 'Close'],
     'nojs': ['启用 JavaScript 后可以点这张图。', 'Enable JavaScript to use this diagram.'],
     'zoom': ['放大：', 'Enlarge: '],                         # 和 build.py 放大按钮的读屏前缀同一个写法
-    'sr_new': ['，新加的', ', Added since'],                  # 带点的块读屏多读这一句（页面上看不到）
+    'sr_new': ['，这一版新加的', ', new in this version'],    # 带点的块读屏多读这一句（页面上看不到）
 }
 MANIFEST_PATH = Path(__file__).resolve().parent / 'dist' / 'assets' / 'work' / 'manifest.json'
 
@@ -1135,51 +1124,49 @@ def _loop_img(name):
     if size: d['w'], d['h'] = size
     return d
 
-def _loop_block_html(name, new, plus, lang):
-    """一块在页面上先画好的样子（没开 JS 时是 <span>，不能点）。site.js 用同样的结构画按钮。"""
+def _loop_block_html(name, new, lang):
+    """一块在页面上先画好的样子（没开 JS 时是 <span>，不能点）。site.js 用同样的结构画按钮。new：这一版新加的，带橙点（读屏多读一句）。"""
     L = lambda k: LOOP_T[k][0 if lang == 'zh' else 1]
-    cls = 'lp-b' + (' lp-b--new' if new else '') + (' lp-b--plus' if plus else '')
+    cls = 'lp-b' + (' lp-b--new' if new else '')
     dot = '<span class="lp-b__dot" aria-hidden="true"></span>' if new else ''
-    text = f'<span class="lp-b__plus">{escape(name[0])}</span>{escape(name[1:])}' if plus else escape(name)
     sr = f'<span class="sr-only">{L("sr_new")}</span>' if new else ''
-    return f'<span class="{cls}">{dot}<span class="lp-b__t">{text}</span>{sr}</span>'
+    return f'<span class="{cls}">{dot}<span class="lp-b__t">{escape(name)}</span>{sr}</span>'
+
+LOOP_DEFAULT = 3   # 默认停在第三版（全貌）；没开 JS、打印也是它
 
 def loop(lang):
     i = 0 if lang == 'zh' else 1
     L = lambda k: LOOP_T[k][i]
     from figures import PROV
-    # 2026-11-30（卡 20261130-004 选 A，推翻卡 20261127-009 的橙点）：「现在」这一档不再给后加的块画橙点，图例里的「● 新加的」也去掉。
-    # 外面的人不知道「新」是比哪天新，三个时间按钮已经讲了先后。LOOP_BLOCKS 第三项（是不是后加的）留着没删，这里一律当 False
-    blocks = {b[0]: {'n': b[3][i], 'q': b[4][i], 'a': b[5][i], 'new': False, 'img': _loop_img(b[6])} for b in LOOP_BLOCKS}
-    blocks.update({p[0]: {'n': p[2][i], 'q': p[3][i], 'a': p[4][i], 'plus': True, 'img': _loop_img(p[5])} for p in LOOP_PLUS})
-    now = {box: [b[0] for b in LOOP_BLOCKS if b[1] == box] for box in LOOP_BOXES}
-    plus = {box: [p[0] for p in LOOP_PLUS if box in p[1]] for box in LOOP_BOXES}
-    cfg = {'boxes': now, 'plus': plus, 'start': LOOP_START, 'b': blocks,
-           'i18n': {k: L(k) for k in ('q', 'a', 'pq', 'pa', 'cap', 'close', 'zoom', 'sr_new')}}
-    lst = lambda box: ''.join(_loop_block_html(blocks[k]['n'], blocks[k]['new'], False, lang) for k in now[box])
+    # 2026-11-30（卡 20261130-004 选 A）去掉了「现在」上的橙点：外面的人不知道「新」是比哪天新。
+    # 2026-12-10 改成按版切以后，橙点的意思是「比上一版新加的」，三个版本按钮讲清了比谁新，所以又用回来（做法单 07 第三节 B）
+    blocks = {b[0]: {'n': b[3][i], 'q': b[4][i], 'a': b[5][i], 'v': b[2], 'img': _loop_img(b[6])} for b in LOOP_BLOCKS}
+    every = {box: [b[0] for b in LOOP_BLOCKS if b[1] == box] for box in LOOP_BOXES}
+    cfg = {'boxes': every, 'b': blocks, 'def': LOOP_DEFAULT,
+           'i18n': {k: L(k) for k in ('q', 'a', 'cap', 'close', 'zoom', 'sr_new')}}
+    lst = lambda box: ''.join(_loop_block_html(blocks[k]['n'], blocks[k]['v'] == LOOP_DEFAULT, lang) for k in every[box] if blocks[k]['v'] <= LOOP_DEFAULT)
     rail = lambda box, pos: (f'<div class="lp-rail lp-rail--{pos}" data-box="{box}"><span class="lp-rail__name">{LOOP_RAILS[box][i]}</span>'
                              f'<div class="lp-bs" id="lp-{lang}-{box}" data-list>{lst(box)}</div></div>')
     stations = ''.join(
-        f'<li class="lp-st{" lp-st--dark" if box == LOOP_DARK else ""}" data-box="{box}"><h3 class="lp-st__h"><span class="lp-st__label">'
-        f'<span class="lp-st__n" aria-hidden="true">{n}</span><span class="lp-st__name">{LOOP_STATIONS[box][i]}</span></span></h3>'
+        f'<li class="lp-st{" lp-st--dark" if box == LOOP_DARK else ""}" data-box="{box}"><h4 class="lp-st__h"><span class="lp-st__label">'
+        f'<span class="lp-st__n" aria-hidden="true">{n}</span><span class="lp-st__name">{LOOP_STATIONS[box][i]}</span></span></h4>'
         f'<div class="lp-bs" id="lp-{lang}-{box}" data-list>{lst(box)}</div></li>'
         for n, box in enumerate(['s1', 's2', 's3', 's4'], 1))
-    seg = ''.join(f'<button type="button" data-state="{k}" aria-pressed="{str(k == "now").lower()}">{lab[i]}</button>' for k, lab in LOOP_T['states'])
+    seg = ''.join(f'<button type="button" data-state="{n}" aria-pressed="{str(n == LOOP_DEFAULT).lower()}">{lab[i]}</button>' for n, (_, lab) in enumerate(LOOP_T['states'], 1))
     prov = PROV['diagram'][0][i]
     return f'''<div class="lp" data-loop data-config="{_json(cfg)}" data-component="Loop diagram">
-<p class="label label--teal">{L('eyebrow')}</p><h2 class="lp__title">{L('title')}</h2>
+<h3 class="lp__title">{L('title')}</h3>
 <div class="frame-block">
 {_frame_label(L('name'), prov, '', 'matrix')}
 <div class="frame frame--canvas"><div class="lp__in">
  <div class="lp__seg" role="group" aria-label="{L('group')}" data-seg hidden>{seg}</div>
- <div class="lp__stage" data-stage data-s="now">
+ <div class="lp__stage" data-stage data-s="{LOOP_DEFAULT}">
   {rail('plan', 'top')}
   <ol class="lp-loop">{stations}</ol>
   <div class="lp-back"><span>{L('back')}</span></div>
   {rail('trust', 'bot')}
   <div class="lp-detail" data-detail aria-live="polite"></div>
  </div>
- <p class="lp-legend"><span>{L('hint')}</span></p>
 </div></div>
 <noscript><p class="frame-caption">{L('nojs')}</p></noscript>
 </div>
@@ -1206,7 +1193,7 @@ def review_demo(lang, anchor):
   <div class="proto__tools"><a class="tool-btn" href="{REVIEW_URL}" target="_blank" rel="noopener">↗ {T('新窗口全屏打开', 'Open full screen')}</a><button type="button" class="tool-btn" data-action="reset-frame" disabled>↺ {T('重新载入', 'Reload')}</button></div>
  </div>
 </div>
-<p class="proto__prov">{T('嵌入的是审核中心的网页代码本身，换上了 8 张示例卡。', 'This is the review centre’s own web code, running on eight example cards.')}</p>
+<p class="proto__prov">{T('嵌入的是审核中心的网页代码本身，卡换成了 8 张演示用的。', 'This is the review centre’s own web code, with eight demo cards swapped in.')}</p>
 </div></section>'''
 
 def section_demo(slug, number, lang):
@@ -1227,6 +1214,8 @@ def section_demo(slug, number, lang):
     if slug == 'commons-fridge' and number == 7: return fridge_3d(lang, 'try')   # 2026-11-24（交接单 6h）：v1.8 外链原型撤掉，换成 07「3D 小样」里嵌本站打包的小样；原 08「原型与结果」并进 07
     # 2026-11-21：新 07「重新定义」（交接单第 9 节）放的是审核中心小原型和批次图。
     # 2026-11-25 重讲成 5 节（交接单第 14 节，卡 20261125-001）：小原型挪到 02「搬到作品集」（#try 锚点跟着走），批次图留在 04「重新定义」
-    if slug == 'agent-matrix' and number == 2: return review_demo(lang, 'try')
-    if slug == 'agent-matrix' and number == 4: return sittings(lang)
+    # 2026-12-10 按三版重排（预览分支，做法单 07）：小原型到 01（第 4 段后），批次图到 03（第 3 段后），「一张卡走一圈」到 04（正文后）；接在第几段后面见 cases.py 'demo_after'
+    if slug == 'agent-matrix' and number == 1: return review_demo(lang, 'try')
+    if slug == 'agent-matrix' and number == 3: return sittings(lang)
+    if slug == 'agent-matrix' and number == 4: return loop(lang)
     return ''

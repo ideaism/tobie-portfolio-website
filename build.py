@@ -12,7 +12,7 @@ import hashlib, json, re
 
 from cases import CASES
 from figures import FIGURES, PROV
-from prototypes import section_demo, loop
+from prototypes import section_demo
 import writing
 
 ROOT = Path(__file__).parent
@@ -39,7 +39,7 @@ def _site_email():
     return v
 
 EMAIL = _site_email()
-VERSION = '20261210c'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
+VERSION = '20261211a'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
 SITE = 'https://www.tobiefeng.com'       # 线上地址，必须带 www；canonical、分享卡片、站点地图都用它
 
 def t(zh, en, lang): return zh if lang == 'zh' else en
@@ -165,8 +165,10 @@ PROJECTS = [
  {'slug': 'agent-matrix', 'project': 'matrix', 'name': 'Agent Matrix', 'year': '2026',
   'type': ['个人项目 · 多 agent 协作', 'Personal project · Multi-agent workflow'],
   # 2026-11-25 重讲（交接单第 13 节，卡 20261125-001）：标题换成新标题的后半句（卡 20261124-012 选 A），摘要直接用新导语
-  'title': ['我先设计 AI 怎么问我，再用它改这份作品集。', 'I designed how AI asks me. Then I used it to rework this portfolio.'],
-  'summary': CASES['agent-matrix']['deck'],
+  # 2026-12-10 按三版重排（预览分支 preview/am-regroup）：标题跟着案例头换，仍取后半句；英文没经本人看过
+  'title': ['一组 AI 干活，要我定的事写成一张卡。', 'A group of AI agents does the work, and what needs my decision comes to me as a card.'],
+  # 2026-12-10（做法单 07 小改 1）：首页只用 deck 的前两句，「它前后改了三版，下面一版讲一个重点。」只在案例页上
+  'summary': [CASES['agent-matrix']['deck'][0].split('它前后改了三版')[0], CASES['agent-matrix']['deck'][1].split(' The setup went through')[0]],
   'chips': [['问题定义', '协作流程', '复盘'], ['Problem framing', 'Workflow design', 'Retrospective']],
   # 2026-11-25 封面换成四个机器人连到审核中心（卡 20261125-007 选 A），标签跟着换
   # 2026-11-30 封面换成 AM-2b（卡 20261130-007 选 A）：没有生成的插画了，来源标签从 cover-ill 换回 original（不显示）
@@ -546,8 +548,138 @@ BRIEF_LABELS = [['问题', 'Problem'], ['我的关键决定', 'Key decisions'], 
 # 决策块（2026-11-16）：section 上的可选键 'decision'，四行，每行 [zh, en]；沿用开头摘要的细线表格样式，放在正文之后、图之前
 DECISION_LABELS = [['问题', 'Problem'], ['考虑过的方案', 'Alternative considered'], ['为什么没选', 'Why not'], ['结果', 'Outcome']]
 
+# 2026-12-10 第二轮（Agent Matrix 项目汇报厚度，预览分支 preview/am-regroup，做法单 side-session-notes/.../10-第二轮做法单.md 第 3 节）：
+# 每版正文下面：版本概览（四格，沿用 .case-spec）。决策记录、迭代日志第二轮是折叠，第三轮换成下面的 decisions_html。
+# 没有这几个键的章节一个字都不变
+# 第三轮文字（14-第三轮做法单-文字.md 第 2 节）：四格改成产品评审的四问
+OVERVIEW_LABELS = [['谁在用、什么场景', 'Who uses it, and where'], ['要解决的问题', 'The problem to solve'], ['我的判断', 'My call'], ['怎么算做成', 'What counts as done']]
+
+# 2026-12-10 第三轮（预览分支 preview/am-regroup，做法单 side-session-notes/.../13-第三轮做法单-交互.md）：
+# 决策记录不再是一条一个折叠，换成一个「左边选、右边看」的部件（decisions_html），迭代日志并进它的最后一项「其他改动 · N 条」。
+# 页面上先是平铺的（每个决定带日期和短标题，一个接一个，迭代日志表排最后）：没开脚本、打印都是这样；
+# site.js [data-decisions] 加上 .is-tabs 才变成左栏选、右栏看（窄屏是吸顶的横滑选择条）。只有一个决定的那一节（04）不出左栏。
+# 字段名、标签都在这里，cases.py 里只写内容。每个决定：date、short、tag、call、signal、quote（一句或几句本人原话）、evidence_note + evidence（「查到的」，最多四个小数字）、
+# options（每项 key、text、then 一句后果、rec、picked）、options_note、stats、result、table、open、next（「引出」：带出了后面哪一步）、roles
+DECISION_FIELDS = {'signal': ['信号', 'Signal'], 'evidence': ['查到的', 'What the data showed'], 'options': ['选项', 'Options'], 'result': ['结果', 'Outcome'],
+                   'open': ['遗留', 'Still open'], 'next': ['引出', 'Led to']}
+RECORD_TAGS = {'reject': ['我打回', 'Rejected'], 'nonrec': ['我选了非推荐项', 'Chose non‑recommended'], 'chose': ['我在选项里定', 'Chose among options'],
+               'approved': ['照建议通过', 'Approved as proposed'], 'need': ['我提的需求', 'My request']}
+
+def overview_html(rows, lang):
+    """版本概览：四格一行（≤860 两格、≤520 一格，跟案例头事实卡同一套 .case-spec）"""
+    return ('<dl class="case-spec case-overview" data-component="Version overview">'
+            + ''.join(f'<div><dt>{T(k, lang)}</dt><dd>{T(v, lang)}</dd></div>' for k, v in zip(OVERVIEW_LABELS, rows)) + '</dl>')
+
+def mini_table(tb, lang, cls=''):
+    """细线小表（决策记录里的线上统计、迭代日志、04 的两张表）：tb = {'cols': [[zh, en]…], 'rows': [[[zh, en]…]…], 'note': [zh, en]}。
+    ≤520 宽每行竖排，每格前面带列名（styles.css .case-table）"""
+    head = ''.join(f'<th scope="col">{T(c, lang)}</th>' for c in tb['cols'])
+    cell = lambda c, v: f'<td data-k="{escape(T(c, lang))}"{"" if T(v, lang) else " class=\"is-empty\""}>{T(v, lang)}</td>'   # 空格（日志的「结果」记录里没有）窄屏不出列名
+    body = ''.join('<tr>' + ''.join(cell(c, v) for c, v in zip(tb['cols'], r)) + '</tr>' for r in tb['rows'])
+    note = f'<p class="case-table__note">{T(tb["note"], lang)}</p>' if tb.get('note') else ''
+    return f'<div class="case-table{" " + cls if cls else ""}"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>{note}'
+
+def decision_panel(d, lang, pid):
+    """右栏的一个决定：标签 + 结论一句（最大），下面 信号（本人原话单独一行引语）/ 选项（一排小卡：Claude 推荐描边、我选的实底加勾）/
+    结果（最多两个大数字 + 一两句）/ 遗留（浅一档），末尾分工小字。没有的块不出"""
+    L = lambda k: T(DECISION_FIELDS[k], lang)
+    row = lambda k, body, cls='': f'<div class="decision__row{" decision__row--" + cls if cls else ""}"><dt>{L(k)}</dt><dd>{body}</dd></div>'
+    rows = ''
+    sig = f'<p>{T(d["signal"], lang)}</p>' if d.get('signal') else ''
+    qs = d.get('quote') or []
+    for q in (qs if qs and isinstance(qs[0], list) else [qs] if qs else []):
+        sig += f'<blockquote class="decision__quote"><p>{T(q, lang)}</p></blockquote>'
+    if sig:
+        rows += row('signal', sig, 'signal')
+    # 第四段（2026-12-10）：宽屏（≥1100）照「一页纸」排：信号 | 查到的（没有就放结果的大数字）/ 选项通栏 / 结果两列 | 遗留、引出 / 统计表通栏。
+    # 窄屏照旧一列，styles.css 用 order 排回 信号 → 查到的 → 选项 → 结果 → 遗留 → 引出
+    stats = ('<dl class="decision__stats">' + ''.join(f'<div><dt>{T(s["label"], lang)}</dt><dd>{T(s["num"], lang)}</dd></div>' for s in d['stats'][:2]) + '</dl>') if d.get('stats') else ''
+    side = ''
+    if d.get('evidence'):
+        ev = f'<p class="decision__note">{T(d["evidence_note"], lang)}</p>' if d.get('evidence_note') else ''
+        ev += ('<dl class="decision__evidence">' + ''.join(f'<div><dd>{T(e["num"], lang)}</dd><dt>{T(e["label"], lang)}</dt></div>' for e in d['evidence'][:4]) + '</dl>')
+        if d.get('evidence_after'):   # 查到的数下面那句结论跟着数走，不放进选项
+            ev += f'<p class="decision__after">{T(d["evidence_after"], lang)}</p>'
+        rows += row('evidence', ev, 'evidence'); side = 'evidence'
+    elif stats:
+        rows += row('result', stats, 'stats'); side = 'stats'
+    opts = ''
+    if d.get('options_note'):   # 第三轮：说明在前（多以「：」引出下面的选项）
+        opts += f'<p class="decision__note">{T(d["options_note"], lang)}</p>'
+    if d.get('options'):
+        def opt(o):
+            key = f'<b class="decision__key">{o["key"]}</b>' if o.get('key') else ''
+            rec = o.get('rec')
+            rec = f'<span class="decision__rec">{T(rec, lang) if isinstance(rec, list) else t("Claude 推荐", "Claude recommended", lang)}</span>' if rec else ''
+            mine = f'<span class="decision__mine"><span class="decision__tick" aria-hidden="true"></span>{t("我选的", "My pick", lang)}</span>' if o.get('picked') else ''
+            then = f'<span class="decision__then">{T(o["then"], lang)}</span>' if o.get('then') else ''
+            badges = f'<span class="decision__badges">{rec}{mine}</span>' if rec or mine else ''
+            return (f'<li class="decision__opt{" is-picked" if o.get("picked") else ""}">{key}'
+                    f'<span class="decision__optbody"><span class="decision__opttext">{T(o["text"], lang)}</span>{then}</span>{badges}</li>')
+        n = len(d['options'])
+        opts += f'<ul class="decision__opts decision__opts--{min(n, 3)}">' + ''.join(opt(o) for o in d['options']) + '</ul>'
+    if opts:
+        rows += row('options', opts, 'options')
+    res = stats if side != 'stats' else ''
+    if d.get('result'):
+        res += f'<p>{T(d["result"], lang)}</p>'
+    if res:
+        rows += row('result', res, 'result' + (' is-cont' if side == 'stats' else ''))
+    if d.get('open'):
+        rows += row('open', f'<p>{T(d["open"], lang)}</p>', 'open')
+    if d.get('next'):
+        rows += row('next', f'<p>{T(d["next"], lang)}</p>', 'next')
+    if d.get('table'):
+        tb = f'<p class="decision__tabletitle">{T(d["table"]["title"], lang)}</p>' if d['table'].get('title') else ''
+        tb += mini_table(d['table'], lang, 'case-table--stats')
+        rows += f'<div class="decision__row decision__row--table"><dt aria-hidden="true"></dt><dd>{tb}</dd></div>'
+    flags = ' '.join(['has-side' if side else 'no-side', 'has-open' if d.get('open') else '', 'has-next' if d.get('next') else ''])
+    roles = f'<p class="decision__roles">{T(d["roles"], lang)}</p>' if d.get('roles') else ''
+    tag = f'<span class="chip decision__tag">{T(RECORD_TAGS[d["tag"]], lang)}</span>' if d.get('tag') else ''
+    return (f'<article class="decision__panel" id="{pid}" data-panel>'
+            f'<p class="decision__flat"><span class="decision__date">{T(d["date"], lang)}</span>{T(d["short"], lang)}</p>'
+            f'<div class="decision__head">{tag}<h4 class="decision__call">{T(d["call"], lang)}</h4></div>'
+            f'<dl class="decision__rows {flags.strip()}">{rows}</dl>{roles}</article>')
+
+def decisions_html(s, lang, uid):
+    """一版的决策记录部件。uid 用来拼面板和左栏按钮的 id（同一页中英各一份，不会撞）"""
+    ds = s.get('decisions', [])
+    cl = s.get('changelog')
+    items = [(T(d['date'], lang), T(d['short'], lang), decision_panel(d, lang, f'{uid}-p{j}')) for j, d in enumerate(ds)]
+    if cl:
+        n = len(cl['rows'])
+        body = mini_table({'cols': [['日期', 'Date'], ['改了什么', 'What changed'], ['起因', 'Why'], ['结果', 'Result']], 'rows': cl['rows'], 'note': cl.get('note')}, lang, 'case-table--log')
+        name = t(f'其他改动 · {n} 条', f'Other changes · {n}', lang)
+        items.append(('', name, f'<article class="decision__panel decision__panel--log" id="{uid}-p{len(ds)}" data-panel>'
+                                f'<p class="decision__flat">{name}</p><div class="decision__head"><h4 class="decision__call">{t("这一版还改了什么", "What else changed in this version", lang)}</h4></div>'
+                                f'<div class="decision__scroll">{body}</div></article>'))
+    if not items:
+        return ''
+    title = f'<h3 class="case-then decision-title">{t("决策记录", "Decision log", lang)}</h3>'
+    if len(items) == 1:
+        return title + f'<div class="decision decision--single">{items[0][2]}</div>'
+    tabs = ''.join(f'<button type="button" class="decision__tab{" decision__tab--log" if cl and j == len(items) - 1 else ""}" id="{uid}-t{j}" role="tab" aria-controls="{uid}-p{j}" aria-selected="false" tabindex="-1">'
+                   + (f'<span class="decision__date">{date}</span>' if date else '') + f'<span class="decision__short">{short}</span></button>'
+                   for j, (date, short, _) in enumerate(items))
+    pager = (f'<div class="decision__pager"><button type="button" class="decision__step" data-step="-1"><span aria-hidden="true">‹ </span>{t("上一个", "Previous", lang)}</button>'
+             f'<span class="decision__count" aria-hidden="true"></span>'
+             f'<button type="button" class="decision__step" data-step="1">{t("下一个", "Next", lang)}<span aria-hidden="true"> ›</span></button></div>')
+    return (title + f'<div class="decision" data-decisions data-default="{s.get("decisions_open", 0)}" data-component="Decision log">'
+            f'<div class="decision__side"><div class="decision__rail" role="tablist" aria-orientation="vertical" aria-label="{t("决策记录", "Decision log", lang)}">{tabs}</div>'
+            f'<p class="decision__who">{t("方案多数由 Claude 起草；我提需求、打回、在选项里选。", "Claude drafts most of the plans; I set the brief, send work back and choose among the options.", lang)}</p></div>'
+            f'<div class="decision__panels">' + ''.join(p for _, _, p in items) + f'{pager}</div></div>')
+
+def records_html(s, lang, uid='dl'):
+    """一节的决策记录部件 + 04 的表（'decisions'、'changelog'、'tables'、'coda'），接在正文和图后面、注释前面"""
+    h = decisions_html(s, lang, uid)
+    for tb in s.get('tables', []):
+        h += f'<h3 class="case-then">{T(tb["title"], lang)}</h3>' + mini_table(tb, lang)
+    if s.get('coda'):
+        h += f'<div class="prose"><p>{T(s["coda"], lang)}</p></div>'
+    return h
+
 CASE_TITLES = {   # conclusion headlines, aligned with the PDF deck
-    'agent-matrix': ['我先设计 AI 怎么问我，再用它改这份作品集。', 'I designed how AI asks me. Then I used it to rework this portfolio.'],   # 2026-11-25 重讲，卡 20261124-012 选 A（原来是卡 20261115-002 选的 A）；PDF 里还没有这个案例
+    'agent-matrix': ['一组 AI 干活，要我定的事写成一张卡。', 'A group of AI agents does the work, and what needs my decision comes to me as a card.'],   # 2026-12-10 按三版重排（预览分支），和 PROJECTS 一起换；之前是卡 20261124-012 选 A 的标题；PDF 里还没有这个案例
     'qingju': ['把成长奖励接到骑行上。', 'Connect cycling rewards to the reasons people ride.'],
     'playbook': ['规则编辑器，和粉丝 App 的交互。', 'A rule editor, and a fan app’s UX.'],
     'smt': ['按业务拆分交易软件的组件。', 'Make a securities interface reusable.'],
@@ -805,7 +937,8 @@ def figure_html(f, lang):
             top = max(aspect(src) for src, _ in it['row'])
             h = min(min(it['w'], MANIFEST[src][0]) / aspect(src) for src, _ in it['row'])   # 这一行能做到的最大共同高度
             return ''.join(cell(src, lbl, round(h * aspect(src), 1), f';flex:{aspect(src) / top:.4f} 1 0') for src, lbl in it['row'])
-        rows = ''.join(f'<div class="stack__row">{row_html(it)}</div>' if isinstance(it, dict)
+        # 2026-12-10 第二轮（Agent Matrix 01 飞书两张）：row 带 'wrap': True 的，≤640 宽改回上下排（styles.css .stack__row--wrap）
+        rows = ''.join(f'<div class="stack__row{" stack__row--wrap" if it.get("wrap") else ""}">{row_html(it)}</div>' if isinstance(it, dict)
                        else cell(pick(it), it[1], MANIFEST[pick(it)][0]) for it in f['items'])
         # 'cap_hidden'（2026-11-28，Agent Matrix 01 节）：图注已经写在外面那一行折叠里，下面不再出一遍；图注照样当 alt
         return f'<figure class="figure frame-block">{label}<div class="frame frame--canvas"><div class="stack">{rows}</div></div>{"" if f.get("cap_hidden") else cap}</figure>'
@@ -839,6 +972,33 @@ def _section_inner(s, key, n, lang):
     folds = ('<div class="case-folds">' + ''.join(fold_row(it, ''.join(figure_html(f, lang) for f in FIGURES.get((key, it['fig']), []))
                                                      + (f'<div class="prose"><p>{it["body"][i]}</p></div>' if it.get('body') else ''), lang)
                                             for it in fl['items']) + '</div>') if fl else ''
+    slots = 'demo_after' in s or any('after' in f for f in figs)
+    if slots:
+        # 按段落挂图（2026-12-10，Agent Matrix 按三版重排）：图带 'after': k、小原型用这一节的 'demo_after': k，接在正文第 k 段后面；
+        # 'feature' 那一行和标了 'at_feature' 的图也接在它的第 after 段后面。同一处先图后小原型。注释放在这一节最后。没有这两个键的章节一个字都不变
+        ft = s.get('feature')
+        run = []
+        for k, para in enumerate(paras, 1):
+            run.append(para)
+            here = ''
+            if k == 1 and s.get('overview'):
+                here += overview_html(s['overview'], lang)
+            if ft and ft['after'] == k:
+                r = ft['row']
+                here += f'<div class="ba-lead"><p class="label">{r[0][i]}</p><p class="ba-lead__quote"><strong>{r[1][i]}</strong></p><p>{r[2][i]}</p></div>'
+                here += ''.join(figure_html(f, lang) for f in figs if f.get('at_feature'))
+            here += ''.join(figure_html(f, lang) for f in figs if f.get('after') == k)
+            if s.get('demo_after') == k:
+                here += section_demo(key, n, lang)
+            if here:
+                h += f'<div class="{box}">{"".join(run)}</div>{here}'
+                run = []
+        if run:
+            h += f'<div class="{box}">{"".join(run)}</div>'
+        h += records_html(s, lang, f'dec{n}')
+        if 'insight' in s:
+            h += f'<div class="note" data-component="Tobie’s note"><span class="note__face" aria-hidden="true"></span><div><div class="note__who">{t("Tobie 的注释", "Tobie’s note", lang)}</div><p class="note__text">{s["insight"][i]}</p></div></div>'
+        return h
     if 'feature' in s:
         # 'feature'（2026-11-28，Agent Matrix 03 节）：正文第 after 段后面一小段（小标签、加粗的原话、改了什么）和标了 'at_feature' 的图，再接后面的正文
         k = s['feature']['after']
@@ -878,6 +1038,20 @@ def _section_inner(s, key, n, lang):
         h += f'<p style="margin-top:24px"><a class="link" href="{s["external"][0]}" target="_blank" rel="noopener">{s["external"][1][i]}</a></p>'
     return h
 
+def eras_html(e, anchor, lang):
+    """三版一览（2026-12-10，Agent Matrix 按三版重排，做法单 07 第三节 A）：一个小标题，三段时间线，每段整块是链到 #section-1..3 的真链接
+    （平滑滚动靠 html{scroll-behavior:smooth}，减少动效时全站已改成直接跳；没有 JS 也照样能点）。每段四行：版名、时间、当时卡在哪、这一版的重点。
+    宽屏三段横排，一条线穿过三个圆点；窄屏竖排，线在左边（styles.css .eras）。"""
+    i = 0 if lang == 'zh' else 1
+    items = ''.join(
+        f'<li class="eras__item"><a class="eras__link" href="#{anchor}-{n}"><span class="eras__dot" aria-hidden="true"></span>'
+        f'<span class="eras__name">{name[i]}</span><span class="eras__time">{when[i]}</span>'
+        f'<span class="eras__k">{e["k_stuck"][i]}</span><span class="eras__stuck">{stuck[i]}</span>'
+        f'<span class="eras__k">{e["k_focus"][i]}</span><strong class="eras__focus">{focus[i]}</strong></a></li>'
+        for n, (name, when, stuck, focus) in enumerate(e['items'], 1))
+    return (f'<section class="eras" aria-labelledby="eras-{lang}" data-component="Three versions"><h2 class="eras__title" id="eras-{lang}">{e["title"][i]}</h2>'
+            f'<ol class="eras__list">{items}</ol></section>')
+
 def case_layout(c, key, lang, anchor='section'):
     """目录 + 正文。c 是一份案例内容（CASES[slug]，或它 'tabs' 里的一个 tab）；
     key 是 figures.py 和 section_demo 的键名（案例 slug 或 tab id）；anchor 是各节锚点的前缀（section-1、daton-section-1）。
@@ -889,11 +1063,8 @@ def case_layout(c, key, lang, anchor='section'):
     h = f'''
 <div class="case-layout">
  <nav class="toc" aria-label="{t('本页目录', 'On this page', lang)}"><span class="toc__title label">{t('目录', 'Contents', lang)}</span>'''
-    # 「一张卡走一圈」（2026-11-28，Agent Matrix 做法单第二部分，卡 20261127-009 选 A）：正文最上面一节，不编号，锚点 #how；
-    # 目录最上面一行写法照「+ 更多系统模块」。图和字都在 prototypes.py loop()
-    how = key == 'agent-matrix'
-    if how:
-        h += f'<a href="#how"><span>+</span>{t("怎么搭的", "How it was built", lang)}</a>'
+    # 2026-12-10（Agent Matrix 按三版重排，预览分支）：原来正文最上面的「一张卡走一圈」(#how) 挪进 04 节正文后面（prototypes.py section_demo），
+    # 目录里那一行「+ 怎么搭的」跟着去掉。原来的位置换成「三版一览」（c['eras']，下面 eras_html），它本身就是三个锚点，不进目录
     num = 0
     for n, s in enumerate(secs):
         if s.get('more'):
@@ -904,8 +1075,8 @@ def case_layout(c, key, lang, anchor='section'):
         label = re.sub(r'^\d+\s*/\s*', '', s['label'][i])
         h += f'<a href="#{anchor}-{num}"><span>{num:02d}</span>{label}</a>'
     h += '</nav>\n <article class="case-body">'
-    if how:
-        h += f'\n<section class="case-section case-how" id="how" data-component="One card, one loop">{loop(lang)}</section>'
+    if c.get('eras'):
+        h += '\n' + eras_html(c['eras'], anchor, lang)
     num = 0; k = 0
     for n, s in enumerate(secs):
         if s.get('more'):

@@ -195,6 +195,69 @@ document.querySelectorAll('.case-module > summary').forEach(sum => {
   });
 });
 
+/* decision log (2026-12-10, round 3 of the Agent Matrix page; build.py decisions_html): the page ships every decision laid flat,
+   one after another (that is what shows without scripts and in print). Here it becomes "pick on the left, read on the right":
+   a vertical tablist; all panels sit in one grid cell (CSS), so the card is as tall as the tallest and nothing below moves on a switch.
+   At <=1000px the list is a sticky, sideways-scrolling strip under the top bar and only the current panel shows.
+   If the panel's top has scrolled away when the reader switches, bring it back under the bar (or under the strip).
+   "My pick" in the options row fills in ~200ms after a panel is first seen, once per panel; not with reduced motion */
+document.querySelectorAll('[data-decisions]').forEach(box => {
+  const tabs = [...box.querySelectorAll('[role="tab"]')];
+  const panels = [...box.querySelectorAll('[data-panel]')];
+  if (tabs.length < 2 || tabs.length !== panels.length) return;
+  const rail = box.querySelector('[role="tablist"]');
+  const count = box.querySelector('.decision__count');
+  const steps = [...box.querySelectorAll('[data-step]')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = matchMedia('(max-width: 1000px)');
+  const topbar = document.querySelector('.topbar');
+  const setTop = () => box.style.setProperty('--decision-top', (topbar ? topbar.offsetHeight : 0) + 'px');
+  setTop(); window.addEventListener('resize', setTop, { passive: true });
+  box.classList.add('is-tabs');
+  panels.forEach((p, k) => {
+    p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', tabs[k].id); p.tabIndex = 0;
+    if (!still.matches && p.querySelector('.decision__opt.is-picked')) p.classList.add('is-pre');
+  });
+  let cur = -1;
+  const play = p => { if (!p.classList.contains('is-pre') || p.dataset.play) return; p.dataset.play = '1'; setTimeout(() => p.classList.remove('is-pre'), 200); };
+  const seen = el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top < innerHeight * 0.85 && r.bottom > innerHeight * 0.15; };
+  const maybePlay = p => { const o = p.querySelector('.decision__opts'); if (o && seen(o)) play(p); };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { const p = e.target.closest('[data-panel]'); if (e.isIntersecting && p === panels[cur]) play(p); }),
+      { rootMargin: '-15% 0px -15% 0px' });
+    panels.forEach(p => { const o = p.querySelector('.decision__opts'); if (o) io.observe(o); });
+  } else panels.forEach(p => p.classList.remove('is-pre'));
+  const select = (i, focus) => {
+    if (i === cur || i < 0 || i >= tabs.length) return;
+    const first = cur < 0; cur = i;
+    tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+    panels.forEach((p, k) => { p.classList.toggle('is-current', k === i); p.classList.remove('is-enter'); });
+    if (!first && !still.matches) { void panels[i].offsetWidth; panels[i].classList.add('is-enter'); }
+    if (count) count.textContent = `${i + 1} / ${tabs.length}`;
+    steps.forEach(b => b.setAttribute('aria-disabled', String(b.dataset.step < 0 ? i === 0 : i === tabs.length - 1)));
+    if (focus) tabs[i].focus({ preventScroll: true });
+    if (narrow.matches) {   // keep the current pill in view inside the strip only: never moves the page
+      const t = tabs[i];
+      rail.scrollTo({ left: t.offsetLeft - (rail.clientWidth - t.offsetWidth) / 2, behavior: first || still.matches ? 'instant' : 'smooth' });
+    }
+    if (first) return;
+    const under = narrow.matches ? rail.getBoundingClientRect().bottom : (topbar ? topbar.getBoundingClientRect().bottom : 0) + 16;
+    const top = (narrow.matches ? panels[i].parentElement : box).getBoundingClientRect().top;   // the panel itself is mid fade-in (moved down a few px)
+    if (top < under - 1) window.scrollBy({ top: top - under, behavior: 'instant' });   // not scrollIntoView: the page's scroll-padding would leave a gap
+    maybePlay(panels[i]);
+  };
+  tabs.forEach((t, k) => t.addEventListener('click', () => select(k)));
+  rail.addEventListener('keydown', e => {
+    const k = e.key;
+    const to = k === 'ArrowDown' || k === 'ArrowRight' ? cur + 1 : k === 'ArrowUp' || k === 'ArrowLeft' ? cur - 1 : k === 'Home' ? 0 : k === 'End' ? tabs.length - 1 : null;
+    if (to === null) return;
+    e.preventDefault(); select((to + tabs.length) % tabs.length, true);
+  });
+  steps.forEach(b => b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') !== 'true') select(cur + Number(b.dataset.step)); }));
+  const d = Number(box.dataset.default) || 0;
+  select(d < tabs.length ? d : 0);
+});
+
 /* numbered pins (2026-11-26): pointing at or tabbing to a line under a figure enlarges the pin with the same number
    (styles.css keeps it still when the system asks for reduced motion) */
 document.querySelectorAll('.pin-notes li[data-pin]').forEach(li => {
@@ -266,11 +329,11 @@ document.querySelectorAll('[data-compare]').forEach(box => {
   box.addEventListener('pointercancel', end);
 });
 
-/* 「一张卡走一圈」 (2026-11-28, Agent Matrix #how, prototypes.py loop()) */
-
-/* 「一张卡走一圈」 (2026-11-27, card 20261127-009; prototypes.py loop()). The page is drawn as 「现在」 with plain <span> blocks,
-   so it reads the same without JS and in print; this turns the blocks into buttons, switches the three states
-   (blocks that are not in a state are taken out of the page, not faded) and opens one block's detail at a time.
+/* 「一张卡走一圈」 (2026-11-27, card 20261127-009; prototypes.py loop()). The page is drawn as version 3 with plain <span> blocks,
+   so it reads the same without JS and in print; this turns the blocks into buttons, switches the three versions and opens one block's detail at a time.
+   2026-12-10 (Agent Matrix regroup, preview branch, brief 07 §3B): the states are versions 1 / 2 / 3, cumulative; blocks added in the chosen
+   version carry the dot. Switching fades leaving blocks out (200ms), then new ones in, and the stage eases to its new height (260ms), so what
+   is below the diagram slides instead of jumping; none of it under reduced motion. The version buttons sit above the stage and do not move.
    Desktop: the detail sits at the bottom of the diagram. Phone (≤700px): stations start collapsed, the station name opens one,
    and the detail sits inside that station (or rail) under the block. Pictures get their src only when their block is opened. */
 (() => {
@@ -286,19 +349,17 @@ document.querySelectorAll('[data-compare]').forEach(box => {
     const I = cfg.i18n, B = cfg.b;
     const stage = root.querySelector('[data-stage]'), detail = root.querySelector('[data-detail]');
     const seg = root.querySelector('[data-seg]'), segBtns = [...seg.querySelectorAll('[data-state]')];
-    const legendNew = root.querySelector('[data-legend-new]');
     const boxes = [...root.querySelectorAll('[data-box]')];
     const stations = boxes.filter(b => b.classList.contains('lp-st'));
     const rails = boxes.filter(b => b.classList.contains('lp-rail'));
-    let state = 'now', openBtn = null, before = null, after = null;
+    let state = cfg.def, openBtn = null, before = null, after = null, leaving = 0;
 
-    const ids = box => (state === 'start' ? (cfg.start[box] || []) : cfg.boxes[box].concat(state === 'next' ? cfg.plus[box] : []));
+    const ids = box => cfg.boxes[box].filter(id => B[id].v <= state);
     const blockHTML = id => {
-      const b = B[id];
-      const text = b.plus ? `<span class="lp-b__plus">${esc(b.n[0])}</span>${esc(b.n.slice(1))}` : esc(b.n);
-      return `<button type="button" class="lp-b${b.new ? ' lp-b--new' : ''}${b.plus ? ' lp-b--plus' : ''}" data-id="${id}" aria-pressed="false">`
-        + (b.new ? '<span class="lp-b__dot" aria-hidden="true"></span>' : '')
-        + `<span class="lp-b__t">${text}</span>` + (b.new ? `<span class="sr-only">${esc(I.sr_new)}</span>` : '') + '</button>';
+      const isNew = B[id].v === state;
+      return `<button type="button" class="lp-b${isNew ? ' lp-b--new' : ''}" data-id="${id}" aria-pressed="false">`
+        + (isNew ? '<span class="lp-b__dot" aria-hidden="true"></span>' : '')
+        + `<span class="lp-b__t">${esc(B[id].n)}</span>` + (isNew ? `<span class="sr-only">${esc(I.sr_new)}</span>` : '') + '</button>';
     };
 
     /* phone: station name → open / close; the badge says how many blocks the station has now, 「收起」 while open */
@@ -334,8 +395,7 @@ document.querySelectorAll('[data-compare]').forEach(box => {
         list.innerHTML = ids(box.dataset.box).map(blockHTML).join('');
         if (animate) list.querySelectorAll('.lp-b').forEach(b => { if (!had.has(b.dataset.id)) b.classList.add('is-enter'); });
       });
-      rails.forEach(r => { r.hidden = state === 'start'; });
-      if (legendNew) legendNew.hidden = state === 'start';   // 2026-11-30: the 「● 新加的」 legend was removed (card 20261130-004); kept tolerant in case it comes back
+      rails.forEach(r => r.classList.toggle('is-empty', !r.querySelector('.lp-b')));
       stations.forEach(st => {
         const empty = !st.querySelector('.lp-b');
         st.classList.toggle('is-empty', empty);
@@ -350,8 +410,8 @@ document.querySelectorAll('[data-compare]').forEach(box => {
         + `<img src="${esc(im.src)}"${im.w ? ` width="${im.w}" height="${im.h}"` : ''} alt="${esc(b.n)}" decoding="async"></button>`
         + `<figcaption>${esc(I.cap)}</figcaption></figure>` : '';
       detail.innerHTML = `<div class="lp-detail__body${im ? ' lp-detail__body--img' : ''}"><dl>`
-        + `<dt>${esc(b.plus ? I.pq : I.q)}</dt><dd class="lp-q">${esc(b.q)}</dd>`
-        + `<dt>${esc(b.plus ? I.pa : I.a)}</dt><dd>${esc(b.a)}</dd></dl>${fig}</div>`;
+        + `<dt>${esc(I.q)}</dt><dd class="lp-q">${esc(b.q)}</dd>`
+        + `<dt>${esc(I.a)}</dt><dd>${esc(b.a)}</dd></dl>${fig}</div>`;
     };
     const open = btn => {
       const ref = btn.getBoundingClientRect().top;
@@ -387,12 +447,36 @@ document.querySelectorAll('[data-compare]').forEach(box => {
       return btn;
     }
 
+    /* the stage follows its content's height; when switching it eases from the old height to the new one (2026-12-10 small fix 3) */
+    let want = state, sizing = 0;
+    const unsize = () => { clearTimeout(sizing); stage.style.height = ''; stage.classList.remove('is-sizing'); };
+    const resize = h0 => {
+      const h1 = stage.offsetHeight;
+      if (Math.abs(h1 - h0) < 1) return;
+      stage.style.height = h0 + 'px';
+      stage.classList.add('is-sizing');
+      void stage.offsetHeight;
+      stage.style.height = h1 + 'px';
+      sizing = setTimeout(unsize, 300);
+    };
     const setState = (s, animate = true) => {
-      if (s === state) return;
+      if (s === want) return;
       close();
-      state = s;
-      segBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === s)));
-      render(animate && !still.matches);
+      clearTimeout(leaving);
+      stage.querySelectorAll('.lp-b.is-leave').forEach(b => b.classList.remove('is-leave'));
+      const next = want = s, anim = animate && !still.matches;
+      segBtns.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.state) === next)));
+      const go = () => {
+        if (next === state) return;
+        const h0 = stage.getBoundingClientRect().height;
+        unsize();
+        state = next; render(anim);
+        if (anim) resize(h0);
+      };
+      const out = anim ? [...stage.querySelectorAll('.lp-b')].filter(b => B[b.dataset.id].v > next) : [];
+      if (!out.length || next === state) { go(); return; }
+      out.forEach(b => b.classList.add('is-leave'));
+      leaving = setTimeout(go, 200);
     };
 
     stage.addEventListener('click', e => {
@@ -405,11 +489,11 @@ document.querySelectorAll('[data-compare]').forEach(box => {
       e.preventDefault();
       close()?.focus({ preventScroll: true });
     });
-    segBtns.forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+    segBtns.forEach(b => b.addEventListener('click', () => setState(Number(b.dataset.state))));
     narrow.addEventListener?.('change', () => close(false));
-    // print is always 「现在」
+    // print is always version 3
     let printed = null;
-    window.addEventListener('beforeprint', () => { if (state !== 'now') { printed = state; setState('now', false); } });
+    window.addEventListener('beforeprint', () => { if (state !== cfg.def) { printed = state; setState(cfg.def, false); } });
     window.addEventListener('afterprint', () => { if (printed) { setState(printed, false); printed = null; } });
 
     seg.hidden = false;

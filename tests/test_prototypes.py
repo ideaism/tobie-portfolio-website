@@ -322,10 +322,11 @@ class FigureTests(unittest.TestCase):
                 self.assertEqual(f['kind'], 'image', f'{slug}/{n}')
                 w, h = MANIFEST[f['src']]
                 self.assertGreater(h / w, 9 / 16, f'{slug}/{n}: {f["src"]} fits 16:9 already')
-                for lang, hint in (('zh', '可上下滑动'), ('en', 'Scroll to see more')):
+                for lang, hint, tap in (('zh', '可上下滑动', '点开看整张'), ('en', 'Scroll to see more', 'Tap to see it all')):
                     html = figure_html(f, lang)
                     self.assertIn('class="shot-scroll__view" tabindex="0" role="region" aria-label="', html)
                     self.assertIn(hint, html)
+                    self.assertIn(f'<span class="shot-scroll__tap">{tap}</span>', html)   # 2026-12-10: phones tap to open instead of scrolling inside
                     if slug == 'playbook' and T(f.get('label', ['', '']), lang):   # 2026-11-27 v2：PlayBook 有图名时，提示在图名那一行，不在窗口里压界面（Agent Matrix 先不跟）
                         self.assertLess(html.index('shot-scroll__hint'), html.index('data-scroll-shot'))
                     self.assertEqual(html.count('data-enlarge'), 1)

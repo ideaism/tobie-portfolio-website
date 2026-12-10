@@ -148,9 +148,20 @@ p,li{text-wrap:pretty}
 .enlarge:hover::after{opacity:1;transform:scale(1.06)}
 /* image figure with 'scroll' (2026-11-17): a 16:9 window; the picture keeps the window's width and scrolls up and down inside it.
    Wheel, touch and arrow keys are the browser's own. 2026-11-25 (card 20261126-005: 「滑动的时候整个页面会跟着滑动」):
-   at either end the page no longer carries on scrolling (overscroll-behavior:contain); move the pointer off the window to scroll the page. */
+   at either end the page no longer carries on scrolling (overscroll-behavior:contain); move the pointer off the window to scroll the page.
+   2026-12-10 (设计审查库 trial, 「滚动卡住」): contain all the time also stopped every later wheel and swipe, so the page would not
+   scroll with the pointer over a window that had reached its end. Now it is on only while the window is being scrolled
+   ([data-held], set and cleared by site.js); the push that reaches the end stays inside, the next one scrolls the page.
+   Phones: the window does not scroll inside; a tap opens the whole picture (site.js), and the hint says so. */
 .shot-scroll::after{content:'';position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.75));pointer-events:none;transition:opacity var(--t-fast)}
-.shot-scroll__view{aspect-ratio:16/9;overflow-x:hidden;overflow-y:auto;scroll-behavior:auto;overscroll-behavior:contain}
+.shot-scroll__view{aspect-ratio:16/9;overflow-x:hidden;overflow-y:auto;scroll-behavior:auto}
+.shot-scroll__view[data-held],.cp__col[data-held]{overscroll-behavior:contain}
+.shot-scroll__tap{display:none}
+@media (max-width:640px){
+  .shot-scroll__view{overflow-y:hidden;cursor:zoom-in}
+  .shot-scroll__swipe{display:none}
+  .shot-scroll__tap{display:inline}
+}
 .shot-scroll__view:focus-visible{outline-offset:-2px;box-shadow:none;border-radius:var(--r-frame)}
 .shot-scroll:has(.shot-scroll__view:focus-visible){box-shadow:0 0 0 6px rgba(247,119,95,.55)}
 .shot-scroll__view img{width:100%;max-width:none}
@@ -175,7 +186,7 @@ p,li{text-wrap:pretty}
 .shot-scroll__sticky{transform:translateY(max(calc(var(--st,0) * -1px),var(--dy,0%)))}
 .shot-scroll--fixed::after{bottom:var(--fix-b,0%)}
 .shot-scroll--fixed .shot-scroll__hint{bottom:calc(var(--fix-b,0%) + 12px)}
-@media print{.shot-scroll__view{aspect-ratio:auto;overflow:visible}.shot-scroll__hint,.shot-scroll__zoom,.shot-scroll::after,.shot-scroll__fixed{display:none}}
+@media print{.shot-scroll__view{aspect-ratio:auto;overflow:visible}.shot-scroll__view,.shot-scroll__view img{height:auto!important}.shot-scroll__hint,.shot-scroll__zoom,.shot-scroll::after,.shot-scroll__fixed{display:none}}
 
 /* phone + browser shells (device frames hold original screens only) */
 .phone{position:relative;border-radius:var(--r-phone);background:#111;padding:9px;box-shadow:0 30px 60px -30px rgba(14,42,39,.6),0 0 0 1px rgba(0,0,0,.2)}
@@ -1612,13 +1623,16 @@ html[data-track="ai"] .trk[data-t="ai"],html[data-track="ux"] .trk[data-t="ux"],
 
 /* PlayBook 05 Studio · 活动页 (2026-11-27, prototype.js campaignLab). The page is drawn at its own 1440 × 810 and scaled to the
    stage. Only Atkinson is self-hosted, so the source's fonts fall back: titles Roboto → Segoe UI → Arial, numbers Anton →
-   Impact. The hover card is the small one approved on card 20261127-008. Missions, items and recipes scroll on their own; overscroll stays inside each column. */
+   Impact. The hover card is the small one approved on card 20261127-008. Missions, items and recipes scroll on their own; overscroll stays inside
+   each column only while the column is being scrolled ([data-held], 2026-12-10, see .shot-scroll__view), so the next push scrolls the page.
+   Phones (2026-12-10): the stage is a quarter of its size, so the columns do not scroll inside; a swipe over them scrolls the page. */
 .cp-stage{-webkit-user-select:none;user-select:none}
 .cp{position:absolute;left:0;top:0;width:1440px;height:810px;transform-origin:0 0;font-family:Roboto,'Segoe UI',Arial,sans-serif;color:#1A1A1A;line-height:1.2}
 .cp__view{position:absolute;inset:0}
 .cp__view[hidden]{display:none}
 .cp img,.cp__view img{position:absolute;max-width:none;display:block;margin:0;border-radius:0}
-.cp__col{position:absolute;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:#fff;scrollbar-width:thin;scrollbar-color:#CCCFD0 transparent}
+.cp__col{position:absolute;overflow-x:hidden;overflow-y:auto;background:#fff;scrollbar-width:thin;scrollbar-color:#CCCFD0 transparent}
+@media (max-width:640px){.cp__col{overflow-y:hidden}}
 .cp__col::-webkit-scrollbar{width:4px}
 .cp__col::-webkit-scrollbar-thumb{background:#CCCFD0;border-radius:2px}
 .cp__col::-webkit-scrollbar-track{background:transparent}

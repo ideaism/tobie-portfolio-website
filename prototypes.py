@@ -236,6 +236,8 @@ STUDIO = {
   'how': [['任务、物品、配方三栏各自滑', 'Missions, items and recipes scroll on their own'],
           ['指着物品，看悬停卡', 'Point at an item to see its card'],
           ['点物品进详情，左上角返回', 'Click an item for its page; back at top left']],
+  # 2026-12-10（设计审查库试审「滚动卡住」，卡 20261210-012 Gemini 初审）：手机上三栏不在栏里滑，第 1 条只在宽屏显示
+  'how_wide': [0],
   'provenance': [REBUILT[0] + '（UX 与 UI 均为我的工作）。原稿只给三件物品起了名字（红耳机、纸鹤、磁带），其余是按图补的。',
                  REBUILT[1] + ' (UX and UI are both my work). The source names only three items (red headphones, paper crane, cassette); the other names were added from the pictures.'],
   'still': ['/assets/work/playbook/campaign-page.webp', ['Studio 活动页「Christmas Special Campaign」：上面是活动标题和收益，下面是任务、物品、配方三栏', 'The Studio campaign page “Christmas Special Campaign”: title and earnings on top, missions, items and recipes in three columns below']],
@@ -453,7 +455,7 @@ STUDIO = {
 
 def _studio_config(d, lang):
     """What the engine needs, with every bilingual pair reduced to the page's language."""
-    skip = {'tab', 'label', 'title', 'intro', 'how', 'note', 'provenance', 'still', 'anchor'}
+    skip = {'tab', 'label', 'title', 'intro', 'how', 'how_wide', 'note', 'provenance', 'still', 'anchor'}
     pick = lambda v: t(v[0], v[1], lang)
     cfg = {k: v for k, v in d.items() if k not in skip}
     cfg['t'] = {k: pick(v) for k, v in d['t'].items()}
@@ -470,7 +472,8 @@ def studio(key, lang):
     W, H = LIVE_SIZE
     still, alt = d['still']
     geo = ''.join(f'--{k}:{v};' for k, v in d.get('geo', {}).items())
-    how = ''.join(f'<li>{t(*h, lang)}</li>' for h in d['how'])
+    wide = d.get('how_wide', ())   # tips that only hold on wide screens (styles.css hides .studio__how-wide on phones)
+    how = ''.join(f'<li class="studio__how-wide">{t(*h, lang)}</li>' if i in wide else f'<li>{t(*h, lang)}</li>' for i, h in enumerate(d['how']))
     T = lambda k: t(*d['t'][k], lang)
     return f'''<section class="proto frame-block" id="{d['anchor']}" data-studio="{d['kind']}" data-config="{_json(_studio_config(d, lang))}" data-component="Rebuilt prototype">
 {_frame_label(t(*d['label'], lang), t(*REBUILT_TAG, lang), 'prov--retro', 'playbook')}

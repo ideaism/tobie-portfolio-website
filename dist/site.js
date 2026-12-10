@@ -122,6 +122,66 @@ document.querySelectorAll('[data-scroll-shot]').forEach(shot => {
   update();
 });
 
+/* Scroll hand-off (2026-12-10, 设计审查库 trial 「滚动卡住」). The scroll windows above and the three campaign columns
+   (prototype.js campaignLab) used to keep overscroll-behavior:contain all the time (card 20261126-005, rule M-11: reaching
+   the end must not drag the page along). That also stopped every later wheel and swipe: with the pointer over a box at its
+   end, the page would not scroll at all. Now contain is on only while a wheel or the keys are moving the box ([data-held],
+   styles.css) and comes off once the box has been still for HOLD_MS; a wheel that keeps turning against the end keeps it on.
+   So the push that reaches the end stays inside, and the next one scrolls the page. Touch never sets it: the browser keeps a
+   swipe on the box it started in, and a new swipe should move the page at once. When a box comes to rest a fraction of a
+   pixel short of an end, it is put on the end, so the next push is not spent on that fraction.
+   "At its end" is asked of where the box last came to rest, not of where it is: the wheel listener is passive, so by the
+   time it runs the browser has already moved the box, and a column with less room than one notch (the item and recipe
+   columns: 96 px) would already read as "at the end" and never be held (measured 2026-12-10).
+   Phones (≤640 px): the boxes do not scroll inside (styles.css); a tap on a window opens the whole picture in the lightbox. */
+{
+  const BOX = '.shot-scroll__view, .cp__col', HOLD_MS = 350;
+  const rest = new WeakMap(), restTop = new WeakMap();   // restTop: where the box last came to rest (boxes start at the top)
+  const room = (box, dir) => { const at = restTop.get(box) ?? 0; return dir > 0 ? box.scrollHeight - box.clientHeight - at : at; };
+  const settle = box => {
+    box.removeAttribute('data-held');
+    const end = box.scrollHeight - box.clientHeight;
+    if (box.scrollTop !== end && end - box.scrollTop < 1) box.scrollTop = end;
+    else if (box.scrollTop > 0 && box.scrollTop < 1) box.scrollTop = 0;
+    restTop.set(box, box.scrollTop);
+  };
+  const wait = box => { clearTimeout(rest.get(box)); rest.set(box, setTimeout(settle, HOLD_MS, box)); };
+  // a wheel or key push: hold the box if it will move, or if it is already held (still the same push)
+  const push = (box, dir) => {
+    if (!box || !dir || box.scrollHeight - box.clientHeight < 1) return;
+    if (!box.hasAttribute('data-held') && room(box, dir) < 1) return;   // at its end and resting: let the page have it
+    box.setAttribute('data-held', '');
+    wait(box);
+  };
+  document.addEventListener('wheel', e => push(e.target.closest?.(BOX), Math.sign(e.deltaY)), { passive: true });
+  const KEYS = { ArrowDown: 1, PageDown: 1, End: 1, ' ': 1, ArrowUp: -1, PageUp: -1, Home: -1 };
+  document.addEventListener('keydown', e => push(e.target.closest?.(BOX), (KEYS[e.key] || 0) * (e.key === ' ' && e.shiftKey ? -1 : 1)));
+  // any movement (wheel, keys, touch, scrollbar, script) starts the count to rest again
+  document.addEventListener('scroll', e => { if (e.target.matches?.(BOX)) wait(e.target); }, { capture: true, passive: true });
+
+  /* Whole pixels. A 16:9 window 526.5 tall over a picture 957.83 tall has 431.33 to scroll; Chrome stops a finger at 431 and
+     the next swipe is then spent on the last third of a pixel instead of moving the page (the challenge page at 1440 wide,
+     measured 2026-12-10; with both heights rounded the next swipe moves the page). So both heights are rounded, again
+     whenever the window changes size; a window in a hidden tab panel measures 0 and is done when its panel opens. */
+  const fit = view => {
+    const img = view.querySelector('img');
+    if (!img) return;
+    view.style.height = img.style.height = '';
+    const vh = view.getBoundingClientRect().height, ih = img.getBoundingClientRect().height;
+    if (vh && ih) { view.style.height = Math.round(vh) + 'px'; img.style.height = Math.round(ih) + 'px'; }
+  };
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(list => requestAnimationFrame(() => list.forEach(e => fit(e.target))));
+    document.querySelectorAll('.shot-scroll__view').forEach(v => ro.observe(v));
+  }
+
+  const phone = matchMedia('(max-width:640px)');
+  document.addEventListener('click', e => {
+    const view = phone.matches && e.target.closest?.('.shot-scroll__view');
+    if (view) view.closest('figure')?.querySelector('.shot-scroll__zoom')?.click();
+  });
+}
+
 /* 「更多系统模块」 (2026-11-25, card 20261126-005): an open row's header sticks under the top bar (CSS).
    Closing it while it is stuck would leave the reader far below, in whatever came after the long body;
    so after closing, bring the row back to the top of the screen */

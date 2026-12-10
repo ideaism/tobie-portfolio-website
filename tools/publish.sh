@@ -64,9 +64,9 @@ fi
 
 case "$MODE" in
   check)
-    echo "CHECK PASSED。预览：launch 配置 portfolio-web（http://127.0.0.1:$PORT）。本人确认后运行 ~/其他任务/部署中心/tools/部署国内版.sh（更新 www.tobiefeng.com）";;
+    echo "CHECK PASSED。预览：launch 配置 portfolio-web（http://127.0.0.1:$PORT）。审核卡通过后运行 ~/其他任务/部署中心/tools/部署国内版.sh（更新 www.tobiefeng.com），部署完跑 tools/record_live.sh 留存这一版";;
   deploy)
     # 2026-11-14 起停用：旧的 Vercel 地址已是 404。线上是 www.tobiefeng.com，用部署中心的脚本更新。
-    echo "tools/publish.sh deploy 已停用。上线请运行 ~/其他任务/部署中心/tools/部署国内版.sh（先问本人）。"; exit 2;;
+    echo "tools/publish.sh deploy 已停用。上线请运行 ~/其他任务/部署中心/tools/部署国内版.sh（审核卡通过后直接跑；没提过卡的先问本人）。"; exit 2;;
   *) echo "未知模式：$MODE（用 check 或 deploy）"; exit 2;;
 esac

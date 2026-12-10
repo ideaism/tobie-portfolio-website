@@ -544,118 +544,51 @@ FIGURES = {
     'caption': ['获批的伦理路线只覆盖关于已有习惯的访谈，这套测试留到下一轮。', 'The approved ethics route covered interviews about existing habits, so this test is for the next round.']}]},
  ],
  # ---------------- Agent Matrix ----------------
- # 2026-11-17：四张图，中英文各一张（'src' 中文页，'src_en' 英文页）。本人在卡 20261115-001 第 3 版通过；图注照交接单第 3 节。
- # 2026-11-25 重讲成 5 节（交接单第 14 节，卡 20261125-001；卡 20261124-009 选 C、20261124-012 选 A）。图跟着挪：
- #   旧 01 九个问题 + 旧 02 飞书两张 → 新 01；旧 03 审核卡 → 新 02（前面加每天卡数）；新 03 四组前后对照是新出的；
- #   旧 07 撤回 8 秒 → 新 04；旧 06 等着的六张卡 + 旧 08 信任等级 → 新 05。旧 01 的十四个 agent 分工图不再放（文件留着）。
+ # 2026-12-10 按三版重排（预览分支 preview/am-regroup，做法单 07）：5 节变 4 节，图按「第几段后面」挂（'after': k，build.py _section_inner）。
+ # 不再引用的图（九个机制 fig-sequence、撤回 8 秒三张、等着的六张卡、信任图、PlayBook / 兴业 SMT / 冰箱三组前后对照、时间表分线、谁在干）
+ # 的配置在 git 历史里（88b6827），图片文件都留着没删。
+ # 01：第 1 段后游戏画面（新图，界面效果图）；第 2 段后飞书看板（原 01 节折叠里那组，原样，图注不再藏）；第 4 段后审核卡解剖图，再接 review_demo()
  ('agent-matrix', 1): [
-  {'kind': 'image', 'src': 'agent-matrix/fig-sequence-zh', 'src_en': 'agent-matrix/fig-sequence-en', 'prov': 'diagram', 'project': 'matrix',
-   'label': ['九个问题，各引出一个机制', 'Nine problems, one mechanism each'],
-   'caption': ['每个机制，都是被一个具体的问题逼出来的。', 'Every mechanism was forced by one specific problem.'],
-   # 2026-11-28（做法单 03节拆短 · 01 节）：飞书两张截图收成图下面一行折叠（带横向小图）；点开是原来那组上下叠放的图，原样，图注只在折叠那一行里出
-   'more': {'name': ['当时的飞书看板', 'The Feishu board at the time'],
-            'sub': ['上：我定的计划。下：agent 此刻在做什么。', 'Top: the plan I set. Bottom: what each agent is doing now.'],
-            'hint': ['看两张截图', 'See both screenshots'], 'thumb': 'agent-matrix/thumb-feishu-kanban',
-            'fig':
-   # 2026-11-24（交接单第 11 节，卡 20261124-005 选 A）：飞书多维表两张截图上下叠放（'stack'）：上面甘特（只留前 13 行），下面看板（原样）。
-   # 图注已写明上 / 下，每张图下面不再出小字
-   # 2026-11-29（PM 面试官清单 P2-8）：两张图各有自己的替代文字和短名（'alts'，build.py 的 stack 读它），不再共用图注那一句
-     {'kind': 'stack', 'prov': 'original', 'project': 'matrix',
+  # 原图 ~/其他任务/仙境的明天/art/ui/screens/13-配方书.png（1280×720）。图注照做法单原样，不能省、不能改软；没有图名，图注就是 alt
+  {'kind': 'image', 'src': 'agent-matrix/game-recipe-book', 'prov': 'original', 'project': 'matrix', 'after': 1,
+   'label': ['', ''],
+   'caption': ['界面效果图，不是游戏运行截图 · 场景由 AI 生成，界面在 Figma 里叠上去', 'UI mockup, not a screenshot of the running game · The scene is AI-generated; the interface, in Chinese, was layered on in Figma']},
+  # 2026-11-24（交接单第 11 节，卡 20261124-005 选 A）：飞书多维表两张截图上下叠放（'stack'）：上面甘特（只留前 13 行），下面看板（原样）。
+  # 2026-11-29（PM 面试官清单 P2-8）：两张图各有自己的替代文字和短名（'alts'，build.py 的 stack 读它）
+  {'kind': 'stack', 'prov': 'original', 'project': 'matrix', 'after': 2,
    'label': ['', ''],
    'items': [('agent-matrix/feishu-gantt-top13', ['', '']), ('agent-matrix/feishu-kanban', ['', ''])],
    'alts': {
     'agent-matrix/feishu-gantt-top13': (['飞书多维表的甘特视图：13 行任务，每行有状态、进度条和横跨 2026 年 10 月到 12 月的时间条。', 'The Gantt view of a Feishu Base table: 13 tasks, each with a status, a progress bar and a time bar running from October to December 2026.'], ['飞书甘特视图', 'Feishu Gantt view']),
     'agent-matrix/feishu-kanban': (['飞书多维表的看板视图：按未开始、进行中、完成分三列，每张卡写着计划开始、计划结束、进度和项目。', 'The kanban view of a Feishu Base table, in three columns (not started, in progress, done); each card shows planned start, planned end, progress and project.'], ['飞书看板视图', 'Feishu kanban view'])},
-   'caption': ['上：我定的计划。下：agent 此刻在做什么。', 'Top: the plan I set. Bottom: what each agent is doing now.'],
-   'cap_hidden': True}}},
- ],
- # 新 02：每天卡数（cards_full.json 按卡片创建日重算，见 docs/sources.md）和一张示例审核卡，放在正文后、原型前（'before_demo'）；原型是审核中心小原型（#try）。
- # 审核卡是 2026-11-21 用审核中心小原型拍的示例卡，整卡比一屏高，放进 16:9 窗口上下滑，左侧菜单不动
- # 2026-11-25（卡 20261126-005 打回）：照审核中心现在的样子，顶上那行小字导航（到 y=100）、底下的决定栏（最下面 228，上沿 72 渐隐）也不动；
- # 右边那栏（背景 / 你定了以后 / 记录，x 1944–2722、y 530–1638，按 2 倍图量的卡片边框）先跟着往上走，走到离顶 112 停住
- ('agent-matrix', 2): [
-  {'kind': 'image', 'src': 'agent-matrix/fig-daily-cards-zh', 'src_en': 'agent-matrix/fig-daily-cards-en', 'prov': 'diagram', 'project': 'matrix', 'before_demo': True,
-   'label': ['每天新来的卡', 'New cards each day'],
-   'caption': ['柱子上的数是当天所有项目的卡，深色是作品集的。', 'The number above each bar counts every project that day; the dark part is the portfolio.']},
-  # 2026-11-30（PM 面试官清单 P1-5，卡 20261130-004 本人选 A）：这张图不再放进滑动窗（它和紧接着的可运行原型长得一样）。
-  # 改成解剖图：整张卡缩小放左边，五个问题各钉一个编号，右边五行短注；窄屏短注排到图下面。
-  # 'anat'：{'pins': [(编号, x%, y%)]（按整张图算）, 'notes': 每个编号一行 [中, 英]}。编号放在各块标题字的右边，
-  # 原图上量的位置见 ~/其他任务/claudestudy/evidence/2026-11-29-作品集-AgentMatrix-PM面试官清单/P1-拍板/五问位置.md（x 往右多挪约 3.4%，不压标题字）；
-  # 5 号小样里放在框的右上角、分不清指哪个框，这里挪进「你定了以后」框里、标题那一行的右端（先试过紧挨标题 77.2/32.3，压住框里第一行字的开头，改到右端只碰行尾）。
-  # 以前滑动窗的写法（'scroll' 加 'fixed'：顶栏 100、左栏 496、底栏 228 渐隐 72、右栏贴顶 112）在 git 历史里，卡 20261126-005
-  {'kind': 'image', 'src': 'agent-matrix/review-card', 'prov': 'original', 'project': 'matrix', 'before_demo': True,
+   'caption': ['上：我定的计划。下：agent 此刻在做什么。', 'Top: the plan I set. Bottom: what each agent is doing now.']},
+  # 2026-11-30（PM 面试官清单 P1-5，卡 20261130-004 本人选 A）：解剖图。整张卡缩小放左边，五个问题各钉一个编号，右边五行短注；窄屏短注排到图下面。
+  # 原图上量的位置见 ~/其他任务/claudestudy/evidence/2026-11-29-作品集-AgentMatrix-PM面试官清单/P1-拍板/五问位置.md。图和钉没动，只从 02 节挪到 01 节
+  {'kind': 'image', 'src': 'agent-matrix/review-card', 'prov': 'original', 'project': 'matrix', 'after': 4,
    'anat': {'pins': [(1, 52.5, 5.7), (2, 83.9, 16.0), (3, 32.8, 59.3), (4, 29.4, 15.0), (5, 91.5, 31.0)],
             'notes': [['要我做什么', 'What I am being asked to do'], ['为什么走到这一步', 'Why we are at this point'], ['看哪里', 'Where to look'],
                       ['可以怎么选', 'What the options are'], ['定了以后会怎样', 'What happens once I decide']]},
    'label': ['一张审核卡', 'A review card'],
    'caption': ['五个问题答满才能交，少一个提交时就被拒。这是示例卡，不是真实待办。', 'All five must be answered before a card can be raised; leave one out and the submission is rejected. This is an example card, not a live item.']},
  ],
- # 新 03：四组前后对照，每张从哪来见 docs/sources.md「2026-11-25：Agent Matrix 重讲（5 节）」
- # 2026-11-28（做法单 03节拆短，卡 20261126-009 选 A）：首页封面那组变成一个框里的前后对比（'compare'，'at_feature'：跟在原话下面）；
- # 用的是按这一栏两倍宽另导的一份（-w，1904 宽）。另外三组挪进 03 节三行折叠里（cases.py 'folds'），点开是下面 '3-playbook' 等三组 duo
- ('agent-matrix', 3): [
+ # 02：第 1 段后每天卡数（cards_full.json 按卡片创建日重算，见 docs/sources.md；图上 11-15 到 11-20 是 57、17、26、34、38、18，和「头六天每天 17 到 57 张」对得上）；
+ # 第 3 段后封面那一行（cases.py 'feature'）和改前改后对比（'at_feature'）
+ ('agent-matrix', 2): [
+  {'kind': 'image', 'src': 'agent-matrix/fig-daily-cards-zh', 'src_en': 'agent-matrix/fig-daily-cards-en', 'prov': 'diagram', 'project': 'matrix', 'after': 1,
+   'label': ['每天新来的卡', 'New cards each day'],
+   'caption': ['柱子上的数是当天所有项目的卡，深色是作品集的。', 'The number above each bar counts every project that day; the dark part is the portfolio.']},
+  # 2026-11-28（做法单 03节拆短，卡 20261126-009 选 A）：首页封面那组一个框里的前后对比（用按这一栏两倍宽另导的一份，-w，1904 宽）。
+  # 2026-11-30（卡 20261130-007 选 A）：「改之后」照现在的本机首页重截；11-18 那版原图留着：sources/work/agent-matrix/ba-covers-after-1118.png、ba-covers-after-en-1118.png
   {'kind': 'compare', 'prov': 'original', 'project': 'matrix', 'at_feature': True,
    'label': ['', ''],
    'before': ('agent-matrix/ba-covers-before-w', 'agent-matrix/ba-covers-before-en-w'),
    'after': ('agent-matrix/ba-covers-after-w', 'agent-matrix/ba-covers-after-en-w'),
    'tags': [['改之前', 'Before'], ['改之后', 'After']],
-   # 2026-11-30（卡 20261130-007 选 A）：冰箱、青桔两张封面换了，「改之后」这张照现在的本机首页重截（截法拼法和 11-25 一样），图注补一句说明。
-   # 11-18 那版的原图留着：sources/work/agent-matrix/ba-covers-after-1118.png、ba-covers-after-en-1118.png
    'caption': ['PlayBook 的摆法留着，另外三张各换一种。图里是现在的首页：冰箱和青桔两张在 11 月底又重做过一轮。', 'PlayBook keeps its layout; the other three each get their own. The picture shows the home page as it is now: the Fridge and Qingju covers were redone once more at the end of November.']},
  ],
- ('agent-matrix', '3-playbook'): [
-  {'kind': 'duo', 'prov': 'original', 'project': 'matrix', 'label': ['', ''],
-   'items': [('agent-matrix/ba-playbook-before', ['改之前', 'Before'], 'agent-matrix/ba-playbook-before-en'), ('agent-matrix/ba-playbook-after', ['改之后', 'After'], 'agent-matrix/ba-playbook-after-en')],
-   'caption': ['原来下面是固定的六步，现在没有固定顺序。', 'There used to be six fixed steps below; now there is no set order.']},
- ],
- # 兴业 SMT：两张只差顶上两个标签页，并排后很小；「改之后」那张标一个编号，说明就是原来的图注，下面不再出图注。编号放在标签页右边的空白处
- ('agent-matrix', '3-smt'): [
-  {'kind': 'duo', 'prov': 'original', 'project': 'matrix', 'label': ['', ''],
-   'items': [('agent-matrix/ba-smt-before', ['改之前', 'Before'], 'agent-matrix/ba-smt-before-en'), ('agent-matrix/ba-smt-after', ['改之后', 'After'], 'agent-matrix/ba-smt-after-en')],
-   'pins': {'agent-matrix/ba-smt-after': [(1, 45, 12.6)], 'agent-matrix/ba-smt-after-en': [(1, 66, 12.3)]},   # 编号放在第二个标签字的右边，390 宽也不压字（11-28 验收量过 41 / 62 会压）
-   'notes': [['顶部多了两个标签页，兴业和大通各占一个。', 'Two tabs at the top now, one for Industrial Securities and one for Daton.']],
-   'caption': ['', '']},
- ],
- ('agent-matrix', '3-fridge'): [
-  {'kind': 'duo', 'prov': 'original', 'project': 'matrix', 'label': ['', ''],
-   'items': [('agent-matrix/ba-fridge-before', ['停下的那一版', 'The version that stopped'], 'agent-matrix/ba-fridge-before-en'), ('agent-matrix/ba-fridge-after', ['之后上线的 3D 一节', 'The 3D section that went live'], 'agent-matrix/ba-fridge-after-en')],
-   'caption': ['停下的那一版只有文字；之后冰箱本身成了界面。', 'The version that stopped was text only; afterwards the fridge itself became the interface.']},
- ],
- # 2026-11-23（交接单第 10 节）：撤回 8 秒。都裁自示例数据截图（卡上有「示例卡片」）；'before_demo'：放在正文后、原型（批次图）前。2026-11-25 从旧 07 挪到新 04
- # 改之前 / 改之后两条 13:1 的扁图并排会缩到三分之一宽、字看不清，所以上下排（'stack'）
- ('agent-matrix', 4): [
-  {'kind': 'stack', 'prov': 'original', 'project': 'matrix', 'before_demo': True,
-   'label': ['', ''],   # 每张图下面已经写了改之前 / 改之后，上面不再出一行图名
-   'items': [('agent-matrix/undo-before', ['改之前', 'Before']), ('agent-matrix/undo-after', ['改之后', 'After'])],
-   'caption': ['以前点完只闪一下「已记下」；现在停 8 秒，可以撤回。', 'Before, a decision just flashed “Saved”. Now it stays for eight seconds, with Undo.']},
-  {'kind': 'stack', 'prov': 'original', 'project': 'matrix', 'before_demo': True,   # 交接单写的是 image；也是扁图（8:1），用 stack 让放大按钮不盖住「通过」
-   'label': ['', ''],   # 交接单只给了图注，没给图名：不出图名那一行
-   'items': [('agent-matrix/undo-restored', ['', ''])],
-   'caption': ['撤回以后，意见和图上批注都还在。', 'After Undo, the comment and the pinned note are still there.']},
- ],
- # 2026-11-28（做法单第三部分，卡 20261127-009 选 A）：04 节细线表下面三行折叠，点开各一张审核中心截图（示例数据，1440 宽 1 倍截图裁出来，原宽 1054 不放大）。
- # lines 没用做法单写的「新-1440-浅色」（那张带真实卡片标题），换成「谁在干 · 只有没动静的」里示例数据的时间表；who 第一行「额度用完」是造的测试状态，裁掉了
- ('agent-matrix', '4-first'): [
-  {'kind': 'image', 'src': 'agent-matrix/rc-first', 'prov': 'original', 'project': 'matrix', 'label': ['', ''],
+ # 03：第 3 段后 sittings()（prototypes.py section_demo）；第 4 段后不放图（`pre` 那一块没有现成的详情图）；第 5 段后 AI 初审那张截图（原 '4-first'）
+ ('agent-matrix', 3): [
+  {'kind': 'image', 'src': 'agent-matrix/rc-first', 'prov': 'original', 'project': 'matrix', 'label': ['', ''], 'after': 5,
    'caption': ['审核中心截图，示例数据', 'Review centre screenshot, example data']},
- ],
- ('agent-matrix', '4-lines'): [
-  {'kind': 'image', 'src': 'agent-matrix/rc-lines', 'prov': 'original', 'project': 'matrix', 'label': ['', ''],
-   'caption': ['审核中心截图，示例数据', 'Review centre screenshot, example data']},
- ],
- ('agent-matrix', '4-who'): [
-  {'kind': 'image', 'src': 'agent-matrix/rc-who', 'prov': 'original', 'project': 'matrix', 'label': ['', ''],
-   'caption': ['审核中心截图，示例数据', 'Review centre screenshot, example data']},
- ],
- # 2026-11-25：旧 06「等着的六张卡」和旧 08 信任等级并进新 05「下一步」。信任图换成 2026-11-24 的台账（ledger/trust.md 逐格核对）
- # 2026-11-29（PM 面试官清单 P0-1、P1-7③）：信任图换成 2026-11-29 的台账（逐格对照在 claudestudy/evidence/2026-11-29-作品集-AgentMatrix-PM面试官清单/P0-1-信任图/）；
- # 六张卡那张图底的脚注去掉「机制已经上线，还没有一张卡真的这样走过」，图名点明是做游戏时的卡
- ('agent-matrix', 5): [
-  {'kind': 'image', 'src': 'agent-matrix/fig-who-waits-zh', 'src_en': 'agent-matrix/fig-who-waits-en', 'prov': 'diagram', 'project': 'matrix',
-   'label': ['做游戏时在等的六张卡', 'Six cards waiting during the game work'],
-   'caption': ['不急、有推荐选项的可以先走；要我亲眼看、亲手做的仍然等我。', 'Non-urgent cards with a recommended option can go ahead; what I must see or do myself still waits.']},
-  {'kind': 'image', 'src': 'agent-matrix/fig-trust-zh', 'src_en': 'agent-matrix/fig-trust-en', 'prov': 'diagram', 'project': 'matrix',
-   'label': ['四级信任等级和台账', 'Four trust levels and the ledger'],
-   'caption': ['每类任务从最低一级开始。', 'Every task type starts at the lowest level.']},
  ],
 }

@@ -327,6 +327,8 @@ JOBS = {
     # 03 节四组前后对照，最大宽 = 原图宽，不放大。每张从哪来见 docs/sources.md「2026-11-25：Agent Matrix 重讲（5 节）」
     'agent-matrix/fig-daily-cards-zh': (SRC / 'work' / 'agent-matrix' / 'fig-daily-cards-zh.png', 1800, 88),
     'agent-matrix/fig-daily-cards-en': (SRC / 'work' / 'agent-matrix' / 'fig-daily-cards-en.png', 1800, 88),
+    # 2026-12-10（按三版重排，预览分支）：游戏《仙境的明天》界面效果图，原图 ~/其他任务/仙境的明天/art/ui/screens/13-配方书.png（1280×720），场景 AI 生成、界面在 Figma 里叠上去
+    'agent-matrix/game-recipe-book': (SRC / 'work' / 'agent-matrix' / 'game-recipe-book.png', 1280, 86),
     'agent-matrix/ba-playbook-before': (SRC / 'work' / 'agent-matrix' / 'ba-playbook-before.png', 906, 88),
     'agent-matrix/ba-playbook-after': (SRC / 'work' / 'agent-matrix' / 'ba-playbook-after.png', 920, 88),
     'agent-matrix/ba-covers-before': (SRC / 'work' / 'agent-matrix' / 'ba-covers-before.png', 3192, 86),

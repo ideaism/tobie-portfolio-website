@@ -773,3 +773,18 @@ PlayBook
 - 怎么做的：不是整张重画。Codex 照原图出过三版（只睁眼、睁眼放松、淡淡的笑），都把整张图重画了：皮肤块面被抹平、变粉，人显年轻。所以最后用的版本 A 是在原图上贴补：线上原图一个像素都不动，只把“淡淡的笑”那版的两只眼睛（镜片里面一小块）、“睁眼放松”那版的嘴贴回去。边缘羽化 4–6 像素，按周围皮肤校色；镜框下缘、外眼角的发梢扣回原图；右眼高光改成和左眼一样的小圆点。脚本是 `worktrees/portfolio-avatar-v2/raw/r7/composite.py`（证据文件夹 `卡/附件/` 里也有一份）。深度图、法线图照旧用 `depth.py` 从新图算，和原表情那套只有 700 个像素差 1 级。
 - 原图：`sources/home3d/bust-25d.png`、`bust-25d-depth.png`、`bust-25d-normal.png` 换成了版本 A。原表情那三张改名留着：`bust-25d-原表情.png`、`bust-25d-原表情-depth.png`、`bust-25d-原表情-normal.png`。`04-shared/网站原图/home3d/` 里同样换了、同样留着，md5 一致。版本 A 的出图原件在 `worktrees/portfolio-avatar-v2/raw/r7/`（`mix-pad.png`、`maps-mix/`）。证据：`~/其他任务/claudestudy/evidence/2026-12-10-作品集-新形象柔和表情`。
 - 回退到原表情：把改名留着的三张改回 `bust-25d*.png`，`python3 tools/prepare_assets.py tobie/bust tobie/bust-depth tobie/bust-normal`，`python3 build.py`，再部署。
+
+## 2026-12-10：Agent Matrix 按三版重排（预览分支 preview/am-regroup，没部署、没推送）
+
+- 依据笔记都在 `简历作品集投递/04-shared/路演录音复盘/2026-12-09-AgentMatrix-依据/`（下面只写文件名）。做法单是协调会话的 `07-改页面做法单.md`。
+- 「386 张」：`03-每天卡量.md`，北京时间 12-10 07:43 数的；395 张减 5 张示例卡、减 4 张撤回的。
+- 「排队中位数 10 张」「你已经是瓶颈」「建议先接一家只当审查员」：`05-事实核对.md` 第 5 条，出处是 `审核中心/方案稿/2026-11-21-加agent和加人.md`（卡 20261121-013 通过）。
+- 「142 张 / 111 张」：`03-每天卡量.md`，`05-事实核对.md` 第 6 条。
+- 「8 个 agent 到 14 个」：`02-信任系统和游戏期版本线.md`。
+- 封面对比「20 分钟 / 不到 4 分钟」：`05-事实核对.md` 第 3 条（20 分 21 秒、3 分 38 秒）。
+- 12-04 唤醒、约 14 秒：`01-审核中心版本线.md`。
+- 「12%」= 219 次决定里 27 次；「每次坐下中位数 2 张」：`claudestudy/evidence/2026-11-21-三栏打回后的分析.md` 第 12、17 行。
+- 「最多打回两轮」：`03-每天卡量.md` 第 103 行和 `审核中心/review.py`（第 30 行）。
+- 四条写卡规矩、信任等级：`02-信任系统和游戏期版本线.md`。
+- 新图 `agent-matrix/game-recipe-book`：仙境的明天 `art/ui/screens/13-配方书.png`（UI 稿，场景 AI 生成，界面在 Figma 里叠的），原图拷进 `sources/work/agent-matrix/game-recipe-book.png`；合进 main 时要拷一份进 `04-shared/网站原图/agent-matrix/`。
+- 英文是执行会话自己译的，本人没看过。

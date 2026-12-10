@@ -12,7 +12,7 @@ import hashlib, json, re
 
 from cases import CASES
 from figures import FIGURES, PROV
-from prototypes import section_demo, loop
+from prototypes import section_demo
 import writing
 
 ROOT = Path(__file__).parent
@@ -39,7 +39,7 @@ def _site_email():
     return v
 
 EMAIL = _site_email()
-VERSION = '20261210a'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
+VERSION = '20261210m'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
 SITE = 'https://www.tobiefeng.com'       # 线上地址，必须带 www；canonical、分享卡片、站点地图都用它
 
 def t(zh, en, lang): return zh if lang == 'zh' else en
@@ -165,7 +165,8 @@ PROJECTS = [
  {'slug': 'agent-matrix', 'project': 'matrix', 'name': 'Agent Matrix', 'year': '2026',
   'type': ['个人项目 · 多 agent 协作', 'Personal project · Multi-agent workflow'],
   # 2026-11-25 重讲（交接单第 13 节，卡 20261125-001）：标题换成新标题的后半句（卡 20261124-012 选 A），摘要直接用新导语
-  'title': ['我先设计 AI 怎么问我，再用它改这份作品集。', 'I designed how AI asks me. Then I used it to rework this portfolio.'],
+  # 2026-12-10 按三版重排（预览分支 preview/am-regroup）：标题跟着案例头换，仍取后半句；英文没经本人看过
+  'title': ['一组 AI 干活，要我定的事写成一张卡。', 'A group of AI agents does the work, and what needs my decision comes to me as a card.'],
   'summary': CASES['agent-matrix']['deck'],
   'chips': [['问题定义', '协作流程', '复盘'], ['Problem framing', 'Workflow design', 'Retrospective']],
   # 2026-11-25 封面换成四个机器人连到审核中心（卡 20261125-007 选 A），标签跟着换
@@ -547,7 +548,7 @@ BRIEF_LABELS = [['问题', 'Problem'], ['我的关键决定', 'Key decisions'], 
 DECISION_LABELS = [['问题', 'Problem'], ['考虑过的方案', 'Alternative considered'], ['为什么没选', 'Why not'], ['结果', 'Outcome']]
 
 CASE_TITLES = {   # conclusion headlines, aligned with the PDF deck
-    'agent-matrix': ['我先设计 AI 怎么问我，再用它改这份作品集。', 'I designed how AI asks me. Then I used it to rework this portfolio.'],   # 2026-11-25 重讲，卡 20261124-012 选 A（原来是卡 20261115-002 选的 A）；PDF 里还没有这个案例
+    'agent-matrix': ['一组 AI 干活，要我定的事写成一张卡。', 'A group of AI agents does the work, and what needs my decision comes to me as a card.'],   # 2026-12-10 按三版重排（预览分支），和 PROJECTS 一起换；之前是卡 20261124-012 选 A 的标题；PDF 里还没有这个案例
     'qingju': ['把成长奖励接到骑行上。', 'Connect cycling rewards to the reasons people ride.'],
     'playbook': ['规则编辑器，和粉丝 App 的交互。', 'A rule editor, and a fan app’s UX.'],
     'smt': ['按业务拆分交易软件的组件。', 'Make a securities interface reusable.'],
@@ -837,6 +838,30 @@ def _section_inner(s, key, n, lang):
     folds = ('<div class="case-folds">' + ''.join(fold_row(it, ''.join(figure_html(f, lang) for f in FIGURES.get((key, it['fig']), []))
                                                      + (f'<div class="prose"><p>{it["body"][i]}</p></div>' if it.get('body') else ''), lang)
                                             for it in fl['items']) + '</div>') if fl else ''
+    slots = 'demo_after' in s or any('after' in f for f in figs)
+    if slots:
+        # 按段落挂图（2026-12-10，Agent Matrix 按三版重排）：图带 'after': k、小原型用这一节的 'demo_after': k，接在正文第 k 段后面；
+        # 'feature' 那一行和标了 'at_feature' 的图也接在它的第 after 段后面。同一处先图后小原型。注释放在这一节最后。没有这两个键的章节一个字都不变
+        ft = s.get('feature')
+        run = []
+        for k, para in enumerate(paras, 1):
+            run.append(para)
+            here = ''
+            if ft and ft['after'] == k:
+                r = ft['row']
+                here += f'<div class="ba-lead"><p class="label">{r[0][i]}</p><p class="ba-lead__quote"><strong>{r[1][i]}</strong></p><p>{r[2][i]}</p></div>'
+                here += ''.join(figure_html(f, lang) for f in figs if f.get('at_feature'))
+            here += ''.join(figure_html(f, lang) for f in figs if f.get('after') == k)
+            if s.get('demo_after') == k:
+                here += section_demo(key, n, lang)
+            if here:
+                h += f'<div class="{box}">{"".join(run)}</div>{here}'
+                run = []
+        if run:
+            h += f'<div class="{box}">{"".join(run)}</div>'
+        if 'insight' in s:
+            h += f'<div class="note" data-component="Tobie’s note"><span class="note__face" aria-hidden="true"></span><div><div class="note__who">{t("Tobie 的注释", "Tobie’s note", lang)}</div><p class="note__text">{s["insight"][i]}</p></div></div>'
+        return h
     if 'feature' in s:
         # 'feature'（2026-11-28，Agent Matrix 03 节）：正文第 after 段后面一小段（小标签、加粗的原话、改了什么）和标了 'at_feature' 的图，再接后面的正文
         k = s['feature']['after']
@@ -876,6 +901,20 @@ def _section_inner(s, key, n, lang):
         h += f'<p style="margin-top:24px"><a class="link" href="{s["external"][0]}" target="_blank" rel="noopener">{s["external"][1][i]}</a></p>'
     return h
 
+def eras_html(e, anchor, lang):
+    """三版一览（2026-12-10，Agent Matrix 按三版重排，做法单 07 第三节 A）：一个小标题，三段时间线，每段整块是链到 #section-1..3 的真链接
+    （平滑滚动靠 html{scroll-behavior:smooth}，减少动效时全站已改成直接跳；没有 JS 也照样能点）。每段四行：版名、时间、当时卡在哪、这一版的重点。
+    宽屏三段横排，一条线穿过三个圆点；窄屏竖排，线在左边（styles.css .eras）。"""
+    i = 0 if lang == 'zh' else 1
+    items = ''.join(
+        f'<li class="eras__item"><a class="eras__link" href="#{anchor}-{n}"><span class="eras__dot" aria-hidden="true"></span>'
+        f'<span class="eras__name">{name[i]}</span><span class="eras__time">{when[i]}</span>'
+        f'<span class="eras__k">{e["k_stuck"][i]}</span><span class="eras__stuck">{stuck[i]}</span>'
+        f'<span class="eras__k">{e["k_focus"][i]}</span><strong class="eras__focus">{focus[i]}</strong></a></li>'
+        for n, (name, when, stuck, focus) in enumerate(e['items'], 1))
+    return (f'<section class="eras" aria-labelledby="eras-{lang}" data-component="Three versions"><h2 class="eras__title" id="eras-{lang}">{e["title"][i]}</h2>'
+            f'<ol class="eras__list">{items}</ol></section>')
+
 def case_layout(c, key, lang, anchor='section'):
     """目录 + 正文。c 是一份案例内容（CASES[slug]，或它 'tabs' 里的一个 tab）；
     key 是 figures.py 和 section_demo 的键名（案例 slug 或 tab id）；anchor 是各节锚点的前缀（section-1、daton-section-1）。
@@ -887,11 +926,8 @@ def case_layout(c, key, lang, anchor='section'):
     h = f'''
 <div class="case-layout">
  <nav class="toc" aria-label="{t('本页目录', 'On this page', lang)}"><span class="toc__title label">{t('目录', 'Contents', lang)}</span>'''
-    # 「一张卡走一圈」（2026-11-28，Agent Matrix 做法单第二部分，卡 20261127-009 选 A）：正文最上面一节，不编号，锚点 #how；
-    # 目录最上面一行写法照「+ 更多系统模块」。图和字都在 prototypes.py loop()
-    how = key == 'agent-matrix'
-    if how:
-        h += f'<a href="#how"><span>+</span>{t("怎么搭的", "How it was built", lang)}</a>'
+    # 2026-12-10（Agent Matrix 按三版重排，预览分支）：原来正文最上面的「一张卡走一圈」(#how) 挪进 04 节正文后面（prototypes.py section_demo），
+    # 目录里那一行「+ 怎么搭的」跟着去掉。原来的位置换成「三版一览」（c['eras']，下面 eras_html），它本身就是三个锚点，不进目录
     num = 0
     for n, s in enumerate(secs):
         if s.get('more'):
@@ -902,8 +938,8 @@ def case_layout(c, key, lang, anchor='section'):
         label = re.sub(r'^\d+\s*/\s*', '', s['label'][i])
         h += f'<a href="#{anchor}-{num}"><span>{num:02d}</span>{label}</a>'
     h += '</nav>\n <article class="case-body">'
-    if how:
-        h += f'\n<section class="case-section case-how" id="how" data-component="One card, one loop">{loop(lang)}</section>'
+    if c.get('eras'):
+        h += '\n' + eras_html(c['eras'], anchor, lang)
     num = 0; k = 0
     for n, s in enumerate(secs):
         if s.get('more'):

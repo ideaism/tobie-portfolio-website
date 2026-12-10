@@ -586,11 +586,12 @@ def record_html(r, lang, open_=False):
 FOLD_CLOSE_JS = "<script>document.currentScript.previousElementSibling.querySelectorAll('details[data-closed]').forEach(function(d){d.open=false})</script>"
 
 def records_html(s, lang):
-    """一节的决策记录 + 迭代日志 + 04 的表（'decisions'、'changelog'、'tables'、'coda'），接在正文和图后面、注释前面"""
+    """一节的决策记录 + 迭代日志 + 04 的表（'decisions'、'changelog'、'tables'、'coda'），接在正文和图后面、注释前面。
+    决策记录按日期排；默认展开哪一条由 'decisions_open' 定（下标，缺省 0）"""
     h = ''
     if s.get('decisions'):
         h += (f'<h3 class="case-then case-records__title">{t("决策记录", "Decision log", lang)}</h3><div class="case-folds case-records">'
-              + ''.join(record_html(r, lang, j == 0) for j, r in enumerate(s['decisions'])) + '</div>' + FOLD_CLOSE_JS)
+              + ''.join(record_html(r, lang, j == s.get('decisions_open', 0)) for j, r in enumerate(s['decisions'])) + '</div>' + FOLD_CLOSE_JS)
     for tb in s.get('tables', []):
         h += f'<h3 class="case-then">{T(tb["title"], lang)}</h3>' + mini_table(tb, lang)
     if s.get('changelog'):

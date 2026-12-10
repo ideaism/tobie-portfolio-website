@@ -1095,7 +1095,7 @@ LOOP_BLOCKS = [
      ['agent 写完文件，自动照四条写法规则查一遍，不过就拦下来改。', 'When an agent finishes writing a file, it is checked automatically against four writing rules. If it fails, it is stopped and fixed.'], None),
     ('weekly', 'trust', 3, ['每周回顾', 'Weekly review'],
      ['打回了，同样的错下次还犯。', 'I sent something back, and the same mistake came again.'],
-     ['每周回顾一次，把打回变成一条检查。到现在做过两次。', 'Once a week, rejections are turned into checks. Done twice so far.'], None),
+     ['每周回顾一次，把打回落成一条检查。到现在做过两次。', 'Once a week, each rejection is turned into a check. Done twice so far.'], None),
 ]
 LOOP_T = {
     'title': ['现在的全貌：点一版，看那一版加了什么。', 'The whole picture now: pick a version to see what it added.'],

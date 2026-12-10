@@ -39,7 +39,7 @@ def _site_email():
     return v
 
 EMAIL = _site_email()
-VERSION = '20261210m'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
+VERSION = '20261210n'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
 SITE = 'https://www.tobiefeng.com'       # 线上地址，必须带 www；canonical、分享卡片、站点地图都用它
 
 def t(zh, en, lang): return zh if lang == 'zh' else en
@@ -167,7 +167,8 @@ PROJECTS = [
   # 2026-11-25 重讲（交接单第 13 节，卡 20261125-001）：标题换成新标题的后半句（卡 20261124-012 选 A），摘要直接用新导语
   # 2026-12-10 按三版重排（预览分支 preview/am-regroup）：标题跟着案例头换，仍取后半句；英文没经本人看过
   'title': ['一组 AI 干活，要我定的事写成一张卡。', 'A group of AI agents does the work, and what needs my decision comes to me as a card.'],
-  'summary': CASES['agent-matrix']['deck'],
+  # 2026-12-10（做法单 07 小改 1）：首页只用 deck 的前两句，「它前后改了三版，下面一版讲一个重点。」只在案例页上
+  'summary': [CASES['agent-matrix']['deck'][0].split('它前后改了三版')[0], CASES['agent-matrix']['deck'][1].split(' The setup went through')[0]],
   'chips': [['问题定义', '协作流程', '复盘'], ['Problem framing', 'Workflow design', 'Retrospective']],
   # 2026-11-25 封面换成四个机器人连到审核中心（卡 20261125-007 选 A），标签跟着换
   # 2026-11-30 封面换成 AM-2b（卡 20261130-007 选 A）：没有生成的插画了，来源标签从 cover-ill 换回 original（不显示）

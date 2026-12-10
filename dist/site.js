@@ -209,8 +209,8 @@ document.querySelectorAll('[data-compare]').forEach(box => {
 /* 「一张卡走一圈」 (2026-11-27, card 20261127-009; prototypes.py loop()). The page is drawn as version 3 with plain <span> blocks,
    so it reads the same without JS and in print; this turns the blocks into buttons, switches the three versions and opens one block's detail at a time.
    2026-12-10 (Agent Matrix regroup, preview branch, brief 07 §3B): the states are versions 1 / 2 / 3, cumulative; blocks added in the chosen
-   version carry the dot. Switching fades leaving blocks out (200ms), then new ones in; none of it under reduced motion. On desktop the four
-   stations keep the height of the tallest version, so switching does not move anything below the diagram.
+   version carry the dot. Switching fades leaving blocks out (200ms), then new ones in, and the stage eases to its new height (260ms), so what
+   is below the diagram slides instead of jumping; none of it under reduced motion. The version buttons sit above the stage and do not move.
    Desktop: the detail sits at the bottom of the diagram. Phone (≤700px): stations start collapsed, the station name opens one,
    and the detail sits inside that station (or rail) under the block. Pictures get their src only when their block is opened. */
 (() => {
@@ -324,12 +324,17 @@ document.querySelectorAll('[data-compare]').forEach(box => {
       return btn;
     }
 
-    /* desktop: hold the stage (rails + stations) at the tallest version's height (version 3, measured while it shows with nothing open) */
-    let tall = 0, want = state;
-    const hold = () => {
-      if (narrow.matches) { stage.style.minHeight = ''; return; }
-      if (state === 3 && !openBtn) { stage.style.minHeight = ''; tall = stage.offsetHeight; }
-      stage.style.minHeight = tall ? tall + 'px' : '';
+    /* the stage follows its content's height; when switching it eases from the old height to the new one (2026-12-10 small fix 3) */
+    let want = state, sizing = 0;
+    const unsize = () => { clearTimeout(sizing); stage.style.height = ''; stage.classList.remove('is-sizing'); };
+    const resize = h0 => {
+      const h1 = stage.offsetHeight;
+      if (Math.abs(h1 - h0) < 1) return;
+      stage.style.height = h0 + 'px';
+      stage.classList.add('is-sizing');
+      void stage.offsetHeight;
+      stage.style.height = h1 + 'px';
+      sizing = setTimeout(unsize, 300);
     };
     const setState = (s, animate = true) => {
       if (s === want) return;
@@ -338,7 +343,13 @@ document.querySelectorAll('[data-compare]').forEach(box => {
       stage.querySelectorAll('.lp-b.is-leave').forEach(b => b.classList.remove('is-leave'));
       const next = want = s, anim = animate && !still.matches;
       segBtns.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.state) === next)));
-      const go = () => { if (next === state) return; state = next; render(anim); hold(); };
+      const go = () => {
+        if (next === state) return;
+        const h0 = stage.getBoundingClientRect().height;
+        unsize();
+        state = next; render(anim);
+        if (anim) resize(h0);
+      };
       const out = anim ? [...stage.querySelectorAll('.lp-b')].filter(b => B[b.dataset.id].v > next) : [];
       if (!out.length || next === state) { go(); return; }
       out.forEach(b => b.classList.add('is-leave'));
@@ -356,8 +367,7 @@ document.querySelectorAll('[data-compare]').forEach(box => {
       close()?.focus({ preventScroll: true });
     });
     segBtns.forEach(b => b.addEventListener('click', () => setState(Number(b.dataset.state))));
-    narrow.addEventListener?.('change', () => { close(false); tall = 0; hold(); });
-    window.addEventListener('resize', () => { if (state === 3) tall = 0; hold(); }, { passive: true });
+    narrow.addEventListener?.('change', () => close(false));
     // print is always version 3
     let printed = null;
     window.addEventListener('beforeprint', () => { if (state !== cfg.def) { printed = state; setState(cfg.def, false); } });
@@ -366,6 +376,5 @@ document.querySelectorAll('[data-compare]').forEach(box => {
     seg.hidden = false;
     root.classList.add('is-js');
     render(false);
-    hold();
   });
 })();

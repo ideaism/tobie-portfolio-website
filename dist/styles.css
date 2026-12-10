@@ -1759,6 +1759,8 @@ button.lp-b:hover{border-color:var(--teal)}
 .lp-st--dark .lp-b--plus{border-color:var(--teal-wash);color:var(--teal-wash)}
 .lp-st--dark .lp-b[aria-pressed="true"]{background:#fff;border-color:#fff;color:var(--ink);box-shadow:none}
 .lp-b.is-enter{animation:lp-in var(--t-state) var(--ease)}
+/* 2026-12-10: while switching versions the stage eases to its new height; site.js sets the heights */
+.lp__stage.is-sizing{overflow:hidden;transition:height 260ms var(--ease)}
 .lp-b.is-leave{opacity:0;transform:translateY(4px);transition:opacity 200ms var(--ease),transform 200ms var(--ease);pointer-events:none}
 .lp-rail.is-empty .lp-rail__name{color:var(--ink-3)}   /* version 1 has nothing on the bottom rail yet; the rail stays so nothing moves */
 
@@ -1818,7 +1820,7 @@ button.lp-b:hover{border-color:var(--teal)}
 @media (prefers-reduced-motion:reduce){
   .lp__seg button,.lp-b{transition:none}
   .lp-b.is-enter,.lp-detail:not(:empty){animation:none}
-  .lp-b.is-leave{transition:none}
+  .lp-b.is-leave,.lp__stage.is-sizing{transition:none}
   /* 全站「减少动效」那条给所有属性留了 .01ms 过渡，详情的上边距会晚一帧到位，site.js 量下沿时少算 32px；这里直接不过渡 */
   .lp-detail{transition:none!important}
 }

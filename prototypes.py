@@ -1027,7 +1027,7 @@ def sittings(lang):
 # Agent Matrix「一张卡走一圈」（2026-11-27，卡 20261127-009 本人选 A；做法单 05-agent-matrix/portfolio/03节拆短-做法单.md 第二部分）
 # 2026-12-10 按三版重排（预览分支 preview/am-regroup，做法单 07 第三节 B）：从案例头下面挪到 04 节正文后面（section_demo）；
 # 三个状态从「一开始 / 现在 / 往后加」改成「第一版 / 第二版 / 第三版」，每版显示到这一版为止有的块，这一版新加的带橙点；
-# 「往后加」和三个加号块（LOOP_PLUS）拿掉，原来的配置在 git 历史里（88b6827）。加了新块 point，gate、dispatch 改了字。
+# 「往后加」和三个加号块（LOOP_PLUS）拿掉，原来的配置在 git 历史里（88b6827）。加了新块 point，gate、dispatch 改了字。 2026-12-10 小改：gate 挪到第二版（依据上是 11-14 做的）。
 # 页面上先照「第三版」画好（没开 JS、打印都是这个样子，块是 <span> 不能点）；site.js 里 [data-loop] 那一段读 data-config，
 # 把块换成按钮、切三版、出详情。详情里的图（审核中心截图，示例数据）点开那一块才设 src，点开前不加载。
 # --------------------------------------------------------------------------
@@ -1090,7 +1090,7 @@ LOOP_BLOCKS = [
     ('level', 'trust', 2, ['信任等级', 'Trust levels'],
      ['要我看的事还是太多', 'Too many things still need me'],
      ['一类任务一类任务地放手。最低一级先说打算，我点头才动手。', 'Hand over one type of task at a time. At the lowest level the AI states its plan and acts only after I agree.'], None),
-    ('gate', 'trust', 3, ['写完自动查', 'Checked after writing'],
+    ('gate', 'trust', 2, ['写完自动查', 'Checked after writing'],
      ['规矩写在文件里，照不照做靠自觉。', 'The rules lived in a file, and following them was left to the agent.'],
      ['agent 写完文件，自动照四条写法规则查一遍，不过就拦下来改。', 'When an agent finishes writing a file, it is checked automatically against four writing rules. If it fails, it is stopped and fixed.'], None),
     ('weekly', 'trust', 3, ['每周回顾', 'Weekly review'],

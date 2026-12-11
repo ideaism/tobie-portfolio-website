@@ -46,6 +46,25 @@ BUST_SIZE_NEW, BUST_SIZE_OLD = 'width="1042" height="1414" alt="" class="h3-bust
 # 2026-12-10（预览分支 preview/am-regroup，做法单 07「Agent Matrix 按三版重排」）：这个案例的正文整个重写了，标题、导语跟着换。
 # 案例页的可见文字不再和 527b18b 比；首页只放行这个案例卡片的标题和摘要（换回旧字以后别的地方仍然一个字都不许变）。
 AM_REGROUP = 'agent-matrix'
+# 2026-12-11（卡 20261211-001 叙事改文案，预览分支 preview/narrative-copy）：PlayBook、兴业 SMT、冰箱、青桔四个案例的正文照本人回答重写，
+# 首页的作品集导语、四张卡片的标题和摘要、五个方法行的小字跟着换。这四页正文不再和 527b18b 比；
+# 首页把这几处文字换成占位以后和 d7a89b7（改文案前的 main，那一版首页和 527b18b 比是过的）比，别的地方仍然一个字都不许变。
+COPY_REWRITE = {'playbook', 'smt', 'commons-fridge', 'qingju'}
+COPY_BASE = 'd7a89b7'
+COPY_SPOTS = [   # (正则, 中英文各页应命中的次数)
+    (re.compile(r'(<h2>(?:精选作品|Selected work)</h2><p>)[^<]*(</p>)'), 1),
+    (re.compile(r'(<h3><a href="/(?:en/)?work/playbook/">)[^<]*(</a></h3>)'), 1),   # 卡片标题只换了 PlayBook 一张
+    (re.compile(r'(<div class="h3-card__copy"><p>)[^<]*(</p>)'), 5),
+    (re.compile(r'(<span class="h3-step__text"><b>[^<]*</b><small>)[^<]*(</small>)'), 5),
+]
+
+
+def copy_spots_out(h, rel):
+    """把首页改文案的那几处换成占位；每处命中次数不对就报错（免得正则落空、测试白过）。"""
+    for rx, n in COPY_SPOTS:
+        h, k = rx.subn(lambda m: m.group(1) + '…' + m.group(2), h)
+        assert k == n, (rel, rx.pattern, k)
+    return h
 
 
 def am_home_back(h):
@@ -124,7 +143,7 @@ class Case3D(unittest.TestCase):
     def test_visible_text_unchanged_except_giant(self):
         """文案一个字不加不改：和 527b18b 比，可见文字只多了巨字那个词。"""
         for (lang, s), p in PAGES.items():
-            if s == AM_REGROUP:
+            if s == AM_REGROUP or s in COPY_REWRITE:
                 continue
             old = at_base(p.relative_to(ROOT).as_posix())
             if old is None:
@@ -135,22 +154,15 @@ class Case3D(unittest.TestCase):
             self.assertEqual(visible_text(new), visible_text(old), (lang, s))
 
     def test_home_html_unchanged_except_version(self):
+        """首页：和 d7a89b7 比，除了版本号、卡 20261211-001 改的那几处文字（COPY_SPOTS），一个字节都不许变。
+        d7a89b7 那一版首页和 527b18b 的比较（巨字 EXPLORATIONS、2.5D 半身像、Agent Matrix 卡片新字）是过的，所以照样管得住壳。"""
         for rel in ('dist/index.html', 'dist/en/index.html'):
-            old = at_base(rel)
-            if old is None:
-                self.skipTest(f'取不到 {BASE} 的旧文件')
-            new = (ROOT / rel).read_text(encoding='utf-8')
-            # 2026-12-09 卡 20261209-005 第 6 件（用户选的）：首页「课程与实验」段头加了巨字 EXPLORATIONS。
-            # 只放行这一处（必须正好出现一次），换回旧写法以后别的地方仍然一个字都不许变。
-            self.assertEqual(new.count(EXPLORE_HEAD_NEW), 1, rel)
-            new = new.replace(EXPLORE_HEAD_NEW, EXPLORE_HEAD_OLD)
-            new, n_script = AVATAR_SCRIPT.subn('', new)
-            new, n_maps = AVATAR_MAPS.subn('', new)
-            self.assertEqual((n_script, n_maps, new.count(BUST_SIZE_NEW)), (1, 1, 1), rel)
-            new = BUST_URL.sub('BUST', am_home_back(new.replace(BUST_SIZE_NEW, BUST_SIZE_OLD)))
-            old = BUST_URL.sub('BUST', old)
+            r = subprocess.run(['git', 'show', f'{COPY_BASE}:{rel}'], cwd=ROOT, capture_output=True, timeout=30)
+            if r.returncode != 0:
+                self.skipTest(f'取不到 {COPY_BASE} 的旧文件')
+            old = copy_spots_out(r.stdout.decode('utf-8'), rel)
+            new = copy_spots_out((ROOT / rel).read_text(encoding='utf-8'), rel)
             self.assertEqual(no_version(new), no_version(old), rel)
-
 
 # ---------- 修改单第 1 轮 A1、A2：壳的样式不许写到浅色纸里面去 ----------
 SHELL_ANCESTOR = re.compile(r'\.(?:topbar|case-top|case-next|contact)(?![\w-])|\.contact__[\w-]+')   # 页脚自己的 .contact__* 子类，下面另查 HTML 不在纸里

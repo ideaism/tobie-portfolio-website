@@ -181,20 +181,20 @@ PROJECTS = [
   'label': ['青桔 · 寻宝地图与路线讨论圈，2021', 'Qingju · treasure map and route discussion, 2021'], 'prov': 'cover-ill'},
  {'slug': 'playbook', 'project': 'playbook', 'name': 'PlayBook', 'year': '2023–24',
   'type': ['创业团队 · 创作者平台', 'Startup · creator platform'],
-  'title': ['规则编辑器，和粉丝 App 的交互。', 'A rule editor, and a fan app’s UX.'],
-  'summary': ['创作者在 Studio 里编辑规则，粉丝在 App 里参与、收集与合成。我让同一条规则在两端都能被理解。', 'Creators build rules in Studio; fans take part, collect and craft in the App. I made the same rule understandable on both sides.'],
+  'title': ['创作者配的规则，粉丝要看得懂。', 'Creator-made rules that fans can follow.'],   # 2026-12-11 卡 20261211-001 第 2 题本人选换
+  'summary': ['创作者在 Studio 里配规则，粉丝在 App 里做任务、收集、合成。我做了 Studio 的 UX 和 UI、App 的 UX。演示原型被用在投资人路演里，项目获得投资。', 'Creators set up rules in Studio; fans complete missions, collect and craft in the App. I did Studio’s UX and UI and the App’s UX. The prototypes were used in investor pitches, and the project secured investment.'],
   'chips': [['Studio UX/UI', 'App UX', '交互原型', '竞品分析'], ['Studio UX/UI', 'App UX', 'Prototyping', 'Competitive analysis']],
   'label': ['PlayBook · Studio 活动页 + App 首页与任务页', 'PlayBook · Studio campaign page + App home and missions'], 'prov': 'original'},
  {'slug': 'smt', 'project': 'smt', 'name': 'Industrial Securities · 兴业 SMT', 'year': '2022–23',
   'type': ['在职项目 · 证券桌面软件', 'In-house · securities software'],
   'title': ['按业务拆分交易软件的组件。', 'Let business meaning set component boundaries.'],
-  'summary': ['与同事一起拆分业务单元，我负责组件、状态与使用规范，再用它们参与绘制交易、行情等页面，让高密度的金融界面可以复用。同期做的适老化方案被公司采纳为通用投标提案。', 'With colleagues I broke the product into business units; I designed and maintained the components, states and usage rules, then used them to help design trading and market-data screens, so a dense financial interface could be reused. My age-friendly proposal from the same period became the company’s standard pitch for bids.'],
+  'summary': ['参与兴业证券 SMT 5.0 交易系统改造，已开发上线。我和同事一起拆分业务单元，我负责组件、状态和使用规范，再用它们参与绘制交易、行情等页面。同期做的适老化方案被公司采纳为通用投标提案。', 'Part of the redesign of Industrial Securities’ SMT 5.0 trading system, which was built and launched. With colleagues I broke the product into business units; I was responsible for the components, states and usage rules, then used them to help design trading and market-data screens. My age-friendly proposal from the same period became the company’s standard pitch for bids.'],
   'chips': [['业务拆分', '组件设计', '适老化方案', '需求对接'], ['Business decomposition', 'Components', 'Age-friendly design', 'Requirements liaison']],
   'label': ['兴业 SMT · 项目卡', 'Industrial Securities SMT · project card'], 'prov': 'cover-gen'},
  {'slug': 'commons-fridge', 'project': 'fridge', 'name': 'The Commons Fridge', 'year': '2026',
   'type': ['硕士毕业设计', 'MA final project'],
   'title': ['给合租的共用冰箱设计协调工具。', 'Coordinating a shared-flat fridge.'],
-  'summary': ['五场习惯访谈，把“全量库存”转向更轻的共享协调：看见物品，了解归属，再决定能做什么。附可运行的原型。', 'Five habit interviews turned a full-inventory idea into lighter coordination: see the item, understand ownership, then decide what you may do. Comes with a working prototype.'],
+  'summary': ['五次生活习惯访谈之后，我放弃了“所有东西都登记”，只在几个需要协调的时刻帮忙：看见物品，了解归属，再决定能做什么。多租户版已在五人合租里试用，附可运行的原型。', 'After five interviews about household habits, I dropped “log everything” and helped only at the few moments that need coordinating: see the item, understand ownership, then decide what you may do. The multi-tenant version has been trialled in a five-person shared flat, and comes with a working prototype.'],
   'chips': [['质性研究', 'NFC 入口', '功能原型'], ['Qualitative research', 'NFC touchpoints', 'Working prototype']],
   'label': ['The Commons Fridge · 黏土厨房与 3D 小样', 'The Commons Fridge · clay kitchen and the 3D prototype'], 'prov': 'cover-ill'},   # 2026-11-30 封面换成 CF-1（卡 20261130-007）
 ]
@@ -286,11 +286,11 @@ def has_try(slug):
 # 「我怎么工作」五步：首页 3D 版的五行列表（h3-steps），每行右边一个 3D 小物件（METHOD_PROPS）。
 # 原首页自画像上能碰的五个物件和两个 MBTI 小人（PORTRAIT_SPOTS / PORTRAIT_MBTI）2026-12-09 随旧头像交互一起删了，见 docs/design-system.md「首页 3D 首屏」。
 METHOD = [
-    (['看清情境', 'Read the context'], ['指南针 · 研究', 'compass · research']),
-    (['问清卡在哪', 'Ask why it hurts'], ['问号 · 问题定义', 'question mark · framing']),
-    (['选定关键决定', 'Pick the decision'], ['灯泡 · 判断', 'light bulb · judgement']),
-    (['把规则画出来', 'Draw the rule'], ['Figma · 结构与界面', 'Figma · structure']),
-    (['做出原型，再请人检验', 'Prototype, then test'], ['AI · 快速原型', 'AI · fast prototyping']),
+    (['看清情境', 'Read the context'], ['冰箱：五次生活习惯访谈，先看大家已有的做法', 'Fridge: five interviews about household habits, starting from what people already do']),
+    (['问清卡在哪', 'Ask why it hurts'], ['PlayBook：需求文档列了九个回来的理由，我先抓排第一的那个', 'PlayBook: the requirements listed nine reasons to come back; I started with the first']),
+    (['选定关键决定', 'Pick the decision'], ['青桔：我提出从休闲骑行切入', 'Qingju: I proposed starting from leisure riding']),
+    (['把规则画出来', 'Draw the rule'], ['兴业 SMT：信用交易下单板，一个组件 13 个变体', 'SMT: the margin order panel, one component with 13 variants']),
+    (['做出原型，再请人检验', 'Prototype, then test'], ['冰箱：放进五人合租试用，告诉室友四五天后就有人开始用', 'Fridge: trialled in a five-person flat; people started using it four or five days after I told them']),
 ]
 
 # 2026-11-18（卡 20261118-022 第 2 版选 A）：按网址给不同岗位看不同首屏。
@@ -448,7 +448,7 @@ def home(lang):
     # ---------- 3.3 作品：叠卡
     h += f'''
 <section class="h3-work" id="work"><div class="wrap">
- <div class="h3-head h3-in">{giant(GIANT['work'])}<h2>{t('精选作品', 'Selected work', lang)}</h2><p>{t('2021–2026 年的五个项目：一套 AI 协作系统、一个创作者平台、一款证券交易软件、一个毕业设计和一次商业委托。封面上的插画是 AI 生成的，已标注。', 'Five projects, 2021–2026: an AI collaboration system, a creator platform, securities trading software, an MA final project and a commercial brief. Cover illustrations are AI-generated and labelled.', lang)}</p></div>
+ <div class="h3-head h3-in">{giant(GIANT['work'])}<h2>{t('精选作品', 'Selected work', lang)}</h2><p>{t('五个项目，各看一件事：Agent Matrix 看我怎么磨合人和 AI 之间的认知偏差；PlayBook 看两端产品的取舍；兴业 SMT 看上线的证券交易系统；冰箱看从访谈一路做到能用的产品；青桔看我怎么把“活跃”拆成阶段和指标。', 'Five projects, one thing to look for in each: in Agent Matrix, how I close the gap between how people and AI understand the same work; in PlayBook, the trade-offs between two connected products; in Industrial Securities SMT, a securities trading system that went live; in the fridge, a product taken from interviews all the way to use; in Qingju, how I broke “engagement” down into stages and metrics.', lang)}</p></div>
  <div class="h3-stack" data-stack>'''
     for p in PROJECTS:
         prov_text, prov_cls = prov_shown(p['prov'])
@@ -681,7 +681,7 @@ def records_html(s, lang, uid='dl'):
 CASE_TITLES = {   # conclusion headlines, aligned with the PDF deck
     'agent-matrix': ['一组 AI 干活，要我定的事写成一张卡。', 'A group of AI agents does the work, and what needs my decision comes to me as a card.'],   # 2026-12-10 按三版重排（预览分支），和 PROJECTS 一起换；之前是卡 20261124-012 选 A 的标题；PDF 里还没有这个案例
     'qingju': ['把成长奖励接到骑行上。', 'Connect cycling rewards to the reasons people ride.'],
-    'playbook': ['规则编辑器，和粉丝 App 的交互。', 'A rule editor, and a fan app’s UX.'],
+    'playbook': ['创作者配的规则，粉丝要看得懂。', 'Creator-made rules that fans can follow.'],   # 2026-12-11 卡 20261211-001；PDF 第 7 页还没跟（PDF 那件 s13 一起改）
     'smt': ['按业务拆分交易软件的组件。', 'Make a securities interface reusable.'],
     'commons-fridge': ['给合租的共用冰箱设计协调工具。', 'Coordinating a shared-flat fridge.'],
 }
@@ -1018,6 +1018,8 @@ def _section_inner(s, key, n, lang):
         h += f'<div class="{box}">{"".join(paras)}</div>'
     decision = lambda rows: '<dl class="case-brief case-decision" data-component="Decision">' + ''.join(f'<div><dt>{T(k, lang)}</dt><dd>{v[i]}</dd></div>' for k, v in zip(DECISION_LABELS, rows)) + '</dl>'
     if 'decision' in s:
+        if 'decision_title' in s:   # 'decision_title'（2026-12-11，PlayBook 03）：第一个决策块上面的小标题，和 'then' 的小标题同一个样式
+            h += f'<h3 class="case-then">{s["decision_title"][i]}</h3>'
         h += decision(s['decision'])
     if 'insight' in s:
         h += f'<div class="note" data-component="Tobie’s note"><span class="note__face" aria-hidden="true"></span><div><div class="note__who">{t("Tobie 的注释", "Tobie’s note", lang)}</div><p class="note__text">{s["insight"][i]}</p></div></div>'
@@ -1081,7 +1083,10 @@ def case_layout(c, key, lang, anchor='section'):
     for n, s in enumerate(secs):
         if s.get('more'):
             if n == 0 or not secs[n - 1].get('more'):
-                h += f'\n<section class="case-section case-more" id="{anchor}-more" data-component="More modules"><h2>{more_name}</h2><div class="case-more__list">'
+                # 'more_title'（2026-12-11，PlayBook）：折叠区的大标题换成一句结论，原来的「更多系统模块」退成上面一行小标签；目录里照旧
+                mt = c.get('more_title')
+                head = f'<p class="label label--teal">+ · {more_name}</p><h2>{mt[i]}</h2>' if mt else f'<h2>{more_name}</h2>'
+                h += f'\n<section class="case-section case-more" id="{anchor}-more" data-component="More modules">{head}<div class="case-more__list">'
             k += 1
             # 'thumb'（2026-11-26，第 2 批第 3 条）：收着时这一行左边的关键屏缩略图（装饰，alt 留空：右边就是名字和那句话）
             thumb = ('<span class="case-module__thumb">' + img(s["thumb"], "").replace('<img ', '<img aria-hidden="true" ', 1) + '</span>') if s.get('thumb') else ''   # decorative: the row's name says what it is

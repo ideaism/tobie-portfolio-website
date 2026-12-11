@@ -531,18 +531,7 @@ FIGURES = {
  # 2026-11-18：前面插了 06「产品化」（v2.0，交接单 6e），「下一步」从 07 顺延为 08，这两张图跟着挪
  # 2026-11-23：前面又插了 07「3D 小样」，「下一步」顺延为 09
  # 2026-11-24（交接单 6h）：原 08「原型与结果」并进 07，「下一步」回到 08
- ('commons-fridge', 8): [
-  {'kind': 'image', 'src': 'fridge/penguin-motion', 'prov': 'original', 'project': 'fridge', 'pad': True,
-   'label': ['展览动态研究', 'Exhibition motion study'],
-   'caption': ['角色的下一步：把邀请与确认做成触觉和动态反馈。', 'Next for the character: turning invite and acknowledge into tactile and motion feedback.']},
-  {'kind': 'fold', 'summary': ['一套备好的比较测试', 'A comparison test, printed and ready'], 'figs': [
-   {'kind': 'image', 'src': 'fridge/sub-test-not-run', 'prov': 'submission', 'project': 'fridge', 'bg': '#F6F0E3',
-    'label': ['评估材料', 'The evaluation kit'],
-    'pins': [(1, 23.5, 28.6), (2, 23.5, 36.4), (3, 23.5, 44.2), (4, 23.5, 52.0), (5, 23.5, 59.8), (6, 23.5, 67.6)],
-    'notes': [['参与者说明，每人一页', 'Participant instructions, one page each'], ['观察表，只记事实', 'Observer sheet, facts only'], ['评分表，每个方向五个量表', 'Rating sheet, five scales per direction'],
-              ['NFC 读取测试表，每张标签裸读和带壳各 5 次', 'NFC read-test sheet, five bare and five cased reads per tag'], ['顺序卡，三种顺序抵消先后影响', 'Sequence cards, three orders to cancel order effects'], ['选择矩阵，看完证据才填', 'Selection matrix, filled in only after evidence review']],
-    'caption': ['获批的伦理路线只覆盖关于已有习惯的访谈，这套测试留到下一轮。', 'The approved ethics route covered interviews about existing habits, so this test is for the next round.']}]},
- ],
+# 2026-12-11（卡 20261211-001 第 11 题）：冰箱 08 换成试用结果，原来挂在这里的两张图（展览动态研究 fridge/penguin-motion、备好的比较测试 fridge/sub-test-not-run）不再上页面；图文件没删
  # ---------------- Agent Matrix ----------------
  # 2026-12-10 按三版重排（预览分支 preview/am-regroup，做法单 07）：5 节变 4 节，图按「第几段后面」挂（'after': k，build.py _section_inner）。
  # 不再引用的图（九个机制 fig-sequence、撤回 8 秒三张、等着的六张卡、信任图、PlayBook / 兴业 SMT / 冰箱三组前后对照、时间表分线、谁在干）

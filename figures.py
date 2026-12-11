@@ -383,13 +383,12 @@ FIGURES = {
  # 2026-11-18（卡 20261118-028）：前面加了 06 节「改版前后」，这一节顺延成 07，键从 ('smt', 6) 改成 ('smt', 7)，内容没动。
 # 2026-11-18（卡 030 选 A）：大通拆成 smt 案例页的第二个 tab（cases.py CASES['smt']['tabs'] 里 id 'daton'），
 # 这一节是那个 tab 的 01 节，键从 ('smt', 7) 改成 ('daton', 1)，五组图内容没动。
- # 2026-12-11 全站复审 SMT 4：中文图注每条开头标上对应的规则名（上面六条规则的粗体字）；交易首页两张整页稿 'cap' 缩窄，电脑上整组放进一屏
+ # 2026-12-11 全站复审 SMT 4：中文图注每条开头标上对应的规则名（上面六条规则的粗体字）；交易首页那组先缩窄到 240，图太小、靠左留白，12-12 退回原尺寸；三组太高的图第二轮一起排
  ('daton', 1): [
   {'kind': 'phones', 'prov': 'original', 'project': 'smt', 'n': 2,
    'label': ['交易首页 · 关怀版与原版', 'Trading home · Care mode vs Standard'],
    'items': [],
    'whole': [('smt/daton-home-care', ['关怀版', 'Care mode']), ('smt/daton-home-standard', ['原版', 'Standard'])],
-   'cap': {'smt/daton-home-care': 240, 'smt/daton-home-standard': 240},
    'caption': ['① 次要的往后放：常用功能放进大格子，放在好点到的位置 ② 次要的往后放：核心功能用高对比的色块，点击范围更大 ③ 点得准、图标换成文字：主要组件的可点区域大于 60×60pt，底部图标换成文字', '① Frequent functions sit in large tiles within easy reach ② Core functions get high-contrast blocks with larger tap areas ③ Main components have tap areas larger than 60×60pt; bottom-bar icons become text']},
   {'kind': 'phones', 'prov': 'original', 'project': 'smt', 'n': 2,
    'label': ['买入页面 · 关怀版与原版', 'Buy screen · Care mode vs Standard'],

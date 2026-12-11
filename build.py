@@ -450,7 +450,7 @@ def home(lang):
     # ---------- 3.3 作品：叠卡
     h += f'''
 <section class="h3-work" id="work"><div class="wrap">
- <div class="h3-head h3-in">{giant(GIANT['work'])}<h2>{t('精选作品', 'Selected work', lang)}</h2><p>{t('五个项目，各看一件事。', 'Five projects, one thing to look for in each: in Agent Matrix, how I close the gap between how people and AI understand the same work; in PlayBook, the trade-offs between two connected products; in Industrial Securities SMT, a securities trading system that went live; in the fridge, a product taken from interviews all the way to use; in Qingju, how I broke “engagement” down into stages and metrics.', lang)}</p></div>
+ <div class="h3-head h3-in">{giant(GIANT['work'])}<h2>{t('精选作品', 'Selected work', lang)}</h2><p>{t('五个项目，各看一件事。', 'Five projects, one thing to look for in each.', lang)}</p></div>
  <div class="h3-stack" data-stack>'''
     for p in PROJECTS:
         prov_text, prov_cls = prov_shown(p['prov'])

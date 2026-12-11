@@ -56,6 +56,10 @@ COPY_SPOTS = [   # (正则, 中英文各页应命中的次数)
     (re.compile(r'(<h3><a href="/(?:en/)?work/playbook/">)[^<]*(</a></h3>)'), 1),   # 卡片标题只换了 PlayBook 一张
     (re.compile(r'(<div class="h3-card__copy"><p>)[^<]*(</p>)'), 5),
     (re.compile(r'(<span class="h3-step__text"><b>[^<]*</b><small>)[^<]*(</small>)'), 5),
+    # 2026-12-11 全站复审电脑端第一轮（预览分支 preview/desktop-narrative）：首页 2、9 每张卡的药丸标签换成一行「看点」（中英文结构一起换）；
+    # 首页 14「关于」表在所在地后面加一行工作许可。旧页没有这一行，占位时连行一起去掉
+    (re.compile(r'(<div class="h3-card__copy"><p>…</p>)(?:<ul class="chips">(?:<li class="chip">[^<]*</li>)*</ul>|<p class="h3-card__look">(?:(?!</p>).)*</p>)(</div>)'), 5),
+    (re.compile(r'(<dt>(?:所在地|Based in)</dt><dd>[^<]*</dd></div>\n)(?:   <div><dt>(?:工作许可|Right to work)</dt><dd>[^<]*</dd></div>\n)?(   <div><dt>(?:到岗|Availability)</dt>)'), 1),
 ]
 
 

@@ -1089,7 +1089,7 @@ LOOP_BLOCKS = [
      ['不在班：agent 做完能做的就收工，消息攒成一条。', 'Off shift, agents finish what they can and stop, and the messages are held and sent as one.'], None),
     ('dispatch', 's4', 1, ['接班会话、结论分发', 'Successor sessions, dispatch'],
      ['会话收工后没人接班，我的结论也没人收', 'When a session ends nobody takes over, and my decisions reach nobody'],
-     ['一条命令开完接班会话；结论定时送回 agent。12 月 4 日起，我点完结论过 8 秒，直接叫醒提卡的会话；定时分发留着兜底。实测过一次：结论到服务器后不到 14 秒，会话就被叫醒。', 'One command opens successor sessions; decisions are delivered on a schedule. Since 4 December, 8 seconds after I give a decision, it wakes the session that raised the card directly; the scheduled dispatch stays as a fallback. Tested once: the session woke less than 14 seconds after the decision reached the server.'], None),
+     ['会话收工后，一条命令开新会话接着干（接班会话）；我点完的结论定时送回干活的 agent（结论分发）。12 月 4 日起，我点完结论过 8 秒，直接叫醒提卡的会话；定时分发留着兜底。实测过一次：结论到服务器后不到 14 秒，会话就被叫醒。', 'One command opens successor sessions; decisions are delivered on a schedule. Since 4 December, 8 seconds after I give a decision, it wakes the session that raised the card directly; the scheduled dispatch stays as a fallback. Tested once: the session woke less than 14 seconds after the decision reached the server.'], None),
     ('level', 'trust', 2, ['信任等级', 'Trust levels'],
      ['要我看的事还是太多', 'Too many things still need me'],
      ['一类任务一类任务地放手。最低一级先说打算，我点头才动手。做法参考了 Lauren Tan 的一次分享，等级这部分是 Claude 加的。', 'Hand over one type of task at a time. At the lowest level the AI states its plan and acts only after I agree. The approach follows a post by Lauren Tan; the levels were added by Claude.'], None),

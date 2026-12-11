@@ -96,7 +96,8 @@ FIGURES = {
  ],
  # 2026-11-17（卡 20261117-021 选 A，交接单 3c）：06 节改成四块，按一次骑行的先后：寻宝地图 → 路线发现与讨论圈 → 宝库与宝箱 → 记录与回忆
  # 2026-11-18（卡 20261118-003 本人打回：背景和网站统一，不要一黑一块白一块）：前三块图的底色都换成 #F6F8F6，和第 4 块手机条同一个底
- ('qingju', 6): [
+ # 2026-12-11 全站复审青桔 2（选 B）：05 取舍节并进 04，原 06、07 前移，键跟着从 6、7 改成 5、6，图没动
+ ('qingju', 5): [
   {'kind': 'image', 'src': 'qingju/team-treasure-map', 'prov': 'team', 'project': 'qingju', 'bg': '#F6F8F6', 'narrow': True,
    'label': ['团队高保真 · 寻宝地图', 'Team high fidelity · treasure map'],
    'alt': ['两屏叠放的高保真：前面是美景地图，路线沿途标着不同等级的宝箱；后面是美食地图，店铺围成的范围中间有一个宝箱。底部分栏选中“寻找宝藏”。', 'Two high-fidelity screens, overlapping: in front, the scenery map with chests of different tiers along its routes; behind, the food map, where a chest sits inside a cluster of shops. The bottom tab “Find treasure” is selected.'],
@@ -120,7 +121,7 @@ FIGURES = {
  ],
  # 2026-11-16（卡 20261116-012）：07 节「2026 复盘」的两张图，只把正文里已有的内容画出来；中英文各一张（'src' 中文页，'src_en' 英文页）
  # 同日傍晚：本人看了白底版觉得在绿色页面上突兀，原图底色改成页面底色 #ECF0ED（--canvas）；图框跟着用 'bg' + 'flat'（无白底、无投影）
- ('qingju', 7): [
+ ('qingju', 6): [
   {'kind': 'image', 'src': 'qingju/retro-metric-tree-zh', 'src_en': 'qingju/retro-metric-tree-en', 'prov': 'retro', 'project': 'qingju', 'bg': '#ECF0ED', 'flat': True,
    'label': ['指标树 · 激活 / 频次 / 留存', 'Metric tree · activation / frequency / retention'],
    'alt': ['一张指标树。最上面一行是 2021 原稿的四个阶段：试用、体验、习惯、分享。往下分成三个数：激活（第一次从路线入口完成骑行）、频次（每周骑行次数）、留存（30 天内是否回来再骑）。每个数下面列出 2021 方案里的触点：激活是首页 banner、寻宝地图、路线讨论圈；频次是骑行后的金币、宝箱、店铺券，其中“奖励跟着骑行结算”标为保留，“宝箱升级”标为砍掉；留存是骑行回忆（保留）和风景卡。', 'A metric tree. The top row shows the four stages from the 2021 deck: trial, first rides, habit, advocacy. Below, three numbers: activation (a first ride started from a route entry point), frequency (rides per week) and retention (riding again within 30 days). Under each are the touchpoints from the 2021 proposal: home banner, treasure map and route discussions for activation; post-ride coins, chests and shop coupons for frequency, with post-ride rewards marked keep and chest upgrades marked cut; ride memories (keep) and scenery cards for retention.'],
@@ -270,10 +271,15 @@ FIGURES = {
  # 2026-11-16（卡 20261116-014）：夜间版原稿导出的 8 张，1 倍，按原比例整张显示（kind 'image'，不进手机条）。
  # 02 节 1 张、03 节接 2 张、新 05 节「界面」5 张；原 05 顺延成 06。来源和打码见 docs/sources.md
  # 2026-11-18（卡 20261118-028）：01 节加旧版整屏 1 张；label、caption 照 `04-shared/给本人读-SMT改版前后-2026-11-18.md` 第 2 条
+ # 2026-12-11 全站复审 SMT 6（选 A）：01 标题讲「长得一样的控件，业务后果可能完全不同」，配图换成 02 里两块下单板并排（担保品、融资），
+ # 一眼看出长得一样、填的不一样；原来这里的「旧版客户端 · 整屏」挪到 06 第一段（旧版的四个问题）后面
  ('smt', 1): [
-  {'kind': 'image', 'src': 'smt/old-client', 'prov': 'original', 'project': 'smt', 'bg': '#1E1E1E',
-   'label': ['旧版客户端 · 整屏', 'Old client · full screen'],
-   'caption': ['改版前的信用交易客户端：左边下单，中间行情和 K 线，下面是持仓表。账号和姓名已打码。', 'The old margin-trading client before the redesign: order entry on the left, quotes and the K-line chart in the middle, positions below. Account numbers and names are masked.']},
+  {'kind': 'phones', 'prov': 'original', 'project': 'smt', 'n': 2,
+   'label': ['信用交易下单板 · 担保品和融资', 'Margin-trading order panel · collateral and financing'],
+   'items': [],
+   'whole': [('smt/order-collateral', ['担保品：只有方向、价格、数量', 'Collateral: just side, price and quantity']),
+             ('smt/order-sell-repay', ['融资：卖券还款，多一块负债信息', 'Financing: sell to repay, plus a debt summary'])],
+   'caption': ['', '']},
  ],
  ('smt', 2): [
   # 2026-11-30 整站减负第 3 批：13 态先放三块典型的，每类业务一块；整板收进下面一行
@@ -295,18 +301,18 @@ FIGURES = {
    'caption': ['上方复刻所依据的原稿行状态截图（默认、选中、悬停）；无数据变体在原稿中保留行高。', 'The source crop the replica follows (default, selected, hover); the no-data variant keeps the row height in the source.']},
   # 2026-11-30 整站减负第 3 批：8 态先放三块；行情组件那张很长，收进下面一行
   {'kind': 'phones', 'prov': 'original', 'project': 'smt', 'n': 3,
-   'label': ['买卖档位 · 三种典型状态', 'Bid/ask levels · three typical states'],
+   'label': ['盘口 · 三种典型状态', 'Bid/ask levels · three typical states'],
    'items': [],
    'whole': [('smt/level-5v', ['五档，竖排', 'Five levels, vertical']), ('smt/level-5h', ['五档，横排', 'Five levels, horizontal']), ('smt/level-10v', ['十档，竖排', 'Ten levels, vertical'])],
    'caption': ['', ''],
    'more': {'summary': ['看全部 8 个变体', 'See all 8 variants'], 'fig':
   {'kind': 'image', 'src': 'smt/level-variants', 'prov': 'original', 'project': 'smt', 'bg': '#1E1E1E',
-   'label': ['买卖档位 · 8 个变体', 'Bid/ask levels · 8 variants'],
-   'caption': ['买卖档位的 8 个变体：五档和十档、展开和收起、横排和竖排。', 'Eight variants of the bid/ask levels: five or ten levels, expanded or collapsed, horizontal or vertical.']}}},
+   'label': ['盘口 · 8 个变体', 'Bid/ask levels · 8 variants'],
+   'caption': ['盘口的 8 个变体：五档和十档、展开和收起、横排和竖排。', 'Eight variants of the bid/ask levels: five or ten levels, expanded or collapsed, horizontal or vertical.']}}},
   {'kind': 'fold', 'summary': ['看全部行情组件', 'See all market-data components'], 'figs': [
   {'kind': 'image', 'src': 'smt/market-components', 'prov': 'original', 'project': 'smt', 'bg': '#1E1E1E',
    'label': ['行情组件', 'Market-data components'],
-   'caption': ['行情类组件排在一起：股票详情头、买卖档位、委托队列、分笔成交、资金流向等。', 'Market-data components side by side: stock header, bid/ask levels, order queue, time and sales, capital flow and more.']}]},
+   'caption': ['行情类组件排在一起：股票详情头、盘口、委托队列、分笔成交、资金流向等。', 'Market-data components side by side: stock header, bid/ask levels, order queue, time and sales, capital flow and more.']}]},
  ],
  ('smt', 4): [
   {'kind': 'image', 'src': 'smt/trade-components', 'prov': 'original', 'project': 'smt', 'bg': '#1E1E1E',
@@ -342,25 +348,29 @@ FIGURES = {
  # 下单面板两张是 1 倍截图（518、608 宽），比正文栏窄：放进 'phones' 的 'whole'（不套竖屏框、不带 screen 类、显示宽度上限 = 原图宽），
  # 桌面并排、手机两列；不用 'image'，因为 .frame img{width:100%} 会把它们放大。快速交易「改版后」复用 05 节的 smt/screen-quick-order。
  ('smt', 6): [
-  {'kind': 'image', 'src': 'smt/layout-flow', 'prov': 'original', 'project': 'smt', 'bg': '#1E1E1E',
+  # 2026-12-11 全站复审 SMT 6：旧版客户端整屏从 01 挪来，接在第一段后面；其余四张接在最后一段后面（按段挂图时没写 'after' 的图不出）
+  {'kind': 'image', 'src': 'smt/old-client', 'prov': 'original', 'project': 'smt', 'bg': '#1E1E1E', 'after': 1,
+   'label': ['旧版客户端 · 整屏', 'Old client · full screen'],
+   'caption': ['改版前的信用交易客户端：左边下单，中间行情和 K 线，下面是持仓表。账号和姓名已打码。', 'The old margin-trading client before the redesign: order entry on the left, quotes and the K-line chart in the middle, positions below. Account numbers and names are masked.']},
+  {'kind': 'image', 'src': 'smt/layout-flow', 'prov': 'original', 'project': 'smt', 'bg': '#1E1E1E', 'after': 4,
    'label': ['版面动线 · 上下排布到左右分屏', 'Reading path · from top-and-bottom to left-right'],
    'caption': ['左：旧版上下单一布局，查找信息效率低。右：新版左右分屏，合理分配快速入口。虚线是浏览的顺序。', 'Left: the old single top-and-bottom layout, where finding information was slow. Right: the new left-right split, with room set aside for quick entries. The dashed lines show the reading order.']},
-  {'kind': 'phones', 'prov': 'original', 'project': 'smt', 'n': 2, 'stack': True,
-   'label': ['下单面板 · 改版前后', 'Order panel · before & after'],
+  {'kind': 'phones', 'prov': 'original', 'project': 'smt', 'n': 2, 'stack': True, 'after': 4,
+   'label': ['下单板 · 改版前后', 'Order panel · before & after'],
    'items': [],
-   'whole': [('smt/order-panel-before', ['下单面板 · 改版前', 'Order panel · before']), ('smt/order-panel-after', ['下单面板 · 改版后', 'Order panel · after'])],
+   'whole': [('smt/order-panel-before', ['下单板 · 改版前', 'Order panel · before']), ('smt/order-panel-after', ['下单板 · 改版后', 'Order panel · after'])],
    # 2026-11-30 整站减负第 3 批：前后两张钉同一组编号，图注缩短
    'pins': {'smt/order-panel-before': [(1, 41.5, 18.6), (2, 49.2, 39.7), (3, 46.3, 56.2)], 'smt/order-panel-after': [(1, 52.3, 20.9), (2, 52.3, 59.2), (3, 52.3, 70)]},
    'notes': [['方向：两个单选圆圈 → 并排的「买入」「卖出」按钮', 'Direction: two radio buttons → side-by-side Buy and Sell buttons'],
              ['数量：只有一个「全部」→ 全部、1/2、1/3、1/4 一点就填', 'Quantity: only “All” → All, 1/2, 1/3 or 1/4 in one tap'],
              ['下单按钮：和取消一样大 → 更长、更突出', 'Order button: same size as Cancel → longer and more prominent']],
    'caption': ['账号和姓名已打码。', 'Account numbers and names are masked.']},
-  {'kind': 'image', 'src': 'smt/quick-trade-before', 'prov': 'original', 'project': 'smt', 'bg': '#1E1E1E',
-   'label': ['快速交易 · 改版前', 'Quick trade · before'],
+  {'kind': 'image', 'src': 'smt/quick-trade-before', 'prov': 'original', 'project': 'smt', 'bg': '#1E1E1E', 'after': 4,
+   'label': ['快速挂单 · 改版前', 'Quick trade · before'],
    'pins': [(1, 4.2, 42), (2, 18.1, 18.3), (3, 34, 37)],
    'caption': ['', '']},
-  {'kind': 'image', 'src': 'smt/screen-quick-order', 'prov': 'original', 'project': 'smt', 'bg': '#1E1E1E',
-   'label': ['快速交易 · 改版后', 'Quick trade · after'],
+  {'kind': 'image', 'src': 'smt/screen-quick-order', 'prov': 'original', 'project': 'smt', 'bg': '#1E1E1E', 'after': 4,
+   'label': ['快速挂单 · 改版后', 'Quick trade · after'],
    'pins': [(1, 45.7, 4.6), (2, 19.6, 41), (3, 30.8, 9.5)],
    'notes': [['主菜单：左边竖排一列 → 顶部横排', 'Main menu: a column on the left → a row along the top'],
              ['十档盘口：买卖左右并排 → 卖盘在上、买盘在下', 'Order book: bids and asks side by side → asks above, bids below'],
@@ -373,16 +383,18 @@ FIGURES = {
  # 2026-11-18（卡 20261118-028）：前面加了 06 节「改版前后」，这一节顺延成 07，键从 ('smt', 6) 改成 ('smt', 7)，内容没动。
 # 2026-11-18（卡 030 选 A）：大通拆成 smt 案例页的第二个 tab（cases.py CASES['smt']['tabs'] 里 id 'daton'），
 # 这一节是那个 tab 的 01 节，键从 ('smt', 7) 改成 ('daton', 1)，五组图内容没动。
+ # 2026-12-11 全站复审 SMT 4：中文图注每条开头标上对应的规则名（上面六条规则的粗体字）；交易首页两张整页稿 'cap' 缩窄，电脑上整组放进一屏
  ('daton', 1): [
   {'kind': 'phones', 'prov': 'original', 'project': 'smt', 'n': 2,
    'label': ['交易首页 · 关怀版与原版', 'Trading home · Care mode vs Standard'],
    'items': [],
    'whole': [('smt/daton-home-care', ['关怀版', 'Care mode']), ('smt/daton-home-standard', ['原版', 'Standard'])],
-   'caption': ['① 常用功能放进大格子，放在好点到的位置 ② 核心功能用高对比的色块，点击范围更大 ③ 主要组件的可点区域大于 60×60pt，底部图标换成文字', '① Frequent functions sit in large tiles within easy reach ② Core functions get high-contrast blocks with larger tap areas ③ Main components have tap areas larger than 60×60pt; bottom-bar icons become text']},
+   'cap': {'smt/daton-home-care': 240, 'smt/daton-home-standard': 240},
+   'caption': ['① 次要的往后放：常用功能放进大格子，放在好点到的位置 ② 次要的往后放：核心功能用高对比的色块，点击范围更大 ③ 点得准、图标换成文字：主要组件的可点区域大于 60×60pt，底部图标换成文字', '① Frequent functions sit in large tiles within easy reach ② Core functions get high-contrast blocks with larger tap areas ③ Main components have tap areas larger than 60×60pt; bottom-bar icons become text']},
   {'kind': 'phones', 'prov': 'original', 'project': 'smt', 'n': 2,
    'label': ['买入页面 · 关怀版与原版', 'Buy screen · Care mode vs Standard'],
    'items': [('smt/daton-buy-care', ['关怀版', 'Care mode']), ('smt/daton-buy-standard', ['原版', 'Standard'])],
-   'caption': ['① 买入、卖出、撤单、查询、持仓的标签放大，可点范围扩大 ② 最新价移到顶部，同时显示涨跌额和涨跌幅 ③ 选市场和输代码合在一起，输入代码后系统判断所属市场 ④ 委托方式和价格合成一栏，价格栏随委托方式变化 ⑤ 最小字号大于 18pt，盘口移到下方并放大 ⑥ 盘口和持仓做成标签切换', '① The Buy, Sell, Cancel, Query and Holdings tabs are enlarged, with wider tap areas ② The latest price moves to the top, shown with its change and change % ③ Market selection merges with the stock-code field: the system detects the market from the code ④ Order type and price share one row; the price field changes with the order type ⑤ Minimum type size above 18pt; the order book moves below the form and is enlarged ⑥ Order book and holdings become two tabs']},
+   'caption': ['① 点得准：买入、卖出、撤单、查询、持仓的标签放大，可点范围扩大 ② 放大以后重排版面：最新价移到顶部，同时显示涨跌额和涨跌幅 ③ 放大以后重排版面：选市场和输代码合在一起，输入代码后系统判断所属市场 ④ 放大以后重排版面：委托方式和价格合成一栏，价格栏随委托方式变化 ⑤ 字放大、放大以后重排版面：最小字号大于 18pt，盘口移到下方并放大 ⑥ 放大以后重排版面：盘口和持仓做成标签切换', '① The Buy, Sell, Cancel, Query and Holdings tabs are enlarged, with wider tap areas ② The latest price moves to the top, shown with its change and change % ③ Market selection merges with the stock-code field: the system detects the market from the code ④ Order type and price share one row; the price field changes with the order type ⑤ Minimum type size above 18pt; the order book moves below the form and is enlarged ⑥ Order book and holdings become two tabs']},
   {'kind': 'phones', 'prov': 'original', 'project': 'smt', 'n': 3,
    'label': ['三种委托方式 · 关怀版', 'Three order types · Care mode'],
    'items': [('smt/daton-order-limit', ['限价', 'Limit order']), ('smt/daton-order-market', ['市价', 'Market order']), ('smt/daton-order-star-market', ['科创板市价', 'STAR Market · market order'])],
@@ -390,11 +402,11 @@ FIGURES = {
   {'kind': 'phones', 'prov': 'original', 'project': 'smt', 'n': 3,
    'label': ['持仓页面 · 关怀版与原版', 'Holdings · Care mode vs Standard'],
    'items': [('smt/daton-holdings-care', ['关怀版', 'Care mode']), ('smt/daton-holdings-care-sheet', ['关怀版 · 点持仓后', 'Care mode · after tapping a holding']), ('smt/daton-holdings-standard', ['原版', 'Standard'])],
-   'caption': ['① 币种切换从滑动改成「切换」按钮加底部弹窗 ② 三列改成两列，总资产单独一行 ③ 点一只持仓的股票，从底部弹出买入、卖出、行情', '① Currency switching changes from a swipe to a “Switch” button with a bottom sheet ② Three columns become two, with total assets on its own line ③ Tapping a holding opens a bottom sheet with Buy, Sell and Quote']},
+   'caption': ['① 不用新奇的交互：币种切换从滑动改成「切换」按钮加底部弹窗 ② 放大以后重排版面：三列改成两列，总资产单独一行 ③ 不用新奇的交互：点一只持仓的股票，从底部弹出买入、卖出、行情', '① Currency switching changes from a swipe to a “Switch” button with a bottom sheet ② Three columns become two, with total assets on its own line ③ Tapping a holding opens a bottom sheet with Buy, Sell and Quote']},
   {'kind': 'phones', 'prov': 'original', 'project': 'smt', 'n': 2,
    'label': ['还款 · 关怀版与原版', 'Margin repayment · Care mode vs Standard'],
    'items': [('smt/daton-repay-care', ['关怀版', 'Care mode']), ('smt/daton-repay-standard', ['原版', 'Standard'])],
-   'caption': ['① 最小字号放大到 18pt，最新价放到更显眼的位置 ② 布局和买入、卖出页统一 ③ 可点区域大于 44×44pt，委托方式和价格合成一栏 ④ 持仓从右侧弹出改成标签切换', '① Minimum type size raised to 18pt; the latest price moves to a more prominent position ② Layout matches the buy and sell screens ③ Tap areas larger than 44×44pt; order type and price share one row ④ Holdings move from a right-side panel to a tab']},
+   'caption': ['① 字放大：最小字号放大到 18pt，最新价放到更显眼的位置 ② 放大以后重排版面：布局和买入、卖出页统一 ③ 点得准、放大以后重排版面：可点区域大于 44×44pt，委托方式和价格合成一栏 ④ 放大以后重排版面：持仓从右侧弹出改成标签切换', '① Minimum type size raised to 18pt; the latest price moves to a more prominent position ② Layout matches the buy and sell screens ③ Tap areas larger than 44×44pt; order type and price share one row ④ Holdings move from a right-side panel to a tab']},
  ],
  # ---------------- Commons Fridge ----------------
  # 2026-11-15 加：'fridge/sub-*' 八张取自最终提交稿（23 页横版 PDF）的原页，页码写在 label 里；来源见 docs/sources.md

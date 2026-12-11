@@ -39,7 +39,7 @@ def _site_email():
     return v
 
 EMAIL = _site_email()
-VERSION = '20261211a'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
+VERSION = '20261211b'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
 SITE = 'https://www.tobiefeng.com'       # 线上地址，必须带 www；canonical、分享卡片、站点地图都用它
 
 def t(zh, en, lang): return zh if lang == 'zh' else en
@@ -168,8 +168,10 @@ PROJECTS = [
   # 2026-12-10 按三版重排（预览分支 preview/am-regroup）：标题跟着案例头换，仍取后半句；英文没经本人看过
   'title': ['一组 AI 干活，要我定的事写成一张卡。', 'A group of AI agents does the work, and what needs my decision comes to me as a card.'],
   # 2026-12-10（做法单 07 小改 1）：首页只用 deck 的前两句，「它前后改了三版，下面一版讲一个重点。」只在案例页上
-  'summary': [CASES['agent-matrix']['deck'][0].split('它前后改了三版')[0], CASES['agent-matrix']['deck'][1].split(' The setup went through')[0]],
-  'chips': [['问题定义', '协作流程', '复盘'], ['Problem framing', 'Workflow design', 'Retrospective']],
+  # 2026-12-11 全站复审电脑端第一轮（首页 3）：中文卡补一句结果，数是案例页 brief「结果」里现成的（到 12 月 10 日走过 386 张卡）；英文没动
+  'summary': [CASES['agent-matrix']['deck'][0].split('它前后改了三版')[0] + '到 12 月 10 日，这套流程走过 386 张卡。', CASES['agent-matrix']['deck'][1].split(' The setup went through')[0]],
+  # 2026-12-11 全站复审电脑端第一轮（首页 2、9，选 A）：卡上的药丸标签换成一行「看点」，接住导语「五个项目，各看一件事」；英文是导语原句拆过来的
+  'look': ['磨合人和 AI 之间的认知偏差', 'how I close the gap between how people and AI understand the same work'],
   # 2026-11-25 封面换成四个机器人连到审核中心（卡 20261125-007 选 A），标签跟着换
   # 2026-11-30 封面换成 AM-2b（卡 20261130-007 选 A）：没有生成的插画了，来源标签从 cover-ill 换回 original（不显示）
   'label': ['Agent Matrix · 四个模型交卡，一个人拍板', 'Agent Matrix · four models raise cards, one person decides'], 'prov': 'original'},
@@ -177,25 +179,25 @@ PROJECTS = [
   'type': ['青桔（滴滴）商业委托 · 训练营结项', 'Commercial brief from Qingju (DiDi) · Programme capstone'],
   'title': ['把成长奖励接到骑行上。', 'Make growth part of the ride.'],
   'summary': ['把“提高活跃度”的业务目标，变成围绕休闲骑行的发现、记录与奖励。我们从研究一路做到高保真方案，获大赛最佳方案奖。', 'An engagement brief turned into discovery, memories and rewards around leisure riding. We carried it from research to a high-fidelity proposal that won the competition’s Best Proposal Award.'],
-  'chips': [['用户研究', '旅程图', '原型', '最佳方案奖'], ['User research', 'Journey mapping', 'Prototyping', 'Best Proposal Award']],
+  'look': ['把“活跃”拆成阶段和指标', 'how I broke “engagement” down into stages and metrics'],
   'label': ['青桔 · 寻宝地图与路线讨论圈，2021', 'Qingju · treasure map and route discussion, 2021'], 'prov': 'cover-ill'},
  {'slug': 'playbook', 'project': 'playbook', 'name': 'PlayBook', 'year': '2023–24',
   'type': ['创业团队 · 创作者平台', 'Startup · creator platform'],
   'title': ['创作者配的规则，粉丝要看得懂。', 'Creator-made rules that fans can follow.'],   # 2026-12-11 卡 20261211-001 第 2 题本人选换
   'summary': ['创作者在 Studio 里配规则，粉丝在 App 里做任务、收集、合成。我做了 Studio 的 UX 和 UI、App 的 UX。演示原型被用在投资人路演里，项目获得投资。', 'Creators set up rules in Studio; fans complete missions, collect and craft in the App. I did Studio’s UX and UI and the App’s UX. The prototypes were used in investor pitches, and the project secured investment.'],
-  'chips': [['Studio UX/UI', 'App UX', '交互原型', '竞品分析'], ['Studio UX/UI', 'App UX', 'Prototyping', 'Competitive analysis']],
+  'look': ['两端产品的取舍', 'the trade-offs between two connected products'],
   'label': ['PlayBook · Studio 活动页 + App 首页与任务页', 'PlayBook · Studio campaign page + App home and missions'], 'prov': 'original'},
  {'slug': 'smt', 'project': 'smt', 'name': 'Industrial Securities · 兴业 SMT', 'year': '2022–23',
   'type': ['在职项目 · 证券桌面软件', 'In-house · securities software'],
   'title': ['按业务拆分交易软件的组件。', 'Let business meaning set component boundaries.'],
   'summary': ['参与兴业证券 SMT 5.0 交易系统改造，已开发上线。我和同事一起拆分业务单元，我负责组件、状态和使用规范，再用它们参与绘制交易、行情等页面。同期做的适老化方案被公司采纳为通用投标提案。', 'Part of the redesign of Industrial Securities’ SMT 5.0 trading system, which was built and launched. With colleagues I broke the product into business units; I was responsible for the components, states and usage rules, then used them to help design trading and market-data screens. My age-friendly proposal from the same period became the company’s standard pitch for bids.'],
-  'chips': [['业务拆分', '组件设计', '适老化方案', '需求对接'], ['Business decomposition', 'Components', 'Age-friendly design', 'Requirements liaison']],
+  'look': ['上线的证券交易系统', 'a securities trading system that went live'],
   'label': ['兴业 SMT · 项目卡', 'Industrial Securities SMT · project card'], 'prov': 'cover-gen'},
  {'slug': 'commons-fridge', 'project': 'fridge', 'name': 'The Commons Fridge', 'year': '2026',
   'type': ['硕士毕业设计', 'MA final project'],
   'title': ['给合租的共用冰箱设计协调工具。', 'Coordinating a shared-flat fridge.'],
   'summary': ['五次生活习惯访谈之后，我放弃了“所有东西都登记”，只在几个需要协调的时刻帮忙：看见物品，了解归属，再决定能做什么。多租户版已在五人合租里试用，附可运行的原型。', 'After five interviews about household habits, I dropped “log everything” and helped only at the few moments that need coordinating: see the item, understand ownership, then decide what you may do. The multi-tenant version has been trialled in a five-person shared flat, and comes with a working prototype.'],
-  'chips': [['质性研究', 'NFC 入口', '功能原型'], ['Qualitative research', 'NFC touchpoints', 'Working prototype']],
+  'look': ['从访谈一路做到能用的产品', 'a product taken from interviews all the way to use'],
   'label': ['The Commons Fridge · 黏土厨房与 3D 小样', 'The Commons Fridge · clay kitchen and the 3D prototype'], 'prov': 'cover-ill'},   # 2026-11-30 封面换成 CF-1（卡 20261130-007）
 ]
 
@@ -448,11 +450,12 @@ def home(lang):
     # ---------- 3.3 作品：叠卡
     h += f'''
 <section class="h3-work" id="work"><div class="wrap">
- <div class="h3-head h3-in">{giant(GIANT['work'])}<h2>{t('精选作品', 'Selected work', lang)}</h2><p>{t('五个项目，各看一件事：Agent Matrix 看我怎么磨合人和 AI 之间的认知偏差；PlayBook 看两端产品的取舍；兴业 SMT 看上线的证券交易系统；冰箱看从访谈一路做到能用的产品；青桔看我怎么把“活跃”拆成阶段和指标。', 'Five projects, one thing to look for in each: in Agent Matrix, how I close the gap between how people and AI understand the same work; in PlayBook, the trade-offs between two connected products; in Industrial Securities SMT, a securities trading system that went live; in the fridge, a product taken from interviews all the way to use; in Qingju, how I broke “engagement” down into stages and metrics.', lang)}</p></div>
+ <div class="h3-head h3-in">{giant(GIANT['work'])}<h2>{t('精选作品', 'Selected work', lang)}</h2><p>{t('五个项目，各看一件事。', 'Five projects, one thing to look for in each: in Agent Matrix, how I close the gap between how people and AI understand the same work; in PlayBook, the trade-offs between two connected products; in Industrial Securities SMT, a securities trading system that went live; in the fridge, a product taken from interviews all the way to use; in Qingju, how I broke “engagement” down into stages and metrics.', lang)}</p></div>
  <div class="h3-stack" data-stack>'''
     for p in PROJECTS:
         prov_text, prov_cls = prov_shown(p['prov'])
-        chips = ''.join(f'<li class="chip">{c}</li>' for c in T(p['chips'], lang))
+        # 2026-12-11（首页 2、9）：药丸标签换成一行「看点」
+        look = f'<p class="h3-card__look"><span>{t("看点：", "Look for: ", lang)}</span>{T(p["look"], lang)}</p>'
         try_link = f'<a class="h3-card__try" href="{url(p["slug"], lang)}#try">{T(try_text(p["slug"]), lang)}</a>' if has_try(p['slug']) else ''
         h += f'''
   <div class="h3-stack__item" data-slug="{p['slug']}">
@@ -460,7 +463,7 @@ def home(lang):
     <div class="h3-card__main">
      <div class="h3-card__head"><span class="h3-card__num" aria-hidden="true"></span><p class="h3-card__meta"><span class="h3-card__name" style="--project:var(--p-{p['project']})">{p['name']}</span><span>{p['year']} · {T(p['type'], lang)}</span></p></div>
      <h3><a href="{url(p['slug'], lang)}">{CARD_TITLE_ZH.get(p['slug'], T(p['title'], lang)) if lang == 'zh' else T(p['title'], lang)}</a></h3>
-     <div class="h3-card__copy"><p>{T(p['summary'], lang)}</p><ul class="chips">{chips}</ul></div>
+     <div class="h3-card__copy"><p>{T(p['summary'], lang)}</p>{look}</div>
      <div class="h3-card__actions"><a class="h3-pill" href="{url(p['slug'], lang)}">{t('阅读案例', 'Read the case', lang)} <span aria-hidden="true">→</span></a>{try_link}</div>
     </div>
     <div class="h3-card__visual work-item__visual frame-block">{frame_label(T(p['label'], lang), T(prov_text, lang), prov_cls, p['project'])}<a href="{url(p['slug'], lang)}" tabindex="-1" aria-label="{t('阅读案例：', 'Read the case: ', lang)}{p['name']}"><div class="frame">{cover(p['slug'], lang)}</div></a></div>
@@ -505,6 +508,7 @@ def home(lang):
    <div><dt>{t('工具', 'Toolkit', lang)}</dt><dd>Figma · ProtoPie · HTML/CSS/JS {t('原型', 'prototypes', lang)} · {t('AI 辅助原型与视觉探索', 'AI-assisted prototyping and visual exploration', lang)}</dd></div>
    <div><dt>{t('语言', 'Languages', lang)}</dt><dd>{t('中文（母语）· 英文（工作语言）', 'Chinese (native) · English (working)', lang)}</dd></div>
    <div><dt>{t('所在地', 'Based in', lang)}</dt><dd>{t('英国南安普顿', 'Southampton, UK', lang)}</dd></div>
+   <div><dt>{t('工作许可', 'Right to work', lang)}</dt><dd>{t('英国 Graduate 签证，可直接入职，不需要担保', 'UK Graduate visa; can start directly, no sponsorship needed', lang)}</dd></div>
    <div><dt>{t('到岗', 'Availability', lang)}</dt><dd>{t('2026 年 12 月 31 日起', 'From 31 December 2026', lang)}</dd></div>
   </dl>
  </div>
@@ -1071,7 +1075,7 @@ def case_layout(c, key, lang, anchor='section'):
     for n, s in enumerate(secs):
         if s.get('more'):
             if n == 0 or not secs[n - 1].get('more'):
-                h += f'<a href="#{anchor}-more"><span>+</span>{more_name}</a>'
+                h += f'<a href="#{anchor}-more"><span>+</span>{T(c["more_toc"], lang) if c.get("more_toc") else more_name}</a>'
             continue
         num += 1
         label = re.sub(r'^\d+\s*/\s*', '', s['label'][i])

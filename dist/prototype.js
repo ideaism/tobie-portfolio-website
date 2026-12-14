@@ -2235,6 +2235,10 @@ function sittingsChart(root) {
   svg.addEventListener('pointerdown', e => { if (e.target.dataset.i !== undefined) show(e.target); else hide(); });
   plot.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
   range.addEventListener('input', draw);
+  window.addEventListener('storychange', () => {
+    Object.assign(L, JSON.parse(root.dataset.config).i18n);
+    draw();
+  });
   let lastW = 0;
   if ('ResizeObserver' in window) new ResizeObserver(() => { if (plot.clientWidth !== lastW) { lastW = plot.clientWidth; draw(); } }).observe(plot);
   draw();

@@ -158,7 +158,7 @@ class Case3D(unittest.TestCase):
             self.assertEqual(visible_text(new), visible_text(old), (lang, s))
 
     def test_home_html_unchanged_except_version(self):
-        """首页：和 d7a89b7 比，除了版本号、卡 20261211-001 改的那几处文字（COPY_SPOTS），一个字节都不许变。
+        """首页原有结构照旧比对。中文新增的脚本和数据另有独立的内容与版本断言。
         d7a89b7 那一版首页和 527b18b 的比较（巨字 EXPLORATIONS、2.5D 半身像、Agent Matrix 卡片新字）是过的，所以照样管得住壳。"""
         for rel in ('dist/index.html', 'dist/en/index.html'):
             r = subprocess.run(['git', 'show', f'{COPY_BASE}:{rel}'], cwd=ROOT, capture_output=True, timeout=30)
@@ -166,6 +166,13 @@ class Case3D(unittest.TestCase):
                 self.skipTest(f'取不到 {COPY_BASE} 的旧文件')
             old = copy_spots_out(r.stdout.decode('utf-8'), rel)
             new = copy_spots_out((ROOT / rel).read_text(encoding='utf-8'), rel)
+            if rel == 'dist/index.html':
+                # 只接受带内容哈希的新入口和恰好一个 JSON 数据块。
+                new, scripts = re.subn(r'<script src="/pc-story\.js\?v=[0-9a-f]{10}" defer></script>\n', '', new)
+                new, blocks = re.subn(r'<script type="application/json" id="pc-copy">[^<]*</script>\n', '', new)
+                self.assertEqual((scripts, blocks), (1,1))
+                new, bumps = re.subn(r'(/(?:site|prototype)\.js\?v=)[0-9a-f]{10}"', r'\g<1>X"', new)
+                self.assertEqual(bumps, 2)
             self.assertEqual(no_version(new), no_version(old), rel)
 
 # ---------- 修改单第 1 轮 A1、A2：壳的样式不许写到浅色纸里面去 ----------

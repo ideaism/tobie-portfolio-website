@@ -71,7 +71,7 @@ if (tabList) {
 
 /* case contents: highlight the section being read */
 const tocLinks = [...document.querySelectorAll('.toc a')];
-const sections = [...document.querySelectorAll('.case-section')];
+let sections = [...document.querySelectorAll('.case-section')];
 if (tocLinks.length) {
   let ticking = false;
   const update = () => {
@@ -81,6 +81,10 @@ if (tocLinks.length) {
     tocLinks.forEach(a => a.classList.toggle('is-current', a.hash === '#' + current));
   };
   window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener('storychange', () => {
+    sections = [...document.querySelectorAll('.case-section')];
+    requestAnimationFrame(update);
+  });
   update();
 }
 
@@ -413,6 +417,10 @@ document.querySelectorAll('[data-compare]').forEach(box => {
         + `<dt>${esc(I.q)}</dt><dd class="lp-q">${esc(b.q)}</dd>`
         + `<dt>${esc(I.a)}</dt><dd>${esc(b.a)}</dd></dl>${fig}</div>`;
     };
+    window.addEventListener('storychange', () => {
+      Object.assign(B, JSON.parse(root.dataset.config).b);
+      if (openBtn) fill(openBtn.dataset.id);
+    });
     const open = btn => {
       const ref = btn.getBoundingClientRect().top;
       if (!openBtn) { before = window.scrollY; after = null; }

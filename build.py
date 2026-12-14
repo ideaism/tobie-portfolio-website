@@ -14,6 +14,7 @@ from cases import CASES
 from figures import FIGURES, PROV
 from prototypes import section_demo
 import writing
+import pc_story
 
 ROOT = Path(__file__).parent
 OUT = ROOT / 'dist'
@@ -1253,7 +1254,7 @@ def stamp_images(html):
     return IMG_URL.sub(img_version, html)
 
 def save(route, html):
-    html = stamp_images(html)
+    html = pc_story.attach(route, stamp_images(html), PROJECTS, PROJECT_ORDER, TRACK_ORDER)
     p = OUT / route / 'index.html'
     p.parent.mkdir(parents=True, exist_ok=True)
     # 明确写 UTF-8 和 \n：Windows 上不指定的话会按系统编码写、并把换行改成 \r\n

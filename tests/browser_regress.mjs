@@ -5,7 +5,8 @@
 //   2. 首页往下滚以后：作品叠卡、图带、关于、课程与实验的巨字都出来了（1440×900 上还要真的叠起来：.can-stack + sticky）；
 //      口味第 3、4、6、8 件（2026-12-09）的样子：卡片淡边、巨字上亮下暗（白底 HOW I WORK 不变）、EXPLORATIONS 在栏里、图带两头渐隐；
 //   3. 案例页的壳：顶栏吸顶、浅色纸有圆角（1440 是 60px，390 是 28px）、巨字不出栏、整页没有横向滚动条；
-//      顶栏胶囊（卡 20261209-003）：页面顶部不是胶囊，滚到纸中间是胶囊（1440 宽 900、390 宽 366），滚过纸底又不是；
+//      顶栏（2026-12-14 顶栏统一，取代原来的胶囊 .is-pill）：首页和案例页同一个顶栏，页面顶部、中间、底部三块深色玻璃的位置、大小、颜色一样，
+//      导航胶囊在视口正中；案例页「作品」亮，首页按滚到的区亮；手机菜单四种关法；案例页滚到中间按 Tab 进顶栏 scrollY 不变；
 //   4. 开「减少动态效果」：首页和案例页不滚也全部看得见（没有停在透明的东西），也不叠卡、字全亮。
 //   5. 首屏 2.5D 形象（卡 20261210-003）：能开 WebGL2 就画出来、图片藏起来、画布和图片框对齐，滚走就停、滚回来接着画；
 //      鼠标靠近时只平移不再平面倾斜；手机上画布接手指（竖滑照常滚）；减少动态效果只画一帧；把 WebGL 关掉再开一遍首页，退回静态图、0 条报错。
@@ -243,6 +244,10 @@ async function homeChecks(p, label, s) {
     const c = await p.ev(FRAMES); await sleep(400); const d = await p.ev(FRAMES);
     check(label, '首屏形象：滚回首屏接着画', d > c && c >= b, `${b} → ${c} → ${d}`);
   }
+  // 顶栏（2026-12-14）：放在首屏形象那两条后面，免得滚回顶上把形象唤醒、搅了「滚走不画」
+  await spyChecks(p, label, s);
+  await topbarChecks(p, label, s, true);
+  await menuChecks(p, label, s);
 }
 // 深色底巨字的渐变（口味第 4 件：上亮下暗；首页和案例页页头共用 styles.css 第 21 节同一条）
 const GIANT_BG = 'linear-gradient(rgb(232, 239, 245) 0%, rgb(152, 166, 179) 65%, rgb(92, 100, 110) 100%)';
@@ -261,8 +266,9 @@ async function caseChecks(p, label, s) {
   const bar = await p.ev(`(()=>{const b=document.querySelector('.topbar').getBoundingClientRect();return {top:Math.round(b.top),h:Math.round(b.height),y:scrollY}})()`);
   check(label, '往下滚 1600px 后顶栏还贴在屏幕顶上', bar.y > 1000 && bar.top === 0 && bar.h > 40, JSON.stringify(bar));
   check(label, '往下滚以后仍没有横向滚动条', await p.ev(NO_HSCROLL));
-  await pillChecks(p, label, s);
+  await topbarChecks(p, label, s, false);
   await tasteChecks(p, label, s);
+  await tabChecks(p, label, s);
 }
 
 // 口味卡（2026-12-09，案例页深色壳 6 处）：每处一组，改回去就查得出
@@ -299,88 +305,98 @@ async function tasteChecks(p, label, s) {
   await menuChecks(p, label, s);
 }
 
-// 第 6 处：手机菜单（860 以下）。深色状态（页面顶部）和胶囊状态（纸中间）各开一次：行是 12px 圆角、上下 12 左右 14、行间 2、没有分隔线；
-// 当前页只有淡底、不描边；按下给更淡的底；胶囊白卡片内边距 8；字和语言钮左边对齐（深色状态还要和品牌圆点对齐）。电脑宽度顶栏当前页的样子不变。
-const MENU = `(()=>{const n=document.querySelector('.nav'),cs=getComputedStyle(n),bar=document.querySelector('.topbar');
-  const tx=e=>{const r=document.createRange();r.selectNodeContents(e);return Math.round(r.getBoundingClientRect().left)};
-  const rows=[...n.querySelectorAll('a:not(.nav__lang)')].map(a=>{const c=getComputedStyle(a),b=a.getBoundingClientRect();return {cur:a.getAttribute('aria-current')==='page',top:b.top,bottom:b.bottom,x:tx(a),
-    r:c.borderTopLeftRadius,pad:[c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].join(' '),bb:c.borderBottomWidth,bg:c.backgroundColor,sh:c.boxShadow}});
-  const lang=n.querySelector('.nav__lang'),lb=lang.getBoundingClientRect(),last=rows[rows.length-1];
-  return {open:n.classList.contains('is-open'),pill:bar.classList.contains('is-pill'),pad:cs.padding,
-    gaps:[...new Set(rows.slice(1).map((r,i)=>Math.round(r.top-rows[i].bottom)))],shape:[...new Set(rows.map(r=>r.r+'|'+r.pad+'|'+r.bb))],
-    cur:rows.filter(r=>r.cur).map(r=>r.bg+'|'+r.sh),other:[...new Set(rows.filter(r=>!r.cur).map(r=>r.bg))],xs:[...new Set(rows.map(r=>r.x))],
-    langX:Math.round(lb.left),langTop:Math.round(lb.top-last.bottom),dot:Math.round(document.querySelector('.brand__dot').getBoundingClientRect().left),
-    hs:document.documentElement.scrollWidth>innerWidth+1}})()`;
-async function menuChecks(p, label, s) {
-  if (s.w > 860) {
-    // 电脑宽度：菜单钮不出现；顶栏里当前页的样子和原来一样（深色：12% 底加一圈细线；胶囊：7% 底不描边）
-    const d = await p.ev(`(()=>{const a=document.querySelector('.nav a[aria-current="page"]'),c=getComputedStyle(a);return {menu:getComputedStyle(document.querySelector('.menu-btn')).display,bg:c.backgroundColor,sh:c.boxShadow,r:c.borderTopLeftRadius,pad:c.padding}})()`);
-    await p.wheelTo(await p.ev(`(()=>{const r=${PAPER}.getBoundingClientRect();return r.top+scrollY+r.height/2-innerHeight/2})()`));
-    const q = await p.ev(`(()=>{const a=document.querySelector('.nav a[aria-current="page"]'),c=getComputedStyle(a);return {pill:document.querySelector('.topbar').classList.contains('is-pill'),bg:c.backgroundColor,sh:c.boxShadow,pad:c.padding}})()`);
-    check(label, '口味 6：电脑宽度顶栏当前页样子不变（深色、胶囊两种状态）', d.menu === 'none' && d.bg === 'rgba(215, 226, 234, 0.12)' && d.sh === 'rgba(215, 226, 234, 0.18) 0px 0px 0px 1px inset' && d.r === '999px' && d.pad === '8px 12px'
-      && q.pill && q.bg === 'rgba(14, 42, 39, 0.07)' && q.sh === 'none' && q.pad === '4px 12px', JSON.stringify({ d, q }));
-    return;
-  }
-  const toggle = async () => { await p.ev(`document.querySelector('.menu-btn').click()`); await p.ev('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(1))))'); await new Promise(r => setTimeout(r, 400)); };
-  for (const st of ['dark', 'pill']) {
-    if (st === 'dark') await p.wheelTo(0);
-    else await p.wheelTo(await p.ev(`(()=>{const r=${PAPER}.getBoundingClientRect();return r.top+scrollY+r.height/2-innerHeight/2})()`));
-    await toggle();
-    await p.ev(`document.activeElement&&document.activeElement.blur()`);
-    const m = await p.ev(MENU);
-    const c = st === 'pill' ? { cur: 'rgba(14, 42, 39, 0.07)|none', press: 'rgba(14, 42, 39, 0.05)' } : { cur: 'rgba(215, 226, 234, 0.12)|none', press: 'rgba(215, 226, 234, 0.08)' };
-    const okShape = m.open && m.pill === (st === 'pill') && JSON.stringify(m.shape) === JSON.stringify(['12px|12px 14px 12px 14px|0px']) && JSON.stringify(m.gaps) === '[2]'
-      && JSON.stringify(m.cur) === JSON.stringify([c.cur]) && JSON.stringify(m.other) === JSON.stringify(['rgba(0, 0, 0, 0)']) && m.xs.length === 1 && m.langX === m.xs[0] && m.langTop === 8 && !m.hs
-      && (st === 'pill' ? m.pad === '8px' : m.xs[0] === m.dot);
-    check(label, `口味 6：手机菜单（${st === 'pill' ? '胶囊' : '深色'}状态）圆角行、当前页淡底不描边、对齐`, okShape, JSON.stringify(m));
-    // 按下第二行（按住时量，移开再松手，不跳转）
-    const xy = await p.ev(`(()=>{const r=document.querySelectorAll('.nav a:not(.nav__lang)')[1].getBoundingClientRect();return [Math.round(r.left+40),Math.round(r.top+r.height/2)]})()`);
-    await p.cmd('Input.dispatchMouseEvent', { type: 'mouseMoved', x: xy[0], y: xy[1] });
-    await p.cmd('Input.dispatchMouseEvent', { type: 'mousePressed', x: xy[0], y: xy[1], button: 'left', clickCount: 1 });
-    await new Promise(r => setTimeout(r, 400));
-    const pressed = await p.ev(`getComputedStyle(document.querySelectorAll('.nav a:not(.nav__lang)')[1]).backgroundColor`);
-    await p.cmd('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: p.H - 5, buttons: 1 });
-    await p.cmd('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 5, y: p.H - 5, button: 'left', clickCount: 1 });
-    check(label, `口味 6：手机菜单（${st === 'pill' ? '胶囊' : '深色'}状态）按下一行有更淡的底`, pressed === c.press, pressed);
-    if (await p.ev(`document.querySelector('.nav').classList.contains('is-open')`)) await toggle();
-    check(label, `口味 6：手机菜单（${st === 'pill' ? '胶囊' : '深色'}状态）能收起`, !(await p.ev(`document.querySelector('.nav').classList.contains('is-open')`)));
-  }
-}
-
-// 顶栏压在浅色纸上变白玻璃胶囊（2026-12-09，卡 20261209-003；case3d.js 加 .is-pill）：页面顶部是深色、滚到纸中间是胶囊、滚过纸底又是深色
-const PILL = `(()=>{const b=document.querySelector('.topbar'),i=b.querySelector('.topbar__inner').getBoundingClientRect();
-  return {pill:b.classList.contains('is-pill'),w:Math.round(i.width),h:Math.round(i.height),y:Math.round(scrollY)}})()`;
-const PAPER = `[...document.querySelectorAll('.case-paper')].find(e=>e.offsetParent!==null)`;   // 兴业 SMT 有两张纸，取显示着的那张
-async function pillChecks(p, label, s) {
-  await p.wheelTo(0);
-  const top = await p.ev(PILL);
-  check(label, '胶囊：页面顶部（深色页头上）不是胶囊', !top.pill && top.h === 68, JSON.stringify(top));
-  await p.wheelTo(await p.ev(`(()=>{const r=${PAPER}.getBoundingClientRect();return r.top+scrollY+r.height/2-innerHeight/2})()`));
-  const m = await p.ev(PILL);
-  const want = Math.min(s.w >= 861 ? 900 : 820, s.w - 24);
-  check(label, `胶囊：滚到纸中间是胶囊（宽 ${want}、高 48）`, m.pill && m.w === want && m.h === 48, JSON.stringify(m));
-  check(label, '胶囊：纸中间没有横向滚动条', await p.ev(NO_HSCROLL));
-  // 纸底滚到顶栏底边以上。2026-12-09 口味卡第 3 件把「下一个项目」缩小以后，1440×900 上「下一个项目 + 页脚」（212 + 574）比一屏减顶栏还矮，
-  // 滚到底纸底也还在顶栏下面（约 114px）：这时顶栏压在纸上，就该是胶囊。滚得到的页照旧查「不是胶囊」；滚不到的查「滚到底时胶囊和纸底位置对得上」
-  const y2 = await p.ev(`(()=>{const r=${PAPER}.getBoundingClientRect();return r.bottom+scrollY-40})()`);
+// ---------- 顶栏（2026-12-14 顶栏统一）----------
+// 三块深色玻璃：品牌、导航（860 以下收进菜单）、语言钮（860 以下旁边多一个「菜单」）；滚动不换样子
+const GLASS = 'rgba(16, 16, 16, 0.86)|blur(14px) saturate(1.2)|rgba(215, 226, 234, 0.14) 0px 0px 0px 1px inset, rgba(0, 0, 0, 0.5) 0px 10px 30px -14px|999px';
+const TB = `(()=>{const q=s=>document.querySelector(s),b=q('.topbar'),cw=document.documentElement.clientWidth;
+  const f=e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();return {d:c.display,x:Math.round(r.left*10)/10,y:Math.round(r.top*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10,
+    g:[c.backgroundColor,c.backdropFilter,c.boxShadow,c.borderTopLeftRadius].join('|')}};
+  const nav=q('.topbar .nav'),nr=nav.getBoundingClientRect();
+  const items=[...nav.querySelectorAll('a')].map(a=>{const c=getComputedStyle(a);return {cur:a.getAttribute('aria-current'),h:Math.round(a.getBoundingClientRect().height),s:[c.paddingLeft,c.fontSize,c.fontWeight,c.borderTopLeftRadius].join('|'),bg:c.backgroundColor,fg:c.color}});
+  return {bar:[getComputedStyle(b).position,Math.round(b.getBoundingClientRect().top),Math.round(b.getBoundingClientRect().height),getComputedStyle(b).pointerEvents].join('|'),
+    brand:f(q('.topbar .brand')),nav:f(nav),lang:f(q('.topbar__lang')),menu:f(q('.topbar .menu-btn')),items,
+    mid:nav.offsetParent?Math.round((nr.left+nr.width/2-cw/2)*100)/100:null,cls:b.className,old:!!q('.h3-nav,.is-pill,.nav__lang'),hs:document.documentElement.scrollWidth>innerWidth+1}})()`;
+async function topbarChecks(p, label, s, isHome) {
   const maxY = await p.ev('document.documentElement.scrollHeight-innerHeight');
-  await p.wheelTo(y2);
-  const x = await p.ev(PILL);
-  if (y2 <= maxY) check(label, '胶囊：滚过纸底以后又不是胶囊', !x.pill && x.h === 68, JSON.stringify(x));
-  else {
-    const pb = await p.ev(`Math.round(${PAPER}.getBoundingClientRect().bottom)`);
-    check(label, '胶囊：滚到页底时纸底还压在顶栏下，仍是胶囊（下一个项目和页脚比一屏矮）', x.y >= maxY - 1 && pb >= 69 && x.pill && x.h === 48, JSON.stringify({ ...x, paperBottom: pb, maxY }));
-    // 「滚过纸底变回深色」这条在这个宽度上不能就此不查：把窗口压矮到 700 高就滚得到，照原样查一遍，查完把窗口改回去（总控补，2026-12-09）
-    await p.size({ ...s, h: 700 });
-    await p.wheelTo(0);
-    const y3 = await p.ev(`(()=>{const r=${PAPER}.getBoundingClientRect();return r.bottom+scrollY-40})()`);
-    const max3 = await p.ev('document.documentElement.scrollHeight-innerHeight');
-    await p.wheelTo(y3);
-    const z = await p.ev(PILL);
-    check(label, '胶囊：窗口压矮到 700 高，滚过纸底以后又不是胶囊', y3 <= max3 && !z.pill && z.h === 68, JSON.stringify({ ...z, y3, max3 }));
-    await p.size(s);
-    await p.wheelTo(0);
+  const got = [];
+  for (const y of [0, maxY / 2, maxY]) {
+    await p.wheelTo(y);
+    await sleep(700);   // 首页当前项换色有 160ms 过渡，页底很重时无头 Chrome 里要走近 1s
+    got.push(await p.ev(TB));
   }
+  const shape = t => JSON.stringify([t.bar, t.brand, t.lang, t.menu, s.mobile ? t.nav.d : [t.nav.y, t.nav.h, t.nav.g], [...new Set(t.items.map(i => i.h + '|' + i.s))]]);
+  const t = got[0];
+  check(label, '顶栏：顶部、中间、底部三处一模一样（位置、大小、深色玻璃），滚动不换样子', got.every(x => shape(x) === shape(t)) && got.every(x => x.cls === 'topbar' && !x.old && !x.hs), got.map(shape).join(' / '));
+  check(label, '顶栏：sticky、69 高、贴顶、条本身不挡点击', t.bar === 'sticky|0|69|none', t.bar);
+  check(label, '顶栏：品牌高 44、语言钮 44×44，都是同一种深色玻璃', t.brand.h === 44 && t.brand.g === GLASS && t.lang.w === 44 && t.lang.h === 44 && t.lang.g === GLASS, JSON.stringify([t.brand, t.lang]));
+  if (s.mobile) check(label, '顶栏（860 以下）：导航收起，「菜单」钮高 44、同一种玻璃、在最右边', t.nav.d === 'none' && t.menu.d === 'flex' && t.menu.h === 44 && t.menu.g === GLASS && Math.abs(t.menu.x + t.menu.w - (s.w - 12)) <= 1, JSON.stringify(t.menu));
+  else {
+    check(label, '顶栏：导航高 48、同一种玻璃、项高 40 左右 18 字 14/500 全圆角；没有菜单钮', t.nav.h === 48 && t.nav.g === GLASS && t.menu.d === 'none' && t.items.every(i => i.h === 40 && i.s === '18px|14px|500|999px'), JSON.stringify([t.nav, t.items[0]]));
+    check(label, '顶栏：导航胶囊在视口正中（差 ≤1px，三处都是）', got.every(x => Math.abs(x.mid) <= 1), got.map(x => x.mid).join(', '));
+    check(label, '顶栏：亮的项白底 #0C0C0C 字、不亮的透明底 78% 白字（三处都是）', got.every(x => x.items.every(i => i.cur ? i.bg === 'rgb(255, 255, 255)' && i.fg === 'rgb(12, 12, 12)' : i.bg === 'rgba(0, 0, 0, 0)' && i.fg === 'rgba(255, 255, 255, 0.78)')),
+      got.map(x => x.items.map(i => (i.cur || '-') + ' ' + i.bg + ' ' + i.fg).join(' ; ')).join(' / '));
+  }
+  if (!isHome) check(label, '顶栏：案例页只有「作品」亮（aria-current=page），三处都是', got.every(x => x.items.map(i => i.cur || '').join(',') === 'page,,,'), got.map(x => x.items.map(i => i.cur || '-').join(',')).join(' / '));
+  await p.wheelTo(0);
+}
+// 首页当前项跟着滚动走：首屏不亮；滚到作品、关于、探索、联系各亮各的（aria-current=location）；「我怎么工作」不亮
+async function spyChecks(p, label, s) {
+  const seq = [];
+  const cur = `[...document.querySelectorAll('.topbar .nav a')].filter(a=>a.hasAttribute('aria-current')).map(a=>a.getAttribute('href')+'='+a.getAttribute('aria-current')).join(',')`;
+  await p.wheelTo(0); seq.push(['top', await p.ev(cur)]);
+  for (const id of ['work', 'how', 'about', 'explorations', 'contact']) {
+    await p.wheelTo(await p.ev(`document.getElementById('${id}').getBoundingClientRect().top+scrollY-innerHeight*0.2`));
+    seq.push([id, await p.ev(cur)]);
+  }
+  const want = { top: '', work: '#work=location', how: '', about: '#about=location', explorations: '#explorations=location', contact: '#contact=location' };
+  check(label, '顶栏：首页当前项跟着滚动走（首屏和「我怎么工作」不亮）', seq.every(([k, v]) => v === want[k]), JSON.stringify(seq));
+}
+// 手机菜单（860 以下）：顶栏下面一张深色卡片，左右 12、圆角 20、内边距 8，行 48 高 12 圆角，语言钮不在卡里；
+// 四种关法：再点菜单、Esc（焦点回菜单钮）、点卡片外、点任一项
+const MENU = `(()=>{const n=document.querySelector('.topbar .nav'),m=document.querySelector('.topbar .menu-btn'),c=getComputedStyle(n),r=n.getBoundingClientRect();
+  return {open:n.classList.contains('is-open'),exp:m.getAttribute('aria-expanded'),d:c.display,rect:[r.left,r.top,r.right,r.bottom].map(Math.round),vw:innerWidth,vh:innerHeight,pad:c.padding,rad:c.borderTopLeftRadius,
+    rows:[...new Set([...n.querySelectorAll('a')].map(a=>Math.round(a.getBoundingClientRect().height)+'|'+getComputedStyle(a).borderTopLeftRadius))],lang:!!n.querySelector('[hreflang]'),focusMenu:document.activeElement===m}})()`;
+async function menuChecks(p, label, s) {
+  if (s.w > 860) { check(label, '顶栏：电脑宽度没有菜单钮', (await p.ev(`getComputedStyle(document.querySelector('.topbar .menu-btn')).display`)) === 'none'); return; }
+  const frames = () => p.ev('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(1))))');
+  const clickAt = async (x, y) => { for (const type of ['mousePressed', 'mouseReleased']) await p.cmd('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); await frames(); await sleep(200); };
+  const center = sel => p.ev(`(()=>{const r=document.querySelector('${sel}').getBoundingClientRect();return [Math.round(r.left+r.width/2),Math.round(r.top+r.height/2)]})()`);
+  const open = async () => { const [x, y] = await center('.topbar .menu-btn'); await clickAt(x, y); return p.ev(MENU); };
+  await p.wheelTo(await p.ev(`document.documentElement.scrollHeight/3`));
+  let m = await open();
+  check(label, '手机菜单：点「菜单」展开成顶栏下的深色卡片（左右 12、在视口里、内边距 8、圆角 20、行 48 高 12 圆角、卡里没有语言钮）',
+    m.open && m.exp === 'true' && m.d === 'grid' && m.rect[0] === 12 && m.rect[2] === m.vw - 12 && m.rect[1] >= 0 && m.rect[3] <= m.vh && m.pad === '8px' && m.rad === '20px' && JSON.stringify(m.rows) === '["48|12px"]' && !m.lang, JSON.stringify(m));
+  { const [x, y] = await center('.topbar .menu-btn'); await clickAt(x, y); }
+  m = await p.ev(MENU); check(label, '手机菜单：再点「菜单」收起', !m.open && m.exp === 'false' && m.d === 'none', JSON.stringify(m));
+  await open();
+  for (const type of ['keyDown', 'keyUp']) await p.cmd('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await frames();
+  m = await p.ev(MENU); check(label, '手机菜单：按 Esc 收起，焦点回到「菜单」', !m.open && m.exp === 'false' && m.focusMenu, JSON.stringify(m));
+  await open();
+  const out = await p.ev(`(()=>{const nb=document.querySelector('.topbar .nav').getBoundingClientRect().bottom;for(let y=innerHeight-10;y>nb+10;y-=20)for(let x=10;x<innerWidth-10;x+=30){const e=document.elementFromPoint(x,y);if(e&&!e.closest('a,button,summary,label,input,[tabindex],.topbar,canvas,img,figure,video'))return [Math.round(x),Math.round(y)]}return null})()`);
+  const href = await p.ev('location.href');
+  if (!out) { check(label, '手机菜单：点卡片外面收起', false, '卡片外找不到一个不是链接、按钮、图片的点'); return; }
+  await clickAt(out[0], out[1]);
+  m = await p.ev(MENU); check(label, '手机菜单：点卡片外面收起（页面不跳）', !m.open && m.exp === 'false' && (await p.ev('location.href')) === href, JSON.stringify(out));
+  await open();
+  { const [x, y] = await center('.topbar .nav a[href$="#contact"]'); await clickAt(x, y); await sleep(600); }
+  m = await p.ev(MENU); check(label, '手机菜单：点一项（联系）收起', !m.open && m.exp === 'false', JSON.stringify(m));
+}
+// 案例页滚到中间，从「跳到正文」开始按 Tab 进顶栏：顺序对、scrollY 一直不变（2026-12-09 的 scroll-margin 修法还在）
+async function tabChecks(p, label, s) {
+  await p.wheelTo(await p.ev('(document.documentElement.scrollHeight-innerHeight)/2'));
+  const y0 = await p.ev('scrollY');
+  await p.ev(`document.querySelector('.skip').focus({preventScroll:true})`);
+  const steps = [];
+  for (let i = 0; i < (s.mobile ? 3 : 6); i++) {
+    for (const type of ['keyDown', 'keyUp']) await p.cmd('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    await p.ev('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(1))))'); await sleep(150);
+    steps.push(await p.ev(`[(document.activeElement.className||document.activeElement.tagName).split(' ')[0],scrollY,getComputedStyle(document.activeElement).outlineStyle]`));
+  }
+  const order = steps.map(x => x[0]).join(' ');
+  check(label, 'Tab 进顶栏：顺序是 品牌 → ' + (s.mobile ? '语言 → 菜单' : '四项 → 语言') + '，焦点环看得见', order === (s.mobile ? 'brand topbar__lang menu-btn' : 'brand A A A A topbar__lang') && steps.every(x => x[2] === 'solid'), JSON.stringify(steps));
+  check(label, 'Tab 进顶栏：scrollY 一直不变', steps.every(x => x[1] === y0), `${y0} → ${steps.map(x => x[1]).join(',')}`);
+  await p.ev('document.activeElement.blur()');
 }
 
 async function reducedChecks(p, label, isHome) {

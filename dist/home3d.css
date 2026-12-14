@@ -45,19 +45,14 @@
 /* ≥1280（A8）：半身像放大，按高度算到头顶压进巨字下半截（导航约 70px、巨字下半截约在 0.55 倍字号处），贴底、往下沉 40px（底边本来就渐隐了） */
 @media (min-width:1280px){.h3-hero{--sink:40px;--bust:clamp(420px,calc((max(560px,100svh) + var(--sink) - 70px - var(--giant) * .55) / .97 * .718),640px)}}
 
-.h3-nav{--y:-20px;--d:0s;position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0 4px;
-  font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
-.h3-nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--h3-fg);padding:0 2px;white-space:nowrap;transition:color .2s}
-.h3-nav a:hover{color:#fff}
-/* 语言胶囊：点按区 44px 高，胶囊本身画在 ::before 上（A4） */
-.h3-nav .h3-nav__lang{position:relative;font-size:.75em;letter-spacing:.04em;padding:0 10px}
-.h3-nav .h3-nav__lang::before{content:'';position:absolute;left:0;right:0;top:50%;height:2.2em;translate:0 -50%;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(215,226,234,.26)}
-:lang(zh-CN) .h3-nav{letter-spacing:.14em}
-@media (max-width:419px){.h3-nav:lang(en){font-size:.75rem;letter-spacing:.02em}}  /* 英文 EXPLORATIONS 较长，窄屏收一点才放得下五项 */
-@media (min-width:420px){.h3-nav{font-size:.875rem}}
-@media (min-width:768px){.h3-nav{font-size:1.125rem;letter-spacing:.12em;padding-top:20px}}
-@media (min-width:1024px){.h3-nav,:lang(zh-CN) .h3-nav{font-size:1.125rem;font-weight:500;letter-spacing:.08em}
-  .h3-nav .h3-nav__lang::before{box-shadow:inset 0 0 0 1px rgba(215,226,234,.2)}}
+/* 顶栏（2026-12-14 顶栏统一）：首屏里原来那行 .h3-nav 换成全站同一个 .topbar（样子在 styles.css 第 5 节）。
+   首页的顶栏不占位（下边距 −69px，首屏从页面最顶上开始），首屏上边距补回原来那行导航占的高度（12 + 44 + 4 = 60，768 起 20 + 44 + 4 = 68），
+   巨字、半身像、左下介绍、按钮的位置和大小都和原来一样。入场只留一个淡入，系统开了「减少动态效果」就没有。 */
+.home3d .topbar{margin-bottom:-69px}
+.home3d .h3-hero{padding-top:60px}
+@media (min-width:768px){.home3d .h3-hero{padding-top:68px}}
+@keyframes h3-fade{from{opacity:0}}
+@media (prefers-reduced-motion:no-preference){.home3d .topbar__inner{animation:h3-fade .7s var(--h3-ease) both}}
 
 /* 巨字一行不换行，宽度约等于「首屏内容宽」：按实测的字宽比例写（Atkinson 800 大写 + -0.02em） */
 .home3d .h3-hero__title{--y:40px;--d:.15s;position:relative;z-index:1;font-size:var(--giant);margin-top:2px;text-align:center}

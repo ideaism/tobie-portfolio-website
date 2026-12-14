@@ -1,18 +1,34 @@
 document.documentElement.classList.add('js');
 
-/* top bar: hairline once the page scrolls */
-const bar = document.querySelector('.topbar');
-const onScroll = () => bar?.classList.toggle('is-scrolled', window.scrollY > 8);
-onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
-
-/* mobile menu */
-const menu = document.querySelector('.menu-btn');
-const nav = document.querySelector('.nav');
+/* top bar (2026-12-14, one bar on every page; it no longer changes on scroll) */
+/* mobile menu: the Menu pill opens the nav as a card under the bar; the pill again, Esc, a tap outside the card or on any link closes it */
+const menu = document.querySelector('.topbar .menu-btn');
+const nav = document.querySelector('.topbar .nav');
 if (menu && nav) {
+  const isOpen = () => menu.getAttribute('aria-expanded') === 'true';
   const set = open => { menu.setAttribute('aria-expanded', String(open)); nav.classList.toggle('is-open', open); };
-  menu.addEventListener('click', () => { const open = menu.getAttribute('aria-expanded') !== 'true'; set(open); if (open) nav.querySelector('a')?.focus(); });
+  menu.addEventListener('click', () => { const open = !isOpen(); set(open); if (open) nav.querySelector('a')?.focus(); });
   nav.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { set(false); menu.focus(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) { set(false); menu.focus(); } });
+  document.addEventListener('click', e => { if (isOpen() && !nav.contains(e.target) && !menu.contains(e.target)) set(false); });
+}
+
+/* home: light the nav item for the section on screen (#work, #explorations, #about, #contact); none on the hero or between them.
+   The section that crosses a line 40% down the screen counts; at the very bottom, the last one (the footer is short). */
+if (nav && nav.hasAttribute('data-spy')) {
+  const items = [...nav.querySelectorAll('a[href^="#"]')].map(a => [a, document.getElementById(a.getAttribute('href').slice(1))]).filter(([, el]) => el);
+  let raf = 0;
+  const spy = () => {
+    raf = 0;
+    const line = innerHeight * 0.4;
+    const bottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    let on = null;
+    items.forEach(([a, el]) => { const r = el.getBoundingClientRect(); if (r.height && r.top <= line && r.bottom > line) on = a; });
+    if (bottom && items.length) on = items[items.length - 1][0];
+    items.forEach(([a]) => { if (a === on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(spy); };
+  spy(); addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue, { passive: true });
 }
 
 /* reveal on scroll */

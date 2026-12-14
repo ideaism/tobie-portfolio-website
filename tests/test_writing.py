@@ -53,7 +53,7 @@ class Writing(unittest.TestCase):
         self.assertIn('<link rel="canonical" href="https://www.tobiefeng.com/writing/trust-levels/">', html)
         self.assertNotIn('rel="alternate"', html)
         self.assertNotIn('/en/writing', html)
-        self.assertIn('<a class="nav__lang" href="/en/"', html)
+        self.assertIn('<a class="topbar__lang" href="/en/"', html)
         self.assertEqual(html.count('<h1>'), 1)
 
     def test_other_pages_keep_their_language_pair(self):

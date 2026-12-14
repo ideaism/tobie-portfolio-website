@@ -40,7 +40,7 @@ def _site_email():
     return v
 
 EMAIL = _site_email()
-VERSION = '20261211b'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
+VERSION = '20261214a'    # 样式表或脚本改了就要换这个号，不然访客的浏览器会继续用旧的缓存
 SITE = 'https://www.tobiefeng.com'       # 线上地址，必须带 www；canonical、分享卡片、站点地图都用它
 
 def t(zh, en, lang): return zh if lang == 'zh' else en
@@ -115,17 +115,22 @@ def head(title, desc, lang, path, pair=True, theme='#ECF0ED', extra='', body_cls
 <body{f' class="{body_cls}"' if body_cls else ''}>
 '''
 
-def topbar(lang, path, current=''):
+def topbar(lang, path, current='', home_page=False):
+    """全站唯一的顶栏（2026-12-14 统一，预览分支 preview/topbar-unify）：首页、案例页、文章页都调它，样子只有一套（styles.css 第 5 节）。
+    一条 69px 的透明条吸在顶上，里面三颗深色胶囊：左品牌、正中导航（四项）、右语言钮；860 以下导航收进「菜单」。
+    current='work'：案例页「作品」亮（aria-current="page"）。home_page=True：首页，锚点写成 #work 这种本页锚点、
+    「跳到正文」跳到首屏介绍（#intro），导航带 data-spy，site.js 按滚到哪一区点亮哪一项（aria-current="location"）。"""
     other = ('/en' + path) if lang == 'zh' else (path[3:] or '/')
     home = url('', lang)
-    links = [('work', t('作品', 'Work', lang), f'{home}#work'), ('explore', t('探索', 'Explorations', lang), f'{home}#explorations'),
-             ('about', t('关于', 'About', lang), f'{home}#about'), ('contact', t('联系', 'Contact', lang), '#contact')]
+    base = '' if home_page else home
+    links = [('work', t('作品', 'Work', lang), f'{base}#work'), ('explore', t('探索', 'Explorations', lang), f'{base}#explorations'),
+             ('about', t('关于', 'About', lang), f'{base}#about'), ('contact', t('联系', 'Contact', lang), '#contact')]
     nav = ''.join(f'<a href="{href}"{" aria-current=\"page\"" if key == current else ""}>{label}</a>' for key, label, href in links)
-    return f'''<a class="skip" href="#main">{t('跳到正文', 'Skip to content', lang)}</a>
-<header class="topbar" data-component="Top bar"><div class="wrap topbar__inner">
+    return f'''<a class="skip" href="{'#intro' if home_page else '#main'}">{t('跳到正文', 'Skip to content', lang)}</a>
+<header class="topbar" data-component="Top bar"><div class="topbar__inner">
  <a class="brand" href="{home}" aria-label="Tobie — {t('首页', 'home', lang)}"><span class="brand__dot" aria-hidden="true"></span>Tobie<span class="brand__sub">Yucheng Feng · 冯渝程</span></a>
- <nav class="nav" id="nav" aria-label="{t('主导航', 'Main', lang)}">{nav}<a class="nav__lang" href="{other}" lang="{'en' if lang == 'zh' else 'zh-CN'}" hreflang="{'en' if lang == 'zh' else 'zh-CN'}">{t('EN', '中文', lang)}</a></nav>
- <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false">{t('菜单', 'Menu', lang)}</button>
+ <nav class="nav" id="nav" aria-label="{t('主导航', 'Main', lang)}"{' data-spy' if home_page else ''}>{nav}</nav>
+ <div class="topbar__end"><a class="topbar__lang" href="{other}" lang="{'en' if lang == 'zh' else 'zh-CN'}" hreflang="{'en' if lang == 'zh' else 'zh-CN'}">{t('EN', '中文', lang)}</a><button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false">{t('菜单', 'Menu', lang)}</button></div>
 </div></header>
 '''
 
@@ -412,16 +417,10 @@ def home(lang):
              t('把复杂的系统，设计得让人看得懂。精选 Agent Matrix、PlayBook、兴业 SMT、The Commons Fridge 与青桔项目，附基于原始界面的可操作原型。',
                'I make complex systems understandable. Selected work — Agent Matrix, PlayBook, Industrial Securities SMT, The Commons Fridge and Qingju — with prototypes you can try, built from the original screens.', lang),
              lang, path, theme='#0C0C0C', extra=extra, body_cls='home3d')
-    other = '/en/' if lang == 'zh' else '/'
-    nav = ''.join(f'<a href="{href}">{label}</a>' for label, href in [
-        (t('作品', 'Work', lang), '#work'), (t('探索', 'Explorations', lang), '#explorations'),
-        (t('关于', 'About', lang), '#about'), (t('联系', 'Contact', lang), '#contact')])
-
     # ---------- 3.1 首屏
     # 「跳到正文」在首页跳到首屏的介绍文字（修改单第 1 轮 F1），「回到顶部」到 #top
-    h += f'''<a class="skip" href="#intro">{t('跳到正文', 'Skip to content', lang)}</a>
-<header class="h3-hero" id="top" data-component="Hero 3D">
- <nav class="h3-nav h3-enter" aria-label="{t('主导航', 'Main', lang)}">{nav}<a class="h3-nav__lang" href="{other}" lang="{'en' if lang == 'zh' else 'zh-CN'}" hreflang="{'en' if lang == 'zh' else 'zh-CN'}">{t('EN', '中文', lang)}</a></nav>
+    # 2026-12-14（顶栏统一）：首屏里那行 .h3-nav 换成全站同一个 topbar()；首屏上边多留的位置在 home3d.css「顶栏」一段，首屏其他东西位置不变
+    h += topbar(lang, path, home_page=True) + f'''<header class="h3-hero" id="top" data-component="Hero 3D">
  {giant(GIANT['hero'], 'h3-hero__title h3-enter', decorative=False)}
  <div class="h3-hero__stage">
   <div class="h3-bust h3-enter" data-magnet{bust_maps()}><span class="h3-bust__glow" aria-hidden="true"></span><div class="h3-bust__body">{hero_bust(lang)}</div>{gen_prov(lang, 'h3-bust__prov') if HERO_BUST in MANIFEST else ''}</div>
@@ -1128,9 +1127,8 @@ def case_page(slug, lang):
     # 2026-12-08（预览分支 preview/3d-subpages，做法单 worktrees/portfolio-3d-subpages-brief/做法单-子页面.md）：
     # 案例页的「壳」接上首页的 3D 首屏：深色顶栏、深色页头（上面一行渐变巨字）、正文装进一张圆角浅色纸、深色「下一个项目」和页脚。
     # 样式在 dist/case3d.css，全部挂在 body.case3d 下面；纸里面的东西原样不动。main 仍带 .wrap（test_zoom_below 认这串），case3d.css 把它放宽成整屏，宽度交给里面的 .wrap。
-    # 2026-12-09（卡 20261209-003 选「白玻璃 · 松开并加宽」）：脚本 dist/case3d.js 也只在案例页引入，顶栏压在浅色纸上时变成白玻璃胶囊（样式在 case3d.css 末尾）。
-    extra = (f'<link rel="stylesheet" href="/case3d.css?v={VERSION}">\n'
-             f'<script src="/case3d.js?v={VERSION}" defer></script>\n')
+    # 2026-12-14（顶栏统一）：原来压在浅色纸上变白玻璃胶囊的 case3d.js 去掉了，顶栏全站一个样子、滚动不变（styles.css 第 5 节）。
+    extra = f'<link rel="stylesheet" href="/case3d.css?v={VERSION}">\n'
     h = head(f"{p['name']} — {title} — Tobie", c['deck'][i], lang, path, theme='#0C0C0C', extra=extra, body_cls='case3d') + topbar(lang, path, 'work')
     top = giant(CASE_GIANT[slug], 'case-giant')
     facts = ''.join(f'<div><dt>{f[i]}</dt><dd>{f[i + 2]}</dd></div>' for f in c['facts'])

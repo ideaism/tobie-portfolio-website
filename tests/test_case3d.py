@@ -166,6 +166,11 @@ class Case3D(unittest.TestCase):
                 self.skipTest(f'取不到 {COPY_BASE} 的旧文件')
             old = copy_spots_out(r.stdout.decode('utf-8'), rel)
             new = copy_spots_out((ROOT / rel).read_text(encoding='utf-8'), rel)
+            # 2026-12-14 顶栏统一：首页原来的「跳到正文」和首屏里的 .h3-nav 换成和案例页同一个 topbar()；两边都拿掉再比，别处仍然一个字都不许变
+            old, k_old = re.subn(r'<a class="skip" href="#intro">[^<]*</a>\n(?:(?!<header class="h3-hero").)*?(?=<header class="h3-hero")', '', old, flags=re.S)
+            old, k_nav = re.subn(r'\n?\s*<nav class="h3-nav[ "].*?</nav>', '', old, flags=re.S)
+            new, k_new = re.subn(r'<a class="skip" href="#intro">[^<]*</a>\n<header class="topbar".*?</header>\n', '', new, flags=re.S)
+            self.assertEqual((k_old, k_nav, k_new), (1, 1, 1), rel)
             if rel == 'dist/index.html':
                 # 只接受带内容哈希的新入口和恰好一个 JSON 数据块。
                 new, scripts = re.subn(r'<script src="/pc-story\.js\?v=[0-9a-f]{10}" defer></script>\n', '', new)
@@ -230,7 +235,7 @@ class Case3DScope(unittest.TestCase):
 
     def test_case3d_css_selectors_stay_in_shell(self):
         sels = css_selectors((DIST / 'case3d.css').read_text(encoding='utf-8'))
-        self.assertGreater(len(sels), 40)
+        self.assertGreater(len(sels), 20)   # 2026-12-14 顶栏统一后，顶栏那一大段搬去 styles.css 第 5 节，这里少了二十多条
         self.check(sels)
 
     def test_styles_section21_case3d_selectors_stay_in_shell(self):
@@ -273,20 +278,15 @@ class Case3DScope(unittest.TestCase):
         self.assertNotIn(':is(.case-head,.case-tabs) .back', css)   # 旧结构的选择器选不中了，不该留着
 
     def test_mobile_menu_rows(self):
-        """口味卡第 6 件（2026-12-09，用户打回「手机端这里有点生硬」）：860 以下展开的菜单是圆角行、不描边、无分隔线；
-        这些规则只在 860 以下的媒体查询里，电脑宽度的顶栏一条都不动。"""
-        css = (DIST / 'case3d.css').read_text(encoding='utf-8')
-        i = css.find('手机菜单展开（860 以下')
-        self.assertGreater(i, 0)
-        block = css[i:]
-        for rule in ('.case3d .topbar .nav.is-open{gap:2px;padding-left:calc(var(--margin) - 14px);padding-right:calc(var(--margin) - 14px)}',
-                     '.case3d .topbar .nav.is-open a:not(.nav__lang){padding:12px 14px;border-radius:12px;border-bottom:0}',
-                     '.case3d .topbar .nav.is-open a[aria-current="page"]{background:rgba(215,226,234,.12);box-shadow:none}',
-                     '.case3d .topbar.is-pill .nav.is-open a[aria-current="page"]{background:rgba(14,42,39,.07);box-shadow:none}',
-                     ':active{background:rgba(215,226,234,.08)}', ':active{background:rgba(14,42,39,.05)}'):
-            self.assertIn(rule, block, rule)
-        self.assertIn('.case3d .topbar.is-pill .nav.is-open{pointer-events:auto;left:12px;right:12px;top:66px;padding:8px;', css)
-        # 每条带 .nav.is-open 的规则都在 860 以下的媒体查询里
+        """口味卡第 6 件（2026-12-09）的圆角行，2026-12-14 顶栏统一后写在 styles.css 第 5 节、三类页面共用：
+        860 以下展开成顶栏下面的深色卡片（左右 12、圆角 20、内边距 8），每行 48 高、12 圆角，当前项浅底；
+        带 .nav.is-open 的规则都只在 860 以下的媒体查询里，电脑宽度的顶栏一条都不动。"""
+        css = (DIST / 'styles.css').read_text(encoding='utf-8')
+        for rule in ('.topbar .nav.is-open{grid-column:auto;position:absolute;left:12px;right:12px;top:64px;display:grid;gap:2px;height:auto;padding:8px;border-radius:20px;',
+                     '.topbar .nav.is-open a{height:48px;padding:0 14px;border-radius:12px;font-size:1rem}',
+                     '.topbar .nav.is-open a[aria-current]{background:rgba(255,255,255,.12);color:#fff}'):
+            self.assertIn(rule, css, rule)
+        self.assertNotIn('.nav.is-open', (DIST / 'case3d.css').read_text(encoding='utf-8'))   # 案例页不再有自己的一套
         depth, media, bad = 0, [], []
         for m in re.finditer(r'@media([^{]*)\{|\{|\}|([^{}]+)', re.sub(r'/\*.*?\*/', '', css, flags=re.S)):
             if m.group(1) is not None:
@@ -301,7 +301,8 @@ class Case3DScope(unittest.TestCase):
                 if not any('max-width:860px' in q for q, _ in media):
                     bad.append(m.group(2).strip()[:80])
         self.assertEqual(bad, [])
-        self.assertNotIn('.nav.is-open a{border-bottom-color', css)   # 分隔线去掉了，换色的两条不该留着
+        self.assertNotIn('.nav.is-open a{border-bottom-color', css)
+
 
     def test_checker_catches_the_old_leak(self):
         with self.assertRaises(AssertionError):
@@ -315,6 +316,64 @@ class Case3DScope(unittest.TestCase):
                 self.assertNotIn('h3-giant', part, key)
                 self.assertNotIn('case-giant', part, key)
                 self.assertNotIn('contact__', part, key)
+
+
+class UnifiedTopbar(unittest.TestCase):
+    """2026-12-14 顶栏统一：首页、案例页、文章页都用 build.topbar() 出同一个顶栏；
+    首页不再有 .h3-nav，案例页不再有 .is-pill / case3d.js，滚动不换样子（没有 is-scrolled）。"""
+
+    @staticmethod
+    def shape(h):
+        """顶栏的结构：标签和 class 的序列（文字、链接地址、aria-current 不算，三类页面这几样本来就不同）。"""
+        m = re.search(r'<header class="topbar".*?</header>', h, re.S)
+        assert m, '没有顶栏'
+        return re.findall(r'<(\w+)[^>]*?(?:class="([^"]*)")?[^>]*>', re.sub(r'\saria-current="[^"]*"', '', m.group(0)))
+
+    def test_same_topbar_on_all_page_types(self):
+        home = (DIST / 'index.html').read_text(encoding='utf-8')
+        case = (DIST / 'work/playbook/index.html').read_text(encoding='utf-8')
+        want = self.shape(case)
+        self.assertEqual(self.shape(home), want)
+        self.assertEqual(self.shape((DIST / 'en/index.html').read_text(encoding='utf-8')), want)
+        for p in PAGES.values():
+            self.assertEqual(self.shape(p.read_text(encoding='utf-8')), want, p)
+        import build
+        art = build.topbar('zh', '/')
+        self.assertEqual(self.shape(art), want)   # 文章页（article_page 调的就是这一句）
+        self.assertIn("topbar('zh', '/')", Path(build.__file__).read_text(encoding='utf-8'))
+
+    def test_case_pages_light_work(self):
+        for p in PAGES.values():
+            nav = re.search(r'<nav class="nav".*?</nav>', p.read_text(encoding='utf-8'), re.S).group(0)
+            self.assertEqual(re.findall(r'aria-current="(\w+)"', nav), ['page'], p)
+            self.assertRegex(nav, r'<a href="/(?:en/)?#work" aria-current="page">')
+
+    def test_home_has_no_h3_nav_and_spies(self):
+        for rel in ('index.html', 'en/index.html'):
+            h = (DIST / rel).read_text(encoding='utf-8')
+            self.assertNotIn('h3-nav', h)
+            self.assertEqual(h.count('<header class="topbar"'), 1)
+            self.assertIn('data-spy', h)
+            self.assertNotIn('aria-current', re.search(r'<nav class="nav".*?</nav>', h, re.S).group(0))   # 首屏不亮，脚本按滚动点亮
+        for f in ('home3d.css', 'styles.css', 'site.js'):
+            self.assertNotIn('h3-nav', re.sub(r'/\*.*?\*/', '', (DIST / f).read_text(encoding='utf-8'), flags=re.S), f)   # 注释里提到旧名字不算
+
+    def test_no_pill_or_scrolled_state(self):
+        self.assertFalse((DIST / 'case3d.js').exists())
+        for f in ('styles.css', 'case3d.css', 'home3d.css', 'site.js'):
+            t = (DIST / f).read_text(encoding='utf-8')
+            for word in ('is-pill', 'is-scrolled', 'nav__lang'):
+                self.assertNotIn(word, re.sub(r'/\*.*?\*/', '', t, flags=re.S), (f, word))
+        for p in list(PAGES.values()) + [DIST / 'index.html', DIST / 'en/index.html']:
+            h = p.read_text(encoding='utf-8')
+            self.assertNotIn('is-pill', h, p)
+            self.assertNotIn('case3d.js', h, p)
+
+    def test_scroll_margin_fix_kept(self):
+        css = (DIST / 'styles.css').read_text(encoding='utf-8')
+        self.assertIn('.topbar a,.topbar button{scroll-margin:-96px 0 96px}', css)
+        self.assertIn('@media print{', css)
+        self.assertRegex(css, r'@media print\{[^}]*\.topbar')
 
 
 if __name__ == '__main__':

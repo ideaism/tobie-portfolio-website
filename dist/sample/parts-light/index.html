@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>部件一览 — Tobie</title>
+<link rel="stylesheet" href="/styles.css?v=20261211b">
+<script src="/site.js?v=20261211b" defer></script>
+<script src="/prototype.js?v=20261211b" defer></script>
+<link rel="stylesheet" href="/tpl.css?v=20261211b">
+<script src="/tpl.js?v=20261211b" defer></script>
+</head>
+<body class="tpl tpl--light case3d">
+<a class="skip" href="#main">跳到正文</a>
+<header class="topbar" data-component="Top bar"><div class="wrap topbar__inner">
+ <a class="brand" href="/" aria-label="Tobie — 首页"><span class="brand__dot" aria-hidden="true"></span>Tobie<span class="brand__sub">Yucheng Feng · 冯渝程</span></a>
+ <nav class="nav" id="nav" aria-label="主导航"><a href="/#work" aria-current="page">作品</a><a href="/#explorations">探索</a><a href="/#about">关于</a><a href="#contact">联系</a><a class="nav__lang" href="/en/" lang="en" hreflang="en">EN</a></nav>
+ <button class="menu-btn" type="button" aria-controls="nav" aria-expanded="false">菜单</button>
+</div></header>
+
+<main id="main" class="wrap zoom-below">
+<div class="case-top"><div class="wrap">
+<a class="back" href="/#work">← 全部作品</a>
+<p class="h3-giant case-giant" aria-hidden="true"><span lang="en">PLAYBOOK</span></p>
+<header class="case-head"><h1>部件一览</h1></header>
+</div></div>
+<div class="case-paper"><div class="wrap">
+<div class="tpl-parts case-body">
+<section class="tpl-glance" data-component="glance">
+<h2 class="tpl-label">一眼看完</h2>
+<p>不同创作者可以用同样的材料设计出两张配方，合成又无法撤销。评审后，我把合成改成先选配方、再确认消耗；转到 Studio，我把材料、条件和结果连在一张画布上，让创作者能检查自己设定的规则。<strong>客户方创始人用演示原型进行融资路演，项目获得投资。</strong></p>
+<dl><div><dt>2 端</dt><dd>粉丝 App 的交互，创作者后台 Studio 的交互和界面</dd></div><div><dt>5 → 1</dt><dd>需求文档里五个平行视图，按一次回访串成一条链路</dd></div><div><dt>路演</dt><dd>方案交付开发；演示原型用于融资路演，项目获得投资</dd></div></dl>
+</section>
+<p class="tpl-thesis" data-component="thesis">创作者配的规则，粉丝要看得懂。粉丝点之前要看得见代价，创作者改规则时要看得见结果。后面的决定都从这句来。</p>
+<ol class="tpl-decisions" data-component="decisions"><li><span class="tpl-number">01</span><strong>先选配方，再确认消耗。</strong><p>我最早画了一个“熔炉”：把材料拖进去，系统自动填好配方，点一下就能合成。客户方产品负责人觉得太复杂；而且只要有两条配方都能用，粉丝就得猜熔炉选了哪一条，选错了，消耗的物品拿不回来。我把熔炉换成配方列表，新手进详情，熟悉规则的粉丝长按卡片，两条路都在最后一步列出将消耗和将获得的物品。</p></li><li><span class="tpl-number">02</span><strong>高价值奖励才弹窗，小进展只留标记。</strong><p>我提议过每日任务在登录时自动判定、直接发奖。产品负责人希望保留亲手领取的动作；对花了很长时间完成的任务，我也想保留这一刻。日常进度更新频繁，每次都弹窗又会打断操作。所以每日任务可逐个领或全部领，高价值奖励单独弹窗，首页只留 3 到 5 个进行中或待领取的任务。</p></li></ol>
+<figure class="tpl-compare" data-component="compare">
+<div class="tpl-compare__stage">
+<img src="/assets/work/playbook/ui-craft-quick.webp?v=a489280d" width="780" height="1688" alt="会得到什么" loading="lazy" decoding="async">
+<img src="/assets/work/playbook/ui-craft-confirm.webp?v=37ee27ca" width="780" height="1688" alt="会消耗什么" loading="lazy" decoding="async">
+<input type="range" min="0" max="100" value="50" aria-label="改版前 / 改版后" aria-valuetext="改版前 50%，改版后 50%">
+<span class="tpl-compare__line" aria-hidden="true"><span class="compare__knob"></span></span>
+</div>
+<figcaption class="frame-caption">示例：两张 PlayBook 界面，只为演示拖动</figcaption>
+</figure>
+<div class="tpl-evidence" data-component="evidence">
+<p class="tpl-look"><span class="tpl-label">看什么</span>上面是需求文档里的五个视图，下面是串起来以后的一条链路。</p>
+<figure class="figure frame-block"><div class="frame-label" style="--project:var(--p-playbook)"><span class="frame-label__name"><span>用户动线 · 从五个平行视图到一条链路</span></span><span class="prov ">原稿对比</span></div><div class="frame"><button type="button" class="enlarge" data-enlarge aria-label="放大：用户动线 · 从五个平行视图到一条链路"><div><img src="/assets/work/playbook/flow-before-after-zh.webp?v=3c16c3be" width="1920" height="2043" alt="用户动线 · 从五个平行视图到一条链路" loading="lazy" decoding="async"></div></button></div><figcaption class="frame-caption">上：客户方需求文档里的 App 结构。下：我按粉丝一次回访整理的参与链路，每个节点对应 App 里的一组界面。</figcaption></figure>
+</div>
+</div>
+</div></div>
+<div class="case-next"><div class="wrap"><a class="next" href="/work/smt/"><span><span class="label">下一个项目</span><span class="next__name">Industrial Securities · 兴业 SMT</span></span><span class="next__arrow" aria-hidden="true">→</span></a></div></div>
+</main>
+<footer class="contact" id="contact" data-component="Contact">
+ <div class="wrap">
+  <div class="contact__grid">
+   <div>
+    <span class="label">一起聊聊</span>
+    <h2>写邮件，<br>或加微信。</h2>
+    <a class="contact__mail" href="mailto:beijixinfei@gmail.com">beijixinfei@gmail.com <span aria-hidden="true">↗</span></a>
+    <div class="contact__links">
+     <span class="contact__wechat">微信 beijixinfei</span>
+     <a href="https://www.linkedin.com/in/yucheng-feng-18a9b0375/" target="_blank" rel="noopener">LinkedIn ↗</a>
+     <a href="/assets/Yucheng-Feng-Portfolio.pdf" target="_blank" rel="noopener">PDF 作品集 ↗</a>
+     <a href="#main">回到顶部 ↑</a>
+    </div>
+   </div>
+   <div class="contact__penguins"><img src="/assets/work/fridge/penguin-duo.webp?v=156dc659" width="1200" height="675" alt="Commons Fridge 项目中我设计的两只企鹅角色" loading="lazy" decoding="async"></div>
+  </div>
+  <div class="footer-row">
+   <span>© 2026 Yucheng Feng (Tobie)</span>
+   <span>字体 Atkinson Hyperlegible——为易读性而设计</span>
+   <button type="button" class="structure-toggle" aria-pressed="false" style="color:#9FB7B1"><i aria-hidden="true"></i>显示页面结构</button>
+  </div>
+ </div>
+</footer>
+<dialog class="lightbox" aria-label="放大查看"><button type="button" class="lightbox__close">关闭 ×</button><div class="lightbox__inner"><img alt=""><p></p><a target="_blank" rel="noopener">打开原图 ↗</a></div></dialog>
+</body>
+</html>

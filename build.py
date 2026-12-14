@@ -1281,6 +1281,9 @@ if __name__ == '__main__':
         text = ARTICLE['text'].read_text(encoding='utf-8')
         check_article_ready(text)
         save(ARTICLE['route'], article_page(text))
+    import tpl
+    for route, html in tpl.routes():
+        save(route, html)
     (OUT / 'sitemap.xml').write_text(sitemap(), encoding='utf-8', newline='\n')
     (OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n', encoding='utf-8', newline='\n')
     print(f'Built {2 + 2 * len(PROJECTS)} pages, sitemap.xml and robots.txt.')

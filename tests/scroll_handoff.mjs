@@ -2,7 +2,7 @@
 // 用本机 Chrome 无头真滚轮、真手指拖（Input.dispatchTouchEvent），每一下都记滑前、滑后的整页 scrollY 和框里的 scrollTop。
 //   node tests/scroll_handoff.mjs                          （在 portfolio-web/ 下，先 python3 build.py）
 //   DIST=别的dist OUT=证据目录 node tests/scroll_handoff.mjs    （量改之前的版本；OUT 下存 JSON 和截图）
-//   ONLY=zh 只跑中文页；不设就中英都跑（英文页只跑一部分）
+//   只跑英文页。ONLY=zh 时说明原因并以 2 退出。
 // 要的结果（2026-12-10 试审报告第三节第 1 处：overscroll-behavior:contain 让整页卡住）：
 //   1440 滚轮：框里滑到头的那一串滚轮，整页不动（M-11，卡 20261126-005）；停一下再滚，整页动；框在顶上时往上滚，整页直接动。
 //   1440 手指：拖到头的那一下整页不动；下一下拖，整页动。
@@ -20,6 +20,10 @@ const DIST = process.env.DIST ? resolve(process.env.DIST) : join(ROOT, 'dist');
 const OUT = process.env.OUT ? resolve(process.env.OUT) : null;
 const DEBUG_PORT = Number(process.env.CHROME_DEBUG_PORT) || 9398;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+if (process.env.ONLY === 'zh') {
+  console.log('跳过：中文 PlayBook 已改用章节版式，没有滑动框。请用 tests/story_nav.mjs 验收。');
+  process.exit(2);
+}
 if (OUT) mkdirSync(OUT, { recursive: true });
 
 function findChrome() {
@@ -272,31 +276,29 @@ const prof = mkdtempSync(join(tmpdir(), 'scroll-handoff-'));
 const page = await launch(chrome, prof);
 const report = { dist: DIST, 时间: new Date().toISOString(), 测了: [] };
 try {
-  const langs = process.env.ONLY === 'zh' ? ['zh'] : ['zh', 'en'];
-  for (const lang of langs) {
-    const url = `${BASE}${lang === 'en' ? '/en' : ''}/work/playbook/`;
-    const keys = lang === 'zh' ? Object.keys(BOXES) : ['cp-items', 'remix-detail'];
-    for (const [w, h] of [[1440, 900], [390, 844]]) {
-      const phone = w < 768;
-      // 滚轮（不开触屏模拟）
-      await page.size(w, h, false); await page.go(url);
-      report.测了.push({ 页: lang, 宽: w, 输入: '看字', ...(await copyTest(page, `${lang} ${w}`, lang, phone)) });
-      await page.go(url);
-      for (const key of keys) {
-        const where = `${lang} ${w}`;
-        const r = await wheelTest(page, where, key, phone);
-        if (r) report.测了.push({ 页: lang, 宽: w, ...r });
-      }
-      // 手指（开触屏模拟）
-      await page.size(w, h, true); await page.go(url);
-      for (const key of keys) {
-        const where = `${lang} ${w}`;
-        const r = await touchTest(page, where, key, phone);
-        if (r) report.测了.push({ 页: lang, 宽: w, ...r });
-        if (phone && key.startsWith('remix')) { const t = await tapTest(page, where, key); if (t) report.测了.push({ 页: lang, 宽: w, ...t }); }
-      }
-      check(`${lang} ${w}`, '控制台 0 条报错', page.errors.length === 0, page.errors.slice(0, 3).join(' | '));
+  const lang = 'en';
+  const url = `${BASE}/en/work/playbook/`;
+  const keys = ['cp-items', 'remix-detail'];
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const phone = w < 768;
+    // 滚轮（不开触屏模拟）
+    await page.size(w, h, false); await page.go(url);
+    report.测了.push({ 页: lang, 宽: w, 输入: '看字', ...(await copyTest(page, `${lang} ${w}`, lang, phone)) });
+    await page.go(url);
+    for (const key of keys) {
+      const where = `${lang} ${w}`;
+      const r = await wheelTest(page, where, key, phone);
+      if (r) report.测了.push({ 页: lang, 宽: w, ...r });
     }
+    // 手指（开触屏模拟）
+    await page.size(w, h, true); await page.go(url);
+    for (const key of keys) {
+      const where = `${lang} ${w}`;
+      const r = await touchTest(page, where, key, phone);
+      if (r) report.测了.push({ 页: lang, 宽: w, ...r });
+      if (phone && key.startsWith('remix')) { const t = await tapTest(page, where, key); if (t) report.测了.push({ 页: lang, 宽: w, ...t }); }
+    }
+    check(`${lang} ${w}`, '控制台 0 条报错', page.errors.length === 0, page.errors.slice(0, 3).join(' | '));
   }
 } finally {
   await page.close(); srv.close();

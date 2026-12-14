@@ -15,6 +15,11 @@ def load(name):
 class Story(unittest.TestCase):
     def test_scope_and_hashes(self):
         for name in ['']+['work/'+s for s in pc_story.CASES]:
+            en=(DIST/'en'/name/'index.html').read_text(encoding='utf8')
+            self.assertNotIn('pc-story.js',en)
+            self.assertNotIn(HOOK,en)
+            if name == 'work/playbook':
+                continue
             raw, data = load(name)
             self.assertEqual(data['width'],1024)
             self.assertEqual(raw.count(HOOK),1)
@@ -23,9 +28,11 @@ class Story(unittest.TestCase):
                 fn=js+'.js'
                 sha=hashlib.sha256((DIST/fn).read_text(encoding='utf8').encode('utf8')).hexdigest()[:10]
                 self.assertIn('/'+fn+'?v='+sha,raw)
-            en=(DIST/'en'/name/'index.html').read_text(encoding='utf8')
-            self.assertNotIn('pc-story.js',en)
-            self.assertNotIn(HOOK,en)
+
+    def test_playbook_uses_one_copy(self):
+        html = (DIST/'work/playbook/index.html').read_text(encoding='utf8')
+        self.assertNotIn('pc-copy', html)
+        self.assertNotIn('pc-story.js', html)
 
     def test_script_version_for_windows_checkout(self):
         version = pc_story.script_version
@@ -35,6 +42,8 @@ class Story(unittest.TestCase):
     def test_first_and_sections(self):
         first={'agent-matrix':3, 'playbook':3,'smt':1,'commons-fridge':4,'qingju':2}
         for slug, module in pc_story.CASES.items():
+            if slug == 'playbook':
+                continue
             html, data = load('work/'+slug)
             self.assertEqual(data['order'][0],first[slug])
             self.assertEqual(data['order'],module.ORDER)
@@ -56,7 +65,7 @@ class Story(unittest.TestCase):
         self.assertIn('85 份',data['cards']['qingju'][1])
 
     def test_narrative_claims(self):
-        texts={s:' '.join(load('work/'+s)[1]['text'].values()) for s in pc_story.CASES}
+        texts={s:' '.join(load('work/'+s)[1]['text'].values()) for s in pc_story.CASES if s != 'playbook'}
         for claim in ['56 次初审','219 次结论中有 27 次打回','中位数是 2 次','15 次盲评']:
             self.assertIn(claim,texts['agent-matrix'])
         self.assertNotIn('56 张', texts['agent-matrix'])
@@ -69,5 +78,7 @@ class Story(unittest.TestCase):
                           ('ux',['playbook','commons-fridge','smt','agent-matrix','qingju']),
                           ('fin',['smt','playbook','commons-fridge','agent-matrix','qingju'])]:
             for slug,dest in zip(seq,seq[1:]+seq[:1]):
+                if slug == 'playbook':
+                    continue
                 r=load('work/'+slug)[1]['routes']
                 self.assertEqual(r.get(track,r['www'])[0],'/work/'+dest+'/')

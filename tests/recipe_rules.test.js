@@ -10,7 +10,8 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 const { recipeRules: R } = require(process.env.PROTOTYPE_JS || path.join(ROOT, 'dist', 'prototype.js'));   // the variable lets a deliberately broken copy be tried
 
-const page = fs.readFileSync(path.join(ROOT, 'dist', 'work', 'playbook', 'index.html'), 'utf8');
+// 2026-12：中文 PlayBook 页换成章节骨架，不再带配方演示；英文页还带，规则和上限两边一样（limits / items / start 逐项比过），所以读英文页。
+const page = fs.readFileSync(path.join(ROOT, 'dist', 'en', 'work', 'playbook', 'index.html'), 'utf8');
 const raw = /data-studio="recipe" data-config="([^"]+)"/.exec(page);
 assert.ok(raw, 'the built PlayBook page has no recipe demo; run python3 build.py first');
 const unescape = s => s.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');

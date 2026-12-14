@@ -15,6 +15,9 @@ from figures import FIGURES, PROV
 from prototypes import section_demo
 import writing
 import pc_story
+import story, story_pb
+
+STORY = {('playbook', 'zh'): story_pb}
 
 ROOT = Path(__file__).parent
 OUT = ROOT / 'dist'
@@ -1120,7 +1123,27 @@ def case_layout(c, key, lang, anchor='section'):
 ZOOM_BELOW = ('commons-fridge', 'qingju', 'smt', 'playbook', 'agent-matrix')
 
 
+def story_page(slug, lang):
+    module = STORY[slug, lang]
+    path = url(slug, lang)
+    def version(name):
+        return hashlib.sha1((OUT / name).read_bytes()).hexdigest()[:8]
+
+    extra = (f'<link rel="stylesheet" href="/story.css?v={version("story.css")}">\n'
+             f'<script src="/story.js?v={version("story.js")}" defer></script>\n'
+             f'<style id="st-theme">{story.theme_css(module.THEME)}</style>\n')
+    h = head(T(module.META['title'], lang), T(module.META['desc'], lang), lang, path,
+             theme=module.THEME['bg'], extra=extra, body_cls='story')
+    h = h.replace('initial-scale=1"', 'initial-scale=1,viewport-fit=cover"', 1)
+    h += topbar(lang, path, 'work')
+    h += story.render(module, lang, size=lambda n: MANIFEST[n], back_href=url('', lang) + '#work')
+    # 保留完整页脚，去掉页脚之后旧看图框的空图片。章节有自己的看图框。
+    return h + re.sub(r'<dialog class="lightbox".*?</dialog>\n', '', footer(lang))
+
+
 def case_page(slug, lang):
+    if (slug, lang) in STORY:
+        return story_page(slug, lang)
     c = CASES[slug]; i = 0 if lang == 'zh' else 1
     path = url(slug, lang)
     p = next(x for x in PROJECTS if x['slug'] == slug)
@@ -1253,7 +1276,9 @@ def stamp_images(html):
     return IMG_URL.sub(img_version, html)
 
 def save(route, html):
-    html = pc_story.attach(route, stamp_images(html), PROJECTS, PROJECT_ORDER, TRACK_ORDER)
+    html = stamp_images(html)
+    if route not in {url(slug, lang).strip('/') for slug, lang in STORY}:
+        html = pc_story.attach(route, html, PROJECTS, PROJECT_ORDER, TRACK_ORDER)
     p = OUT / route / 'index.html'
     p.parent.mkdir(parents=True, exist_ok=True)
     # 明确写 UTF-8 和 \n：Windows 上不指定的话会按系统编码写、并把换行改成 \r\n

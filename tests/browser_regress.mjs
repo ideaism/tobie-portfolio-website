@@ -4,9 +4,9 @@
 //   1. 每一页 0 条控制台报错（脚本异常、console.error、浏览器 Log 里的 error；warn 只列出来不算失败）；
 //   2. 首页往下滚以后：作品叠卡、图带、关于、课程与实验的巨字都出来了（1440×900 上还要真的叠起来：.can-stack + sticky）；
 //      口味第 3、4、6、8 件（2026-12-09）的样子：卡片淡边、巨字上亮下暗（白底 HOW I WORK 不变）、EXPLORATIONS 在栏里、图带两头渐隐；
-//   3. 案例页的壳：顶栏吸顶、浅色纸有圆角（1440 是 60px，390 是 28px）、巨字不出栏、整页没有横向滚动条；
+//   3. 中文 PlayBook 查章节导航和宽度（storyChecks），其余案例页查壳：顶栏吸顶、浅色纸有圆角（1440 是 60px，390 是 28px）、巨字不出栏、整页没有横向滚动条；
 //      顶栏（2026-12-14 顶栏统一，取代原来的胶囊 .is-pill）：首页和案例页同一个顶栏，页面顶部、中间、底部三块深色玻璃的位置、大小、颜色一样，
-//      导航胶囊在视口正中；案例页「作品」亮，首页按滚到的区亮；手机菜单四种关法；案例页滚到中间按 Tab 进顶栏 scrollY 不变；
+//      导航胶囊在视口正中；案例页「作品」亮，首页按滚到的区亮；手机菜单四种关法；案例页滚到中间按 Tab 进顶栏 scrollY 不变（中文 PlayBook 也查顶栏和菜单）；
 //   4. 开「减少动态效果」：首页和案例页不滚也全部看得见（没有停在透明的东西），也不叠卡、字全亮。
 //   5. 首屏 2.5D 形象（卡 20261210-003）：能开 WebGL2 就画出来、图片藏起来、画布和图片框对齐，滚走就停、滚回来接着画；
 //      鼠标靠近时只平移不再平面倾斜；手机上画布接手指（竖滑照常滚）；减少动态效果只画一帧；把 WebGL 关掉再开一遍首页，退回静态图、0 条报错。
@@ -30,7 +30,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function skip(why) { console.log(`跳过：${why}。这不算通过。`); process.exit(2); }
 
-function findChrome() {
+export function findChrome() {
   if (process.env.CHROME) return existsSync(process.env.CHROME) ? process.env.CHROME : null;
   const home = process.env.HOME || process.env.USERPROFILE || '';
   const local = process.env.LOCALAPPDATA || '';
@@ -47,7 +47,7 @@ function findChrome() {
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json',
   '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
   '.mp4': 'video/mp4', '.webm': 'video/webm', '.xml': 'application/xml', '.txt': 'text/plain', '.ico': 'image/x-icon', '.pdf': 'application/pdf', '.gif': 'image/gif' };
-function serve() {
+export function serve() {
   const srv = createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     let f = resolve(join(DIST, p));
@@ -57,19 +57,25 @@ function serve() {
     res.writeHead(200, { 'Content-Type': TYPES[extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(readFileSync(f));
   });
-  return new Promise(r => srv.listen(0, '127.0.0.1', () => r(srv)));
+  return new Promise((resolve, reject) => {
+    srv.once('error', reject);
+    srv.listen(0, '127.0.0.1', () => resolve(srv));
+  });
 }
 
 // ---------- Chrome（CDP） ----------
-async function launch(chrome, prof) {
-  const proc = spawn(chrome, ['--headless=new', '--disable-gpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', `--remote-debugging-port=${DEBUG_PORT}`, `--user-data-dir=${prof}`,
+export async function launch(chrome, prof, port = DEBUG_PORT) {
+  const proc = spawn(chrome, ['--headless=new', '--disable-gpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`,
     '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
-  let target;
+  let target, launchError;
+  proc.once('error', e => { launchError = e; });
   for (let i = 0; i < 80 && !target; i++) {
-    try { target = (await (await fetch(`http://127.0.0.1:${DEBUG_PORT}/json/list`)).json()).find(t => t.type === 'page'); } catch (_) {}
+    if (launchError) throw launchError;
+    if (proc.exitCode !== null || proc.signalCode) break;
+    try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === 'page'); } catch (_) {}
     if (!target) await sleep(250);
   }
-  if (!target) { proc.kill(); throw new Error(`Chrome 没起来（调试端口 ${DEBUG_PORT} 连不上，可能被占用）`); }
+  if (!target) { proc.kill(); throw new Error(`Chrome 没起来（调试端口 ${port} 连不上，可能被占用）`); }
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r, j) => { ws.addEventListener('open', r); ws.addEventListener('error', j); });
   let id = 0; const pend = new Map(); const logs = [];
@@ -252,6 +258,38 @@ async function homeChecks(p, label, s) {
 // 深色底巨字的渐变（口味第 4 件：上亮下暗；首页和案例页页头共用 styles.css 第 21 节同一条）
 const GIANT_BG = 'linear-gradient(rgb(232, 239, 245) 0%, rgb(152, 166, 179) 65%, rgb(92, 100, 110) 100%)';
 
+async function storyChecks(p, label, s, reduced = false) {
+  check(label, '没有横向滚动条', await p.ev(NO_HSCROLL));
+  const nav = await p.ev(`(()=>{${VISIBLE_FN}
+    const n=document.querySelector('.st-side'), r=n.getBoundingClientRect();
+    const buttons=[...n.querySelectorAll('a')].filter(vis);
+    return {visible:vis(n),fixed:getComputedStyle(n).position==='fixed',left:r.left,width:r.width,bottom:innerHeight-r.bottom,
+      buttons:buttons.map(a=>[a.offsetWidth,a.offsetHeight]),top:vis(n.querySelector('[data-top]'))};
+  })()`);
+  if (s.w > 1080) {
+    check(label, '章节侧栏固定在左侧 24px，宽 232px', nav.visible && nav.fixed && nav.left === 24 && nav.width === 232 && nav.buttons.length === 8, JSON.stringify(nav));
+  } else {
+    check(label, '章节底部条有 7 个按钮，每个至少 44×44', nav.visible && nav.fixed && nav.bottom >= 14 && nav.bottom < 80 &&
+      !nav.top && nav.buttons.length === 7 && nav.buttons.every(([w,h]) => w >= 44 && h >= 44), JSON.stringify(nav));
+  }
+  if (reduced) {
+    for (const y of [0, 1e7]) {
+      if (y) await p.wheelTo(y);
+      const content = await p.ev(`(()=>{${VISIBLE_FN}
+        const sections=document.querySelectorAll('.st-sec');
+        const els=[...document.querySelectorAll('.st-sec, .st-sec>*, .st-zoom, .st-zoom img, .st-end, .contact')];
+        return {count:sections.length,hidden:els.filter(e=>!vis(e)).map(e=>e.className)};
+      })()`);
+      check(label, y ? '滚到底后各章内容可见' : '不滚动各章内容也可见', content.count === 6 && !content.hidden.length, JSON.stringify(content));
+    }
+  } else {
+    // 顶栏（2026-12-14 顶栏统一）：骨架页用的也是全站同一个 topbar()，照案例页那几条查：三处一样、「作品」亮、手机菜单四种关法、Tab 进顶栏不滚
+    await topbarChecks(p, label, s, false);
+    await menuChecks(p, label, s);
+    await tabChecks(p, label, s);
+  }
+}
+
 async function caseChecks(p, label, s) {
   const r = await p.ev(`(()=>{const g=document.querySelector('.case-giant');const gb=g.getBoundingClientRect();const w=g.parentElement.getBoundingClientRect();
     return {giantRight:gb.right,giantLeft:gb.left,giantSW:g.scrollWidth,giantCW:g.clientWidth,colRight:w.right,vw:innerWidth,
@@ -421,72 +459,78 @@ async function reducedChecks(p, label, isHome) {
 }
 
 // ---------- 主流程 ----------
-const [major] = process.versions.node.split('.').map(Number);
-if (major < 22 || typeof WebSocket === 'undefined') skip(`Node ${process.versions.node} 没有自带 WebSocket（要 22 以上）`);
-const chrome = findChrome();
-if (!chrome) skip('找不到 Chrome（可用环境变量 CHROME 指定位置）');
-if (!existsSync(join(DIST, 'index.html'))) { console.log('dist/ 里没有 index.html，先跑 python3 build.py'); process.exit(1); }
+// 章节导航验收复用上面的静态服务器和 Chrome 会话，导入时不启动全站回归。
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [major] = process.versions.node.split('.').map(Number);
+  if (major < 22 || typeof WebSocket === 'undefined') skip(`Node ${process.versions.node} 没有自带 WebSocket（要 22 以上）`);
+  const chrome = findChrome();
+  if (!chrome) skip('找不到 Chrome（可用环境变量 CHROME 指定位置）');
+  if (!existsSync(join(DIST, 'index.html'))) { console.log('dist/ 里没有 index.html，先跑 python3 build.py'); process.exit(1); }
 
-const srv = await serve();
-const base = `http://127.0.0.1:${srv.address().port}`;
-const prof = mkdtempSync(join(tmpdir(), 'portfolio-browser-regress-'));
-console.log(`Chrome：${chrome}\n站点：${base}（dist/）\n`);
-let p;
-try {
-  p = await launch(chrome, prof);
-  const pages = [];
-  for (const lang of ['zh', 'en']) {
-    const pre = lang === 'en' ? '/en' : '';
-    pages.push({ url: `${pre}/`, home: true });
-    for (const s of SLUGS) pages.push({ url: `${pre}/work/${s}/`, home: false });
+  const srv = await serve();
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const prof = mkdtempSync(join(tmpdir(), 'portfolio-browser-regress-'));
+  console.log(`Chrome：${chrome}\n站点：${base}（dist/）\n`);
+  let p;
+  try {
+    p = await launch(chrome, prof);
+    const pages = [];
+    for (const lang of ['zh', 'en']) {
+      const pre = lang === 'en' ? '/en' : '';
+      pages.push({ url: `${pre}/`, home: true });
+      for (const s of SLUGS) pages.push({ url: `${pre}/work/${s}/`, home: false, story: lang === 'zh' && s === 'playbook' });
+    }
+    for (const s of SIZES) {
+      await p.size(s);
+      await p.reduce(false);
+      for (const pg of pages) {
+        const label = `${pg.url} @${s.name}`;
+        await p.go(base + pg.url);
+        if (pg.home) await homeChecks(p, label, s);
+        else if (pg.story) await storyChecks(p, label, s);
+        else await caseChecks(p, label, s);
+        const errs = p.logs.filter(l => l.err), warns = p.logs.filter(l => !l.err);
+        check(label, '控制台 0 条报错', errs.length === 0, errs.map(l => l.t).join(' | ').slice(0, 600));
+        if (warns.length) console.log(`  提示（不算失败）${label}：` + warns.map(l => l.t).join(' | ').slice(0, 300));
+      }
+      // 减少动态效果：首页和第一个案例页，中英各一，另查中文章节页
+      await p.reduce(true);
+      for (const pg of pages.filter(x => x.home || x.story || x.url.endsWith('/agent-matrix/'))) {
+        const label = `${pg.url} @${s.name} 减少动态效果`;
+        await p.go(base + pg.url);
+        if (pg.story) await storyChecks(p, label, s, true);
+        else await reducedChecks(p, label, pg.home);
+        const errs = p.logs.filter(l => l.err);
+        check(label, '控制台 0 条报错', errs.length === 0, errs.map(l => l.t).join(' | ').slice(0, 600));
+      }
+      await p.reduce(false);
+      // 开不了 WebGL（老浏览器、关了显卡加速）：首页退回静态图，0 条报错（卡 20261210-003）
+      const noGl = await p.cmd('Page.addScriptToEvaluateOnNewDocument', { source:
+        `HTMLCanvasElement.prototype.getContext=new Proxy(HTMLCanvasElement.prototype.getContext,{apply(f,t,a){return /webgl/i.test(a[0])?null:Reflect.apply(f,t,a)}})` });
+      for (const pg of pages.filter(x => x.home)) {
+        const label = `${pg.url} @${s.name} 没有 WebGL`;
+        await p.go(base + pg.url);
+        const av = await p.ev(AVATAR);
+        check(label, '首屏形象：退回静态图、看得见，不留空画布', !av.gl2 && !av.isGl && !av.canvas && av.img === 'visible', JSON.stringify(av));
+        const errs = p.logs.filter(l => l.err);
+        check(label, '控制台 0 条报错', errs.length === 0, errs.map(l => l.t).join(' | ').slice(0, 600));
+      }
+      await p.cmd('Page.removeScriptToEvaluateOnNewDocument', { identifier: noGl.result.identifier });
+    }
+  } catch (e) {
+    results.push({ page: '（运行）', name: '脚本跑完', ok: false, detail: e.stack || String(e) });
+  } finally {
+    if (p) await p.close();
+    srv.close();
+    try { rmSync(prof, { recursive: true, force: true }); } catch (_) {}
   }
-  for (const s of SIZES) {
-    await p.size(s);
-    await p.reduce(false);
-    for (const pg of pages) {
-      const label = `${pg.url} @${s.name}`;
-      await p.go(base + pg.url);
-      if (pg.home) await homeChecks(p, label, s); else await caseChecks(p, label, s);
-      const errs = p.logs.filter(l => l.err), warns = p.logs.filter(l => !l.err);
-      check(label, '控制台 0 条报错', errs.length === 0, errs.map(l => l.t).join(' | ').slice(0, 600));
-      if (warns.length) console.log(`  提示（不算失败）${label}：` + warns.map(l => l.t).join(' | ').slice(0, 300));
-    }
-    // 减少动态效果：首页和第一个案例页，中英各一
-    await p.reduce(true);
-    for (const pg of pages.filter(x => x.home || x.url.endsWith('/agent-matrix/'))) {
-      const label = `${pg.url} @${s.name} 减少动态效果`;
-      await p.go(base + pg.url);
-      await reducedChecks(p, label, pg.home);
-      const errs = p.logs.filter(l => l.err);
-      check(label, '控制台 0 条报错', errs.length === 0, errs.map(l => l.t).join(' | ').slice(0, 600));
-    }
-    await p.reduce(false);
-    // 开不了 WebGL（老浏览器、关了显卡加速）：首页退回静态图，0 条报错（卡 20261210-003）
-    const noGl = await p.cmd('Page.addScriptToEvaluateOnNewDocument', { source:
-      `HTMLCanvasElement.prototype.getContext=new Proxy(HTMLCanvasElement.prototype.getContext,{apply(f,t,a){return /webgl/i.test(a[0])?null:Reflect.apply(f,t,a)}})` });
-    for (const pg of pages.filter(x => x.home)) {
-      const label = `${pg.url} @${s.name} 没有 WebGL`;
-      await p.go(base + pg.url);
-      const av = await p.ev(AVATAR);
-      check(label, '首屏形象：退回静态图、看得见，不留空画布', !av.gl2 && !av.isGl && !av.canvas && av.img === 'visible', JSON.stringify(av));
-      const errs = p.logs.filter(l => l.err);
-      check(label, '控制台 0 条报错', errs.length === 0, errs.map(l => l.t).join(' | ').slice(0, 600));
-    }
-    await p.cmd('Page.removeScriptToEvaluateOnNewDocument', { identifier: noGl.result.identifier });
-  }
-} catch (e) {
-  results.push({ page: '（运行）', name: '脚本跑完', ok: false, detail: e.stack || String(e) });
-} finally {
-  if (p) await p.close();
-  srv.close();
-  try { rmSync(prof, { recursive: true, force: true }); } catch (_) {}
-}
 
-const bad = results.filter(r => !r.ok);
-let lastPage = '';
-for (const r of results) {
-  if (r.page !== lastPage) { console.log(r.page); lastPage = r.page; }
-  console.log(`  ${r.ok ? '过' : '没过'}  ${r.name}${!r.ok && r.detail ? '  ' + r.detail : ''}`);
+  const bad = results.filter(r => !r.ok);
+  let lastPage = '';
+  for (const r of results) {
+    if (r.page !== lastPage) { console.log(r.page); lastPage = r.page; }
+    console.log(`  ${r.ok ? '过' : '没过'}  ${r.name}${!r.ok && r.detail ? '  ' + r.detail : ''}`);
+  }
+  console.log(`\n共 ${results.length} 项：过 ${results.length - bad.length}，没过 ${bad.length}，跳过 0。`);
+  process.exit(bad.length ? 1 : 0);
 }
-console.log(`\n共 ${results.length} 项：过 ${results.length - bad.length}，没过 ${bad.length}，跳过 0。`);
-process.exit(bad.length ? 1 : 0);

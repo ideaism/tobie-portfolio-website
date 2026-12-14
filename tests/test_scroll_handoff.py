@@ -1,7 +1,7 @@
 """滚动窗和活动页三栏滑到头以后，下一下滚轮或手指要能滚整页（2026-12-10，设计审查库试审「滚动卡住」）。
 原来 overscroll-behavior:contain 一直开着，滑到头以后整页再也滚不动；现在只在框正被滚的时候开（site.js 加 / 去 data-held）。
 手机（≤640）框里不滑：活动页三栏照常显示，滑动窗点开看整张。
-真滚的验收（无头 Chrome，滚轮 + 手指拖，1440 / 390，中英）：tests/scroll_handoff.mjs。
+真滚的验收（无头 Chrome，滚轮 + 手指拖，1440 / 390，英文）：tests/scroll_handoff.mjs。
 
 Run: python3 -m unittest discover tests
 """
@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CSS = (ROOT / 'dist' / 'styles.css').read_text(encoding='utf-8')
 SITE = (ROOT / 'dist' / 'site.js').read_text(encoding='utf-8')
+EN = (ROOT / 'dist/en/work/playbook/index.html').read_text(encoding='utf-8')
 
 
 class ScrollHandoff(unittest.TestCase):
@@ -45,19 +46,19 @@ class ScrollHandoff(unittest.TestCase):
         self.assertIn('.shot-scroll__view,.shot-scroll__view img{height:auto!important}', CSS, 'print still shows the whole picture')
 
     def test_built_page_carries_both_hints(self):
-        for lang, tap in (('', '点开看整张'), ('en/', 'Tap to see it all')):
-            html = (ROOT / 'dist' / lang / 'work' / 'playbook' / 'index.html').read_text(encoding='utf-8')
-            n = html.count('data-scroll-shot')
-            self.assertGreaterEqual(n, 3)
-            self.assertEqual(html.count(f'<span class="shot-scroll__tap">{tap}</span>'), n)
+        n = EN.count('data-scroll-shot')
+        self.assertGreaterEqual(n, 3)
+        self.assertEqual(EN.count('<span class="shot-scroll__tap">Tap to see it all</span>'), n)
+
+    def test_chinese_page_has_no_scroll_shots(self):
+        html = (ROOT / 'dist/work/playbook/index.html').read_text(encoding='utf-8')
+        self.assertNotIn('data-scroll-shot', html)
 
     def test_campaign_tip_only_on_wide_screens(self):
         # 2026-12-10, card 20261210-012 (Gemini's first review): phones do not scroll the columns, so the tip that says they do is wide-only
         self.assertIn('@media (max-width:640px){ol.studio__how li.studio__how-wide{display:none}}', CSS)
-        for lang, tip in (('', '任务、物品、配方三栏各自滑'), ('en/', 'Missions, items and recipes scroll on their own')):
-            html = (ROOT / 'dist' / lang / 'work' / 'playbook' / 'index.html').read_text(encoding='utf-8')
-            self.assertEqual(html.count(f'<li class="studio__how-wide">{tip}</li>'), 1)
-            self.assertEqual(html.count('studio__how-wide'), 1, 'only that tip is wide-only')
+        self.assertEqual(EN.count('<li class="studio__how-wide">Missions, items and recipes scroll on their own</li>'), 1)
+        self.assertEqual(EN.count('studio__how-wide'), 1, '只有这一条提示限宽屏显示')
 
 
 if __name__ == '__main__':

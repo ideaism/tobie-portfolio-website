@@ -20,6 +20,7 @@ WORDS = {'agent-matrix': 'AGENT MATRIX', 'playbook': 'PLAYBOOK', 'smt': 'SMT',
          'commons-fridge': 'COMMONS FRIDGE', 'qingju': 'QINGJU'}
 PAGES = {(lang, s): DIST / (('en/' if lang == 'en' else '') + f'work/{s}/index.html')
          for lang in ('zh', 'en') for s in SLUGS}
+SHELL_PAGES = {k: p for k, p in PAGES.items() if k != ('zh', 'playbook')}
 BASE = '527b18b'   # 首页试做稿：这个分支开出来的地方
 
 
@@ -103,15 +104,22 @@ class Case3D(unittest.TestCase):
     def test_words_match_brief(self):
         self.assertEqual(CASE_GIANT, WORDS)
 
-    def test_class_and_stylesheet_on_all_ten(self):
-        for k, p in PAGES.items():
+    def test_playbook_chinese_story(self):
+        h = PAGES['zh', 'playbook'].read_text(encoding='utf-8')
+        self.assertIn('<body class="story">', h)
+        self.assertNotIn('case3d.css', h)
+        self.assertNotIn('case3d.js', h)
+        self.assertNotIn('home3d', h)
+
+    def test_class_and_stylesheet_on_shell_pages(self):
+        for k, p in SHELL_PAGES.items():
             h = p.read_text(encoding='utf-8')
             self.assertRegex(h, r'<body class="[^"]*\bcase3d\b', k)
             self.assertIn(f'<link rel="stylesheet" href="/case3d.css?v={VERSION}">', h, k)
             self.assertNotIn('home3d', h, k)   # 案例页不引首页的样式和脚本
 
     def test_giant_word_is_decorative(self):
-        for (lang, s), p in PAGES.items():
+        for (lang, s), p in SHELL_PAGES.items():
             h = p.read_text(encoding='utf-8')
             g = re.findall(r'<p class="h3-giant case-giant"([^>]*)><span lang="en">([^<]*)</span></p>', h)
             self.assertEqual(len(g), 1, (lang, s))   # 兴业 SMT 的大通 tab 不另加
@@ -123,13 +131,13 @@ class Case3D(unittest.TestCase):
             self.assertEqual(len(re.findall(r'<h1\b', p.read_text(encoding='utf-8'))), 1, k)
 
     def test_theme_color(self):
-        for k, p in PAGES.items():
+        for k, p in SHELL_PAGES.items():
             self.assertIn('<meta name="theme-color" content="#0C0C0C">', p.read_text(encoding='utf-8'), k)
 
     def test_back_link_above_giant(self):
         """口味卡第 2 件（2026-12-09）：「← 全部作品」在源码里排在巨字前面、直接挂在页头的 .wrap 下（不在 header、tab 条里）；
         SMT 的 tab 条仍在巨字后面。"""
-        for (lang, s), p in PAGES.items():
+        for (lang, s), p in SHELL_PAGES.items():
             h = p.read_text(encoding='utf-8')
             m = re.search(r'<div class="case-top( case-top--tabs)?"><div class="wrap">\n<a class="back" href="[^"]+">[^<]+</a>\n<p class="h3-giant case-giant"', h)
             self.assertIsNotNone(m, (lang, s))
@@ -138,7 +146,7 @@ class Case3D(unittest.TestCase):
                 self.assertLess(h.index('case-giant'), h.index('case-tabs__list'), (lang, s))
 
     def test_paper_and_next_wrappers(self):
-        for (lang, s), p in PAGES.items():
+        for (lang, s), p in SHELL_PAGES.items():
             h = p.read_text(encoding='utf-8')
             self.assertIn('<main id="main" class="wrap zoom-below">', h, (lang, s))
             self.assertEqual(h.count('<div class="case-paper">'), 2 if s == 'smt' else 1, (lang, s))

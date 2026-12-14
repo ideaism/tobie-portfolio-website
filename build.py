@@ -123,8 +123,9 @@ def topbar(lang, path, current='', home_page=False):
     other = ('/en' + path) if lang == 'zh' else (path[3:] or '/')
     home = url('', lang)
     base = '' if home_page else home
-    links = [('work', t('作品', 'Work', lang), f'{base}#work'), ('explore', t('探索', 'Explorations', lang), f'{base}#explorations'),
-             ('about', t('关于', 'About', lang), f'{base}#about'), ('contact', t('联系', 'Contact', lang), '#contact')]
+    # 顺序跟首页上几个区块的先后一致（作品、关于、探索、联系），这样往下滚时亮的那一项是从左到右走的。
+    links = [('work', t('作品', 'Work', lang), f'{base}#work'), ('about', t('关于', 'About', lang), f'{base}#about'),
+             ('explore', t('探索', 'Explorations', lang), f'{base}#explorations'), ('contact', t('联系', 'Contact', lang), '#contact')]
     nav = ''.join(f'<a href="{href}"{" aria-current=\"page\"" if key == current else ""}>{label}</a>' for key, label, href in links)
     return f'''<a class="skip" href="{'#intro' if home_page else '#main'}">{t('跳到正文', 'Skip to content', lang)}</a>
 <header class="topbar" data-component="Top bar"><div class="topbar__inner">

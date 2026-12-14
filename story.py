@@ -48,10 +48,12 @@ def _rgba(color, alpha):
 
 def theme_vars(theme):
     bg, surface, text, accent = (theme[k] for k in ('bg', 'surface', 'text', 'accent'))
+    panel = _mix(text, bg, 4)
     # 按实际写入页面的整数色值验算，浅色底可能需要再加深两三步。
+    # 图注既落在页面底色上，也落在图的浅灰底板（.st-panel）上，两种底都要过 4.5。
     for weight in range(60, 101, 2):
         muted = _mix(text, bg, weight)
-        if contrast(muted, bg) >= 4.5:
+        if min(contrast(muted, bg), contrast(muted, panel)) >= 4.5:
             break
     else:
         raise ValueError('正文色与背景色对比度不足 4.5，无法生成可读的图注色')
@@ -60,7 +62,7 @@ def theme_vars(theme):
         'bg': bg, 'surface': surface, 'text': text, 'accent': accent, 'accent-2': theme['accent-2'],
         'on-accent': theme.get('on-accent', '#FFFFFF'), 'frame': theme.get('frame', '#141417'),
         'cover': theme.get('cover', f'linear-gradient(121deg,{theme["accent-2"]},{accent})'),
-        'copy': _mix(text, bg, 80), 'muted': muted, 'panel': _mix(text, bg, 4),
+        'copy': _mix(text, bg, 80), 'muted': muted, 'panel': panel,
         'line': _rgba(text, 0.11), 'callout': _mix(accent, bg, 6),
         'tint': _rgba(accent, 0.09), 'tint-2': _rgba(accent, 0.14),
         'glass': _rgba(surface, 0.72), 'glass-2': _rgba(surface, 0.86),
@@ -99,10 +101,13 @@ def _picture(pic, text, size, *, phone=False, hero=False):
     name, alt = pic['name'], text(pic['alt'])
     w, h = size(name)
     attrs = '' if hero else ' loading="lazy" decoding="async"'
+    pos = pic.get('pos', 'top')
     if phone:
-        attrs += f' style="object-position:center {escape(pic.get("pos", "top"))}"'
+        attrs += f' style="object-position:center {escape(pos)}"'
     image = f'<img src="/assets/work/{escape(name)}.webp" width="{w}" height="{h}" alt="{alt}"{attrs}>'
     cls = 'st-phone' if phone else 'st-dash' if hero else 'st-shot'
+    if phone and pos != 'top':
+        cls += ' st-mid'  # 从屏幕中段开始显示，上沿渐隐，免得一行字被拦腰切断
     style = ''
     if crop := pic.get('crop'):
         cls += ' st-cut'

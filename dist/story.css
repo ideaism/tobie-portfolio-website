@@ -8,7 +8,7 @@ body.story{background:var(--st-bg)}
 }
 .st-main p{margin:0;text-wrap:wrap}
 .st-main figure{margin:30px 0 0}
-.st-main figcaption{margin-top:12px;text-align:center;font:13.5px/1.6 var(--sans);color:var(--st-muted)}
+.st-main figcaption{margin-top:12px;text-align:center;font:13.5px/1.6 var(--sans);color:var(--st-muted);text-wrap:balance}
 .st-sec{padding-bottom:40px}
 .st-sec+.st-sec{border-top:1px solid var(--st-line);margin-top:56px;padding-top:72px}
 .st-kicker{
@@ -98,6 +98,8 @@ body.story{background:var(--st-bg)}
 .st-phone .st-zoom{border-radius:26px;padding:6px;background:var(--st-frame);box-shadow:0 18px 36px -24px var(--st-shadow)}
 .st-phone span{border-radius:20px;overflow:hidden;aspect-ratio:390/844;background:var(--st-white)}
 .st-phone img{height:100%;object-fit:cover;object-position:top}
+/* 手机图从屏幕中段开始显示时，上沿渐隐，免得一行字被拦腰切断（Gemini 第二意见第 6 条）。 */
+.st-mid img{-webkit-mask-image:linear-gradient(transparent,#000 9%);mask-image:linear-gradient(transparent,#000 9%)}
 .st-shot .st-zoom{border-radius:12px;border:1px solid var(--st-line);background:var(--st-white);overflow:hidden}
 .st-pair{display:flex;align-items:center;justify-content:space-between;gap:3.5%}
 .st-pair .st-shot{width:74%}
@@ -119,7 +121,9 @@ body.story.st-locked{overflow:hidden}
 }
 .st-box::backdrop{background:none}
 .st-box[open]{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}
-.st-box__view{min-height:0;max-height:84vh;max-width:94vw;overflow:auto;overscroll-behavior:contain}
+.st-box__view{min-height:0;max-height:84vh;max-width:94vw;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.5) transparent}
+/* 长图下面还有内容时，底边渐隐，提示可以往下滚（Gemini 第二意见第 1 条）。 */
+.st-box__view.is-more{-webkit-mask-image:linear-gradient(#000 calc(100% - 64px),transparent);mask-image:linear-gradient(#000 calc(100% - 64px),transparent)}
 .st-box__view img{
   width:auto;max-width:94vw;height:auto;object-fit:contain;
   max-height:84vh;max-height:min(84vh,100dvh - 120px - env(safe-area-inset-bottom));
@@ -129,7 +133,7 @@ body.story.st-locked{overflow:hidden}
 .st-box__caption{max-width:94vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;flex:none}
 .st-box__controls{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
 .st-box__controls button{min-height:44px;padding:0 12px;border-radius:10px;background:var(--st-surface);color:var(--st-text)}
-.st-box__controls [data-close]{color:var(--st-on-accent);background:var(--st-accent)}
+.st-box__controls [data-close]{font-weight:700}
 .st-box__controls button:disabled{opacity:.45;cursor:default}
 .st-box :focus-visible{outline:3px solid var(--st-white);outline-offset:3px;box-shadow:none}
 

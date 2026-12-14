@@ -126,7 +126,7 @@ class Theme(unittest.TestCase):
             'bg': '#FFFFFF', 'surface': '#FFFFFF', 'text': '#1A1A1B', 'accent': '#C93636',
             'accent-2': '#FF7A55', 'on-accent': '#FFFFFF', 'frame': '#141417',
             'cover': 'linear-gradient(121deg,#FF7A55,#C93636)',
-            'copy': '#484849', 'muted': '#767676', 'panel': '#F6F6F6', 'callout': '#FCF3F3',
+            'copy': '#484849', 'muted': '#717172', 'panel': '#F6F6F6', 'callout': '#FCF3F3',
             'line': 'rgba(26,26,27,0.11)', 'tint': 'rgba(201,54,54,0.09)', 'tint-2': 'rgba(201,54,54,0.14)',
             'glass': 'rgba(255,255,255,0.72)', 'glass-2': 'rgba(255,255,255,0.86)',
         }
@@ -146,8 +146,10 @@ class Theme(unittest.TestCase):
             colors = story.theme_vars(theme)
             for name in ('--st-accent', '--st-muted'):
                 self.assertGreaterEqual(story.contrast(colors[name], theme['bg']), 4.5, (name, theme))
+            # 图注也落在图的浅灰底板上
+            self.assertGreaterEqual(story.contrast(colors['--st-muted'], colors['--st-panel']), 4.5, theme)
             self.assertNotIn('color-mix', story.theme_css(theme))
-        self.assertEqual(story.theme_vars(story.SAMPLE_THEMES['smt'])['--st-muted'], '#666E85')
+        self.assertEqual(story.theme_vars(story.SAMPLE_THEMES['smt'])['--st-muted'], '#616981')
 
 
 if __name__ == '__main__':

@@ -124,6 +124,13 @@
   const next = box.querySelector('[data-next]');
   let opener, gallery, index;
 
+  // 长图下面还有内容时给底边加渐隐，滚到底就去掉。
+  function more() {
+    view.classList.toggle('is-more', view.scrollHeight - view.clientHeight - view.scrollTop > 4);
+  }
+  view.addEventListener('scroll', more, { passive: true });
+  window.addEventListener('resize', () => { if (box.open) more(); });
+
   function show(i) {
     if (i < 0 || i >= gallery.length) return;
     index = i;
@@ -134,8 +141,13 @@
     view.classList.toggle('is-phone', !!button.closest('.st-phone'));
     view.replaceChildren(picture);
     view.scrollTop = 0;
+    picture.addEventListener('load', more);
+    more();
+    // 图注分成两段（如首图的「画面说明」和「署名」）时用 · 隔开，免得读成「App App」。
     const caption = button.closest('figure').querySelector(':scope > figcaption');
-    box.querySelector('.st-box__caption').textContent = caption?.textContent.trim() || picture.alt;
+    const parts = caption ? [...caption.children].filter(el => el.tagName === 'SPAN') : [];
+    box.querySelector('.st-box__caption').textContent =
+      (parts.length ? parts.map(el => el.textContent.trim()).join(' · ') : caption?.textContent.trim()) || picture.alt;
     box.querySelector('.st-box__count').textContent = (i + 1) + ' / ' + gallery.length;
     prev.disabled = i === 0;
     next.disabled = i === gallery.length - 1;
